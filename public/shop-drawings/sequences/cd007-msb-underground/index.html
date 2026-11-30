@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Step-by-step 3D animation of MSB Mechanical's and BBM's June 15–18 2026 underground work at Docksteader under CD-007: the rainwater-tank lines to the irrigation point of connection and the building, the fuelling-island storm header and drops, and what Kolostat claimed.">
+<title>Rainwater-Tank and Fuel-Island Piping Sequence · Docksteader</title>
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: drawing-sheet header, then a 16:9 3D stage with an in-frame caption band (so the same frame works as a video), transport, step list, questions fold-out and legend. */
+:root {
+  --bg: #e8ecee;
+  --panel: #fbfcfc;
+  --ink: #172027;
+  --muted: #59656f;
+  --line: #c9d1d7;
+  --rx: #c2410c;
+  --ex: #1f7a4d;
+  --msb: #1f56c6;
+  --nor: #1f56c6;
+  --hold: #c3322c;
+  --hold-f: #fdeceb;
+  --sup: #1c58c9;
+  --npw: #0b7285;
+  --vent: #7048e8;
+  --rd: #8d5524;
+  --font-display: "Barlow Condensed", "Arial Narrow", "TeX Gyre Heros Cn", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+    --rx: #f08a4b; --ex: #5fcf95; --msb: #82a8ff; --nor: #82a8ff; --hold: #ff7064; --hold-f: #3b1715;
+    --sup: #82a8ff; --npw: #5ec4c9; --vent: #b39dff; --rd: #d39a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+  --rx: #f08a4b; --ex: #5fcf95; --msb: #82a8ff; --nor: #82a8ff; --hold: #ff7064; --hold-f: #3b1715;
+  --sup: #82a8ff; --npw: #5ec4c9; --vent: #b39dff; --rd: #d39a6a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+.page { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { display: inline-block; margin: 0 0 10px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--nor); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.back:hover { opacity: .8; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+.sheet-no { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; line-height: 1.6; }
+.sheet-no b { color: var(--ink); font-weight: 600; }
+
+.bench { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage-wrap { position: relative; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #e7eaec; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-display); color: #13202b; }
+.ov #ovsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+  font-size: var(--lf, 14px); line-height: 1.15; padding: .28em .55em .3em .5em; background: rgba(255,255,255,.95); color: #13202b;
+  border-left: .32em solid var(--c, #1f56c6); border-radius: .25em; box-shadow: 0 .08em .3em rgba(0,0,0,.18); }
+.lbl small { display: block; font-size: .78em; font-weight: 500; color: #46525c; letter-spacing: .02em; }
+.lbl.hold { color: #b3261e; border-left-color: #c3322c; }
+.lbl.big { font-size: calc(var(--lf, 14px) * 1.75); font-family: var(--font-mono); letter-spacing: 0; text-transform: none; border-left-color: #c2410c; }
+.lbl.big small { font-family: var(--font-display); font-size: .5em; letter-spacing: .04em; text-transform: uppercase; }
+.dimt { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-weight: 600; font-size: calc(var(--lf, 14px) * .92); color: #13202b; background: rgba(255,255,255,.9); padding: .1em .35em; border-radius: .2em; white-space: nowrap; }
+.badge { position: absolute; top: 2.2%; left: 1.6%; display: flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--tf, 22px); letter-spacing: .03em; text-transform: uppercase; background: rgba(255,255,255,.94); padding: .12em .6em .12em .14em; border-radius: .35em; color: #13202b; }
+.badge .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--c, #13202b); color: #fff; font-size: .9em; flex: none; }
+.badge .w { font-family: var(--font-mono); font-weight: 600; font-size: .5em; color: var(--c, #59656f); letter-spacing: .06em; }
+.tag { position: absolute; top: 2.4%; right: 1.6%; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .78); letter-spacing: .06em; text-transform: uppercase; color: #3d4a54; background: rgba(255,255,255,.88); padding: .25em .55em; border-radius: .25em; text-align: right; line-height: 1.45; }
+.compass { position: absolute; right: 1.8%; top: 14%; width: calc(var(--lf, 14px) * 3.6); height: calc(var(--lf, 14px) * 3.6); }
+.cap { position: absolute; left: 1.6%; right: 1.6%; bottom: 2.6%; display: grid; grid-template-columns: minmax(0, 1fr); gap: .25em;
+  font-family: var(--font-body); font-size: var(--cf, 14px); line-height: 1.32; color: #13202b; background: rgba(255,255,255,.95);
+  border-left: .35em solid var(--c, #1f56c6); border-radius: .3em; padding: .6em .9em .65em; box-shadow: 0 .1em .5em rgba(0,0,0,.16); pointer-events: none; }
+.cap ul { margin: 0; padding: 0 0 0 1.05em; display: grid; gap: .12em; }
+.cap .ref { font-family: var(--font-mono); font-size: .74em; color: #4b5863; letter-spacing: .03em; }
+.cap .hold { color: #b3261e; font-weight: 600; }
+.cap .hold b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; margin-right: .35em; }
+.intro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.intro div { background: rgba(255,255,255,.93); padding: .7em 1.2em .8em; border-radius: .35em; font-family: var(--font-display); color: #13202b; box-shadow: 0 .2em 1em rgba(0,0,0,.15); }
+.intro h2 { margin: 0; font-size: calc(var(--tf, 22px) * 2.1); line-height: 1; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
+.intro p { margin: .35em 0 0; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * 1.05); letter-spacing: .05em; color: #3d4a54; text-transform: uppercase; }
+.big-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #172027;
+  padding: 10px 18px 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; pointer-events: auto; }
+.big-play svg { width: 18px; height: 18px; fill: currentColor; }
+.narrow .stage { aspect-ratio: 4 / 3; }
+.narrow .cap { position: static; margin-top: 8px; font-size: 13.5px; }
+.narrow .tag, .narrow .compass { display: none; }
+.narrow .badge { font-size: 14px; }
+.narrow .lbl.minor { display: none; }
+.transport { display: flex; flex-direction: column; gap: 8px; }
+.segs { display: flex; gap: 3px; height: 24px; }
+.seg { flex: var(--g) 1 0; min-width: 0; border: 0; padding: 0; cursor: pointer; background: var(--line); border-radius: 3px; position: relative; overflow: hidden; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink); }
+.seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+.seg span { position: relative; }
+.seg.lit span { color: var(--panel); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.tbtn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.tbtn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); min-width: 96px; justify-content: center; }
+.tbtn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.controls .spacer { flex: 1 1 auto; }
+.clock { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.big-play:focus-visible, .tbtn:focus-visible, .seg:focus-visible, .step-head:focus-visible, .back:focus-visible, .rfi summary:focus-visible { outline: 3px solid var(--nor); outline-offset: 2px; }
+
+.steps-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.intro-p { margin: 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 6px; align-items: start; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.step.active { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+.step-head { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
+.step-head .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--c); border: 2px solid var(--c); }
+.step.active .step-head .n { background: var(--c); color: var(--panel); }
+.step-head .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .02em; line-height: 1.1; }
+.step-head .w { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); text-align: right; }
+.step-body { padding: 0 14px 12px 48px; font-size: 14px; }
+.step-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.step-body p { margin: 8px 0 0; font-size: 13.5px; }
+.step-body .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.step-body .hold { background: var(--hold-f); border-left: 4px solid var(--hold); padding: 5px 8px; border-radius: 3px; }
+.step-body b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 14.5px; margin-right: 4px; }
+.step-body .hold b { color: var(--hold); }
+.claim { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px 14px; }
+.claim h2 { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .02em; margin: 0 0 8px; }
+.claim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 28px; align-items: start; }
+.claim table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.claim td { padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.claim td.n { text-align: right; font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.claim tr.st td { font-weight: 600; }
+.claim tr.tt td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
+.claim p { margin: 0 0 8px; font-size: 14px; }
+.claim .qa b { font-family: var(--font-display); letter-spacing: .05em; text-transform: uppercase; font-size: 15px; margin-right: 4px; color: var(--rx); }
+.rfi { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 18px; }
+.rfi summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: .02em; }
+.rfi ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 18px; height: 11px; border-radius: 2px; background: var(--c); display: inline-block; }
+.notes { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
+/* video mode: stage only, full frame */
+body.video { padding: 0; background: #000; }
+body.video .page > :not(.bench), body.video .transport, body.video .steps-col, body.video .big-play { display: none !important; }
+body.video .page { max-width: none; gap: 0; }
+body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="sheet-head">
+    <div>
+      <a class="back" href="/shop-drawings/#sequences">← Docksteader shop drawing portal</a>
+      <p class="eyebrow">Docksteader PRPS Reporting Station · MCL 2025-048</p>
+      <h1>MSB's CD-007 underground work, step by step</h1>
+      <p class="sub">What MSB Mechanical (Kolostat) and its excavation sub BBM did on June 15–18, 2026 under CD-007 §3.2 (irrigation point of connection and refuelling station drainage): the rainwater-tank lines and the fuelling-island storm. Built from MNC-14 (M-100, M-200, M-704), Stantec GEN-1 rev 32, MCL's Nov 25 markup, MSB's signed T&amp;M sheet #385830, its material list and Kolostat's quote R2.</p>
+    </div>
+    <div class="sheet-no"><b>SK-IRR-02</b> animation · with sketch SK-IRR-01<br>Rainwater tank + fuel island · Jun 15–18 2026 · Nov 2026</div>
+  </header>
+
+  <main class="bench">
+    <section class="stage-col" aria-label="3D animation">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="3D model of the rainwater-tank trench and the fuelling-island storm being dug, piped and backfilled step by step"></canvas>
+          <div class="ov" id="ov">
+            <svg id="ovsvg"></svg>
+            <div id="ovl"></div>
+            <div class="badge" id="badge"><span class="n" id="bNum">✓</span><span id="bTitle">Work complete</span><span class="w" id="bWho"></span></div>
+            <div class="tag">CD-007 underground · MSB / BBM<br>Docksteader Paramedic Services</div>
+            <svg class="compass" id="compass" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill="rgba(255,255,255,.9)" stroke="#13202b" stroke-width="2.5"/><g id="cneedle"><path d="M0 -22 L10 16 L0 9 L-10 16 Z" fill="#c3322c"/><text x="0" y="-27" font-family="Barlow Condensed, TeX Gyre Heros Cn, Arial Narrow, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#13202b">N</text></g></svg>
+            <div class="intro" id="intro"><div><h2>MSB's CD-007 work</h2><p>MSB + BBM · June 15–18 2026 · 12 steps</p></div></div>
+            <div class="intro" id="outro" style="opacity:0"><div><h2>Both areas complete</h2><p>Schematic from MNC-14, GEN-1 and T&amp;M #385830 · ◇ = derived, confirm</p></div></div>
+          </div>
+          <button class="big-play" id="bigPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="bigPlayText">Play the sequence</span></button>
+        </div>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="transport">
+        <div class="segs" id="segs"></div>
+        <div class="controls">
+          <button class="tbtn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>Back</button>
+          <button class="tbtn primary" id="play" type="button"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playText">Play</span></button>
+          <button class="tbtn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+          <button class="tbtn" id="stopEach" type="button" aria-pressed="false" title="Pause at the end of every step">Stop at each step</button>
+          <button class="tbtn" id="speed" type="button" aria-label="Playback speed">1×</button>
+          <span class="spacer"></span>
+          <span class="clock" id="clock">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-col" aria-label="Work steps">
+      <p class="intro-p">Press play to watch the four days, from the layout to the backfill, in both work areas. Or pick a step to see it on its own. Each step says what was done, what MSB's backup shows for it, and where it comes from. Values marked ◇ are worked out from the drawings and MCL's markup and still need MSB's as-built numbers.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </main>
+
+  <section class="claim" aria-label="What was claimed">
+    <h2>What was claimed, and the cost consultant's three questions</h2>
+    <div class="claim-grid">
+      <div class="qa">
+        <p><b>Area and depth</b>Rainwater-tank trench 115 ft × 2.5 ft wide × 3 ft deep (Kolostat, Nov 19), about 24 m³, along the route MCL marked on GEN-1 (scaled ≈ 113 ft ◇). The fuel-island storm sits in its own trenches under the future island slab: a 150 header ≈ 14.5 m ◇ and six short drops. Sketch SK-IRR-01 marks both up in plan, with a section through the tank trench.</p>
+        <p><b>Labour hours</b>The 72 h are MSB's T&amp;M sheet #385830, signed by MCL: foreman 36 h + plumber 36 h, four days of 9 h. The sheet reads “CD-007, fuel station storm and irrigation piping”, so the hours are not all irrigation: they cover both scopes in CD-007 §3.2, all of it underground. Above-ground PC-049 work is priced separately (PCO-066 → CO-062).</p>
+        <p><b>$5,703.55</b>BBM, MSB's excavation sub: excavator with operator, 36 h on the same signed sheet. BBM's breakdown in MSB's backup (Aug 19): 3 days labour @ $1,305 + equipment and mobilization $1,827 = $5,742.00, cut to $5,703.55 in R2: $158.43/h all-in, against $220/h for Road-Ex's 8 t excavator with operator on the same CD.</p>
+      </div>
+      <table>
+        <tr><td>Plumbing field labour · 72 h @ $129.24 (foreman 36 h + plumber 36 h)</td><td class="n">$9,305.28</td></tr>
+        <tr><td>Supervision · 7.2 h @ $160.00 (10 % of field hours)</td><td class="n">$1,152.00</td></tr>
+        <tr><td>Materials · MSB material list (fuel-island storm $4,408.64 · tank lines $3,714.78 · HPB and glue $672.18)</td><td class="n">$8,795.60</td></tr>
+        <tr><td>Site management · PM 7 h @ $150 + coordinator 14 h @ $85</td><td class="n">$2,240.00</td></tr>
+        <tr class="st"><td>Direct costs</td><td class="n">$21,492.88</td></tr>
+        <tr><td>BBM excavation and backfill · excavator with operator 36 h</td><td class="n">$5,703.55</td></tr>
+        <tr><td>OH&amp;P 10 % on direct + 5 % on BBM</td><td class="n">$2,434.47</td></tr>
+        <tr class="tt"><td>Kolostat total, before MCL markup and HST (quote R2, Sep 11)</td><td class="n">$29,630.90</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <details class="rfi">
+    <summary>To confirm with MSB (the ◇ values)</summary>
+    <ul>
+      <li><strong>Route.</strong> The trench route and segment lengths (A–D, ≈ 34.4 m) are scaled off MCL's Nov 25 markup on GEN-1 rev 32. Kolostat says its marked-up drawings will go into the as-builts: get them and check the route.</li>
+      <li><strong>Fuel-island trenches.</strong> Their size isn't in the 115 ft. Shown about 0.6 m wide × 0.6 m deep, with the header ≈ 14.5 m as M-100 rev 72 draws it (MSB's list has 30 ft of 150). Ask MSB for the lengths and depth dug.</li>
+      <li><strong>Ends.</strong> The tank connection is drawn at the access riser and the POC as a valve box. Confirm where the three lines went into the tank and what was left at the POC.</li>
+      <li><strong>Order of work.</strong> The T&amp;M sheet gives 36 h each for the 4 days, not a day-by-day split. The order here is built from the sheet, the material list and normal practice. Check it against what you saw on site.</li>
+      <li><strong>BBM.</strong> R1 backup prices BBM at 3 days; R2 says 4 days, and the sheet has the operator at 36 h. Ask for BBM's invoice.</li>
+    </ul>
+  </details>
+
+  <footer class="legend" aria-label="Legend">
+    <span style="--c: var(--rx)"><i></i>MSB / BBM work: trench, fuel-island storm</span>
+    <span style="--c: var(--sup)"><i></i>25ø irrigation supply</span>
+    <span style="--c: var(--npw)"><i></i>20ø NP-DCW backup</span>
+    <span style="--c: var(--vent)"><i></i>75ø vent</span>
+    <span style="--c: var(--ex)"><i></i>Existing in June</span>
+    <span style="--c: var(--rd)"><i></i>Road-Ex, Jun 22–23 (separate claim)</span>
+    <span style="--c: var(--hold)"><i></i>◇ derived · to confirm</span>
+  </footer>
+  <p class="notes">Approximately to scale. Elevations from the June 2026 working grade; mm unless noted. Route as marked up by MCL on Stantec GEN-1 rev 32 (Nov 25): ≈ 34.4 m against Kolostat's 115 ft; trench 2.5 × 3 ft per Kolostat. Fuel-island layout from M-100 rev 72 plan and detail 2, which are diagrammatic. The small copper lines are drawn about twice their size so they show. The order of work, the machine, truck and pile positions, the tank connection point and the depths of the existing services are illustrative. Not a substitute for the drawings.</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const VIDEO = !!window.__VIDEO;
+  if (VIDEO) document.body.classList.add("video");
+
+  // ======================= steps
+  // camera: target, yaw (0 = from the building side, looking north as GEN-1 is drawn), pitch, distance (mm)
+  const cv = (t, yaw, pitch, d) => ({ t, yaw, pitch, d });
+  const WHO = "Jun 15–18";
+  const STEPS = [
+    { title: "Before: what was in the ground", who: "Existing · Mon Jun 15", c: "ex", dur: 11,
+      cam: cv([-11000, -800, 500], 8, 42, 52000),
+      lines: ["Rainwater tank (PC-049) in since Apr 30, already connected to the storm: 450 from CBMH 3, 375 to MH-6 and MH-12",
+              "Perimeter drain in; light-standard bases poured Jun 15; fuelling island not built yet",
+              "Soft, wet site after the weekend rain (MCL daily log, Jun 15)"],
+      ref: "Stantec GEN-1 rev 32 · Introba M-100 rev 72 · MCL daily log Jun 15" },
+    { title: "Lay out both work areas", who: "MSB + BBM · " + WHO, c: "rx", dur: 10,
+      cam: cv([-9000, 0, 1500], 6, 54, 42000),
+      lines: ["Rainwater tank to the irrigation point of connection, with a branch to the north wall (M-200 grid 14–15/L)",
+              "Fuel island: the 150 header line and six drops to the four future canopy columns",
+              "One crew for the four days: MSB foreman, MSB plumber, BBM excavator with operator"],
+      hold: "Route as marked up by MCL on GEN-1 (Nov 25); MSB's as-built markup is still to come. The order of work here is illustrative: MSB's sheet gives 36 h each for the 4 days, not a day-by-day split.",
+      ref: "MSB T&M #385830, signed by MCL Jun 22: supervision 36 h · worker 36 h · excavator operator 36 h" },
+    { title: "Dig from the tank", who: "BBM · " + WHO, c: "rx", dur: 10,
+      cam: cv([700, -400, -300], -26, 38, 19500),
+      lines: ["Trench 2.5 ft wide × 3 ft deep (0.76 × 0.91 m) from the June working grade",
+              "Starts at the tank's access riser ◇ and runs west ≈ 7.9 m ◇ (segments A + B)",
+              "Spoil kept along the north side"],
+      ref: "Kolostat, Nov 19: 115 ft × 2.5 ft × 3 ft · MCL markup on GEN-1 rev 32" },
+    { title: "Branch to the building, run to the POC", who: "BBM · " + WHO, c: "rx", dur: 12,
+      cam: cv([-5200, -400, 5400], -6, 50, 30000),
+      lines: ["D: ≈ 10.2 m ◇ south to the north wall, where the NP-DCW backup and the vent go in",
+              "C: ≈ 16.3 m ◇ on the diagonal to the irrigation point of connection",
+              "≈ 34 m ◇ in all, the 115 ft Kolostat gave: ≈ 24 m³ dug"],
+      ref: "M-200 rev 72 (NPW and vent, grid 14–15/L) · M-100 rev 72 (irrigation POC) · Kolostat, Nov 19" },
+    { title: "HPB bedding", who: "BBM + MSB · " + WHO, c: "rx", dur: 9,
+      cam: cv([-800, -300, -1500], -22, 42, 20000),
+      lines: ["One tri-axle load of HPB delivered: $636.90 on MSB's material list",
+              "Bedding spread and levelled in the trench bottom",
+              "The same load beds the fuel-island pipe later"],
+      ref: "MSB material list CD-07: “Load tri-axle truck of HPB”" },
+    { title: "Copper: irrigation supply and NP-DCW backup", who: "MSB · foreman + plumber", c: "msb", dur: 11,
+      cam: cv([-2200, -700, 2400], 12, 57, 20500),
+      cam2: cv([-4600, -700, 5400], 6, 55, 25000), c2: 5.4, c2d: 2.4,
+      lines: ["25ø supply from pump IRP-01 to the irrigation point of connection: ≈ 24 m ◇",
+              "20ø NP-DCW backup from the north wall into the tank: ≈ 16 m ◇",
+              "Type K soft copper: 150 ft on MSB's list"],
+      ref: "M-100 rev 72 · M-704 det. 5 · MSB material list" },
+    { title: "Vent, and the three ends", who: "MSB · foreman + plumber", c: "msb", dur: 10,
+      cam: cv([3200, -700, 300], -36, 50, 11500),
+      cam2: cv([-6400, -600, 10600], 214, 52, 22000), c2: 4.4, c2d: 2.6,
+      lines: ["75ø PVC XFR vent from the tank back to the building: 30 ft, 2 × 90°, 1 × 45° on MSB's list",
+              "Ends made at the tank riser ◇, through the north wall (grid 14–15/L) and at the POC",
+              "Three fixed points: the lines are set to them, not the other way round"],
+      ref: "M-200 rev 72 · M-704 det. 5 · MSB material list" },
+    { title: "Cover and backfill", who: "BBM + MSB · " + WHO, c: "rx", dur: 10,
+      cam: cv([-4500, -300, 4200], -10, 48, 27000),
+      lines: ["HPB cover over the three lines",
+              "Native backfill back to the June grade, compacted in lifts",
+              "Rainwater-tank trench closed"],
+      ref: "Kolostat, Nov 19: excavation and backfill by BBM" },
+    { title: "Fuel island: dig the header and drops", who: "BBM · " + WHO, c: "rx", dur: 11,
+      cam: cv([-25500, -300, -5100], 10, 46, 25000),
+      lines: ["Trench for the 150 header under the future island slab: ≈ 14.5 m ◇ on M-100",
+              "Short trenches from the four future canopy columns to the header",
+              "The island slab and the canopy come later"],
+      hold: "Fuel-island trench sizes are not in Kolostat's 115 ft. Shown ≈ 0.6 m wide × 0.6 m deep ◇; MSB to confirm.",
+      ref: "M-100 rev 72 plan and det. 2 · T&M #385830: “fuel station storm and irrigation piping”" },
+    { title: "Header and six drops", who: "MSB · foreman + plumber", c: "msb", dur: 12,
+      cam: cv([-27000, -400, -5100], 6, 52, 17500),
+      cam2: cv([-24600, -300, -5100], -14, 54, 12500), c2: 5.6, c2d: 2.4,
+      lines: ["150 STW at 1.00 %, with six 150×150 wyes and 150×100 increasers",
+              "Six 100 STW drops, each with a 90° and two 45°s, stubbed up and capped at the columns",
+              "39 fittings and about 84 solvent-welded joints"],
+      ref: "MSB material list: 150 PVC 30 ft · 100 PVC 60 ft · 6 wyes · 6 increasers · 6 × 90° · 12 × 45° · 9 couplings" },
+    { title: "Bed, backfill, leave it for the tie-in", who: "BBM + MSB · " + WHO, c: "rx", dur: 10,
+      cam: cv([-21500, -300, -5100], -22, 42, 21500),
+      lines: ["HPB around the pipe, then native backfill",
+              "Header left capped at the start of the 4.00 m civil connection",
+              "Road-Ex ties it into the CB-4 lead on Jun 22–23: SK-RWL-01, a separate claim"],
+      ref: "GEN-1 rev 32 · Road-Ex tickets 2570 and 2571" },
+    { title: "What was claimed", who: "Kolostat R2 · CD-007", c: "ink", dur: 13,
+      cam: cv([-12500, -300, 800], 6, 48, 46000),
+      cam2: cv([-12000, -300, 1000], -6, 52, 50000), c2: 7.0, c2d: 3.0,
+      lines: ["One crew, 4 days × 9 h: MSB foreman 36 h + plumber 36 h = 72 h @ $129.24; BBM excavator 36 h = $5,703.55",
+              "Materials $8,795.60, half of it the fuel-island storm; supervision, site management and markup bring it to $29,630.90",
+              "Both areas are CD-007 §3.2 work, all of it underground"],
+      ref: "Kolostat quote R2 (Sep 11) · MSB T&M #385830 · MSB material list · CD-007 §3.2" }
+  ];
+  const LIST = [
+    ["The 6.97 × 2.69 m precast rainwater tank went in on Apr 30 2026, fed by the 450 storm from CBMH 3 and draining by 375 to MH-6 and MH-12 (GEN-1).",
+     "MNC-14 (Introba, Jun 17) adds the tank's piping: a 25ø pumped supply from IRP-01 to the irrigation point of connection, a 20ø NP-DCW backup from the building into the tank with a control valve, and a 75ø vent back to the building, all below frost.",
+     "The same MNC-14 adds the fuelling-canopy drainage: six RD-2 drains, 100ø leaders down the columns and a 150ø STW under the island slab to the CB-4 storm line.",
+     "CD-007 (Jun 22) covers both: §3.2 limits it to the irrigation point of connection and the refuelling station drainage, on T&M.",
+     "MCL's Jun 15 log: wet, muddy site after weekend rain; excavation slowed across the site."],
+    ["Rainwater-tank route as MCL marked it up on GEN-1 (Nov 25): A tank → branch 6.2 m, B 1.7 m, C diagonal to the POC 16.3 m, D branch to the north wall 10.2 m ◇.",
+     "Fuel island per M-100 rev 72 (diagrammatic): four canopy columns, one drop at each west column and two at each east column, a 150 header at 1.00 % to the 4.00 m civil connection.",
+     "Crew on MSB's T&M sheet #385830: supervision (foreman) 36 h, worker (plumber) 36 h, excavator operator 36 h. The sheet is dated and signed by MCL on Jun 22; Kolostat gives the dates as Jun 15–18.",
+     "No labourers, second machine or overtime on the sheet."],
+    ["BBM's excavator digs from the tank's access riser ◇ west along segments A and B.",
+     "Trench 2.5 ft wide × 3 ft deep (0.76 × 0.91 m), measured from the June working grade (Kolostat, Nov 19).",
+     "Spoil windrowed along the north side, away from the building.",
+     "The plumbers set out the line and the ends as the machine digs."],
+    ["Branch D runs ≈ 10.2 m ◇ south to the north wall, where M-200 rev 72 brings the NP-DCW backup and the vent in at grid 14–15/L.",
+     "Diagonal C runs ≈ 16.3 m ◇ to the irrigation point of connection in the landscape strip (M-100 rev 72: “connect to point of connection for irrigation system”).",
+     "The route passes the light-standard base poured Jun 15 and crosses the perimeter-drain line, which sits deeper ◇.",
+     "Total ≈ 34.4 m ◇ (≈ 113 ft) against Kolostat's 115 ft: 115 × 2.5 × 3 = 862 ft³ ≈ 24.4 m³."],
+    ["One tri-axle load of HPB (high-performance bedding), $636.90 on MSB's material list.",
+     "Spread and levelled in the trench bottom so the pipe sits on stone, not on wet native soil.",
+     "The rest of the load beds the fuel-island pipe."],
+    ["25ø irrigation supply from pump IRP-01 in the tank to the irrigation point of connection: A + B + C ≈ 24 m ◇.",
+     "20ø NP-DCW backup from the north wall back to the tank (control valve in the building, M-202): D + A ≈ 16 m ◇.",
+     "Both in type K soft copper: 150 ft on MSB's list, laid from the coil.",
+     "Small lines are drawn about twice their size so they show."],
+    ["75ø PVC XFR vent from the tank back to the building (M-200 rev 72, M-704 det. 5): 30 ft, 2 × 90°, 1 × 45°, 3 couplings on MSB's list.",
+     "End 1: the three lines into the tank at its access riser ◇.",
+     "End 2: the NP-DCW backup and the vent through the north wall at grid 14–15/L.",
+     "End 3: the supply at the irrigation point of connection, left for the irrigation contractor ◇."],
+    ["HPB cover over the three lines.",
+     "Native backfill in compacted lifts back to the June grade by BBM's excavator.",
+     "The spoil windrows go back in; the trench line shows as a backfilled strip."],
+    ["Trench for the 150 header, ≈ 14.5 m ◇ on M-100 rev 72, under the future island slab.",
+     "Short trenches from the four future canopy column positions to the header.",
+     "Shown ≈ 0.6 m wide × 0.6 m deep ◇: the header is shallow because it runs under the island slab to the CB-4 lead.",
+     "None of this is in the 115 ft Kolostat gave for the rainwater-tank trench."],
+    ["HPB bedding, then the 150 STW header laid at 1.00 % toward the CB-4 lead.",
+     "Six 150×150 wyes with 150×100 increasers take the drops.",
+     "Six 100 STW drops: a 90° up to a stub at each column position, capped, and two 45°s into the wye. One drop at each west column, two at each east column.",
+     "On MSB's list: 150 PVC 30 ft, 100 PVC 60 ft, 6 wyes, 6 increasers, 6 × 90°, 12 × 45°, 9 couplings: 39 fittings, about 84 solvent-welded joints."],
+    ["HPB around the pipe, then native backfill.",
+     "The header stops at the start of GEN-1's 4.00 m civil connection, capped.",
+     "Road-Ex excavates at the CB-4 lead on Jun 22–23 and ties the line in (tickets 2570, 2571; SK-RWL-01). That work is a separate claim."],
+    ["One crew for four days: MSB foreman 36 h + plumber 36 h = 72 h @ $129.24 = $9,305.28, plus 10 % supervision 7.2 h @ $160 = $1,152.00.",
+     "BBM excavator with operator, 36 h on the same signed sheet: $5,703.55 ($158.43/h all-in).",
+     "Materials $8,795.60 (fuel-island storm $4,408.64, rainwater-tank lines $3,714.78, HPB and glue $672.18); site management $2,240.00.",
+     "OH&P 10 % on direct + 5 % on BBM: $2,434.47. Kolostat total $29,630.90, before MCL's markup and HST."]
+  ];
+  const starts = []; let acc = 0;
+  for (const s of STEPS) { starts.push(acc); acc += s.dur; }
+  const TOTAL = acc, CAM_T = 1.7, INTRO_T = 2.8;
+
+  // ======================= geometry (mm): x to the right on GEN-1, z down the sheet (toward the building), y up from the June 2026 working grade
+  const TW = 762, TD = 914;                         // 2.5 ft × 3 ft (Kolostat, Nov 19)
+  const FW = 600, FD = 600;                         // fuel-island trenches, DERIVED
+  const P = { riser: [5755, -90], J: [-520, -90], D0: [-2220, -90], POC: [-12610, 12520], WALL: [-520, 10090] };
+  const TANK = { x0: 5655, x1: 8345, z0: -5225, z1: 1745, yt: -1400, yb: -2780 };
+  const RISER = { x0: 5755, x1: 6955, z0: -690, z1: 510 };
+  const MHX = 7000, MAINZ = -13040, WALLZ = 10090, WALLX = -7610;
+  const HDR = { x0: -32400, x1: -17910, z: -5100 };
+  const COLS = [[-32130, -7640], [-32130, -2560], [-23880, -7640], [-23880, -2560]];
+  const DROPS = [[-32130, -7640], [-32130, -2560], [-24130, -7640], [-23630, -7640], [-24130, -2560], [-23630, -2560]];
+  const TEEX = -13900;
+  const BED = -TD + 150, COV = -460, FBED = -FD + 150, FCOV = -260;
+  const yHdr = x => -450 + 84 + (HDR.x1 - x) * 0.01;          // 150 header centreline, falling 1 % toward the CB-4 lead
+  const DIA = { sup: 60, npw: 50, vent: 100, hdr: 168, drop: 114 };   // display sizes (small lines about 2×)
+  const NORTH = [Math.cos(45.6 * Math.PI / 180), 0, -Math.sin(45.6 * Math.PI / 180)];   // GEN-1 reference bearing
+  const SEGS = {
+    AB: { a: P.riser, b: P.D0, w: TW, d: TD },
+    C: { a: P.D0, b: P.POC, w: TW, d: TD },
+    D: { a: P.J, b: P.WALL, w: TW, d: TD },
+    H: { a: [HDR.x0 - 300, HDR.z], b: [HDR.x1 + 150, HDR.z], w: FW, d: FD },
+    WN: { a: [-32130, -7940], b: [-32130, HDR.z - FW / 2], w: 450, d: FD },
+    WS: { a: [-32130, -2260], b: [-32130, HDR.z + FW / 2], w: 450, d: FD },
+    EN: { a: [-23880, -7940], b: [-23880, HDR.z - FW / 2], w: 1000, d: FD },
+    ES: { a: [-23880, -2260], b: [-23880, HDR.z + FW / 2], w: 1000, d: FD }
+  };
+
+  // ======================= math
+  const M = {
+    I() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    T(x, y, z) { const m = M.I(); m[12] = x; m[13] = y; m[14] = z; return m; },
+    S(x, y, z) { const m = M.I(); m[0] = x; m[5] = y; m[10] = z; return m; },
+    RY(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+    RX(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+    RZ(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; },
+    persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), m = new Float32Array(16); m[0] = t / a; m[5] = t; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; },
+    ortho(l, r, b, t, n, f) { const m = M.I(); m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n); m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n); return m; },
+    look(e, t, u) {
+      let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+      let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      const m = new Float32Array(16);
+      m[0] = xx; m[1] = yx; m[2] = zx; m[4] = xy; m[5] = yy; m[6] = zy; m[8] = xz; m[9] = yz; m[10] = zz;
+      m[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); m[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); m[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); m[15] = 1;
+      return m;
+    },
+    xf(m, p) { const x = p[0], y = p[1], z = p[2]; const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w]; }
+  };
+
+  // ======================= GL
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  const stage = document.getElementById("stage"), stageWrap = document.getElementById("stageWrap");
+  if (!gl) {
+    stage.insertAdjacentHTML("beforeend", '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;font:600 16px var(--font-body);color:#13202b">This 3D view needs WebGL 2, which this browser doesn\'t offer.</p>');
+    return;
+  }
+  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function prog(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "aPos"); gl.bindAttribLocation(p, 1, "aNor"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const info = gl.getActiveUniform(p, k); u[info.name] = gl.getUniformLocation(p, info.name); } return { p, u }; }
+
+  const VS = `#version 300 es
+  layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  layout(location=6) in vec4 iCol; layout(location=7) in vec4 iSzA; layout(location=8) in vec4 iEm; layout(location=9) in vec4 iMisc;
+  uniform mat4 uVP, uLVP;
+  out vec3 vW; out vec3 vN; out vec4 vL; out vec3 vLoc;
+  flat out vec4 vCol; flat out vec4 vSzA; flat out vec4 vEm;
+  void main(){
+    mat4 Mo = mat4(iM0, iM1, iM2, iM3);
+    vec4 w = Mo*vec4(aPos,1.0); vW = w.xyz;
+    vN = normalize(transpose(inverse(mat3(Mo)))*aNor);
+    vL = uLVP*w; vLoc = aPos; vCol = iCol; vSzA = iSzA; vEm = iEm;
+    gl_Position = uVP*w;
+  }`;
+  // one small program per material (MAT): a long material switch is slow in software GL
+  const FS_SRC = `
+  precision highp float; precision highp sampler2DShadow;
+  in vec3 vW; in vec3 vN; in vec4 vL; in vec3 vLoc;
+  flat in vec4 vCol; flat in vec4 vSzA; flat in vec4 vEm;
+  uniform vec3 uEye; uniform vec3 uLD; uniform sampler2DShadow uSh; uniform float uShOn; uniform vec3 uFog; uniform vec2 uFogR;
+  out vec4 o;
+  float h21(vec2 p){ p = fract(p*vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y)*p.x); }
+  float nz(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
+  void main(){
+    vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+    vec3 base = vCol.rgb; vec3 sz = vSzA.xyz;
+    float specK = 0.08; float shin = 40.0; float alpha = vSzA.w;
+    vec3 lp = vLoc*sz;
+    bool up = n.y > 0.7;
+  #if MAT == 1
+    base *= 0.90 + 0.16*(nz(vW.xz*0.012)*0.6 + nz(vW.xz*0.07)*0.4); specK = 0.04;
+  #elif MAT == 6
+    base *= 0.92 + 0.12*nz(vW.xz*0.08 + vW.y*0.05); specK = 0.35; shin = 30.0;
+  #elif MAT == 9
+    float a = sz.x > sz.z ? lp.x : lp.z; base *= mix(0.3, 1.0, step(0.5, fract(a/28.0))); specK = 0.2;
+  #elif MAT == 13
+    specK = 0.02;
+    if (up) base *= 0.82 + 0.3*(nz(vW.xz*0.004)*0.55 + nz(vW.xz*0.04)*0.45);
+    else { vec2 p = vec2(vW.x + vW.z, vW.y); base *= 0.78 + 0.22*nz(vec2(p.x*0.0004, p.y*0.005)) + 0.14*nz(p*0.03); }
+  #elif MAT == 14
+    vec2 q = up ? vW.xz : vec2(vW.x + vW.z, vW.y);
+    base *= 0.80 + 0.30*(nz(q*0.06)*0.5 + nz(q*0.21)*0.5); specK = 0.03;
+  #elif MAT == 16
+    specK = 0.45; shin = 50.0;
+    float rib = sz.x < sz.z ? lp.z : lp.x; base *= 0.93 + 0.07*step(0.5, fract(rib/300.0));
+  #endif
+    float sh = 1.0;
+    if (uShOn > 0.5) {
+      vec3 pc = vL.xyz / vL.w * 0.5 + 0.5;
+      if (pc.x > 0.0 && pc.x < 1.0 && pc.y > 0.0 && pc.y < 1.0 && pc.z < 1.0) sh = 0.35 + 0.65*texture(uSh, vec3(pc.xy, pc.z - 0.00025));
+    }
+    float dif = max(dot(n, -uLD), 0.0);
+    vec3 hemi = mix(vec3(0.70,0.71,0.73), vec3(1.0,1.0,1.0), n.y*0.5+0.5);
+    vec3 V = normalize(uEye - vW); vec3 H = normalize(V - uLD);
+    float sp = pow(max(dot(n,H),0.0), shin) * specK * sh;
+    vec3 col = base*(0.58*hemi + 0.62*dif*sh) + sp + vEm.rgb*vEm.w;
+    col = mix(col, uFog, smoothstep(uFogR.x, uFogR.y, length(uEye - vW)));
+    o = vec4(col, alpha);
+  }`;
+  const PROGS = {};
+  function progFor(mat) { return PROGS[mat] || (PROGS[mat] = prog(VS, "#version 300 es\n#define MAT " + mat + "\n" + FS_SRC)); }
+  const DVS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  uniform mat4 uLVP;
+  void main(){ gl_Position = uLVP*(mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0)); }`;
+  const DFS = `#version 300 es
+  precision highp float; out vec4 o; void main(){ o = vec4(1.0); }`;
+  const LVS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  layout(location=6) in vec4 iCol; layout(location=9) in vec4 iMisc;
+  uniform mat4 uVP; flat out vec4 vC;
+  void main(){ gl_Position = uVP*(mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0)); vC = vec4(iCol.rgb*iMisc.y, iMisc.x); }`;
+  const LFS = `#version 300 es
+  precision highp float; flat in vec4 vC; out vec4 o; void main(){ o = vC; }`;
+  const P_DEPTH = prog(DVS, DFS), P_LINE = prog(LVS, LFS);
+
+  // unit cube
+  const cubeF = [], cubeN = [], cubeI = [];
+  const faces = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]],
+                 [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]],
+                 [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]];
+  faces.forEach(([nn, vs], f) => { vs.forEach(v => { cubeF.push(...v); cubeN.push(...nn); }); const b = f * 4; cubeI.push(b, b + 1, b + 2, b, b + 2, b + 3); });
+  const edgeP = [0,0,0, 1,0,0, 1,0,0, 1,0,1, 1,0,1, 0,0,1, 0,0,1, 0,0,0, 0,1,0, 1,1,0, 1,1,0, 1,1,1, 1,1,1, 0,1,1, 0,1,1, 0,1,0, 0,0,0, 0,1,0, 1,0,0, 1,1,0, 1,0,1, 1,1,1, 0,0,1, 0,1,1];
+  function vao(pos, nor, idx) {
+    const v = gl.createVertexArray(); gl.bindVertexArray(v);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    if (nor) { const bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nor), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+    if (idx) { const bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); }
+    gl.bindVertexArray(null); return v;
+  }
+  const CUBE = vao(cubeF, cubeN, cubeI), EDGES = vao(edgeP, null, null);
+  // unit cylinder in the same [0,1] box, axis along y
+  const cylF = [], cylN = [], cylI = [], cylE = [], SEG = 24;
+  for (let k = 0; k <= SEG; k++) { const a = k / SEG * Math.PI * 2, x = Math.cos(a), z = Math.sin(a); cylF.push(.5 + .5 * x, 0, .5 + .5 * z, .5 + .5 * x, 1, .5 + .5 * z); cylN.push(x, 0, z, x, 0, z); }
+  for (let k = 0; k < SEG; k++) { const b = k * 2; cylI.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+  [[1, 1], [0, -1]].forEach(([y, ny]) => {
+    const c0 = cylF.length / 3; cylF.push(.5, y, .5); cylN.push(0, ny, 0);
+    for (let k = 0; k <= SEG; k++) { const a = k / SEG * Math.PI * 2; cylF.push(.5 + .5 * Math.cos(a), y, .5 + .5 * Math.sin(a)); cylN.push(0, ny, 0); }
+    for (let k = 0; k < SEG; k++) { if (ny > 0) cylI.push(c0, c0 + 2 + k, c0 + 1 + k); else cylI.push(c0, c0 + 1 + k, c0 + 2 + k); }
+  });
+  for (const y of [0, 1]) for (let k = 0; k < SEG; k++) { const a0 = k / SEG * Math.PI * 2, a1 = (k + 1) / SEG * Math.PI * 2; cylE.push(.5 + .5 * Math.cos(a0), y, .5 + .5 * Math.sin(a0), .5 + .5 * Math.cos(a1), y, .5 + .5 * Math.sin(a1)); }
+  const CYL = vao(cylF, cylN, cylI), CEDGES = vao(cylE, null, null), CYL_N = cylI.length, CEDGE_N = cylE.length / 3;
+  // low-poly cylinder (8 sides, open ends) for rods and rails
+  const c8F = [], c8N = [], c8I = [], S8 = 8;
+  for (let k = 0; k <= S8; k++) { const a = k / S8 * Math.PI * 2, x = Math.cos(a), z = Math.sin(a); c8F.push(.5 + .5 * x, 0, .5 + .5 * z, .5 + .5 * x, 1, .5 + .5 * z); c8N.push(x, 0, z, x, 0, z); }
+  for (let k = 0; k < S8; k++) { const b = k * 2; c8I.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+  const CYL8 = vao(c8F, c8N, c8I), CYL8_N = c8I.length;
+  // per-instance data: model matrix (16), colour + material (4), size + alpha (4), emission (4), misc (4): edge alpha, edge shade
+  const IST = 32, INST = gl.createBuffer();
+  let instData = new Float32Array(IST * 512);
+  function instAttribs() {
+    gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+    [[2, 0], [3, 4], [4, 8], [5, 12], [6, 16], [7, 20], [8, 24], [9, 28]].forEach(([l, off]) => {
+      gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, IST * 4, off * 4); gl.vertexAttribDivisor(l, 1);
+    });
+  }
+  [CUBE, EDGES, CYL, CEDGES, CYL8].forEach(v => { gl.bindVertexArray(v); instAttribs(); gl.bindVertexArray(null); });
+  function fillInst(arr, trans) {
+    const n = arr.length;
+    if (instData.length < n * IST) instData = new Float32Array(n * IST * 2);
+    for (let k = 0; k < n; k++) {
+      const it = arr[k], o = it.o, st = o.g.st, b = k * IST;
+      instData.set(it.m, b);
+      instData[b + 16] = o.col[0]; instData[b + 17] = o.col[1]; instData[b + 18] = o.col[2]; instData[b + 19] = o.mat;
+      instData[b + 20] = o.s[0]; instData[b + 21] = o.s[1]; instData[b + 22] = o.s[2]; instData[b + 23] = it.a;
+      instData[b + 24] = o.emc[0]; instData[b + 25] = o.emc[1]; instData[b + 26] = o.emc[2]; instData[b + 27] = Math.max(o.em, st.em || 0);
+      instData[b + 28] = trans ? o.edge * Math.min(1, it.a * 2.2) : o.edge; instData[b + 29] = trans ? 0.4 : 0.42; instData[b + 30] = 0; instData[b + 31] = 0;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+    gl.bufferData(gl.ARRAY_BUFFER, instData.subarray(0, Math.max(1, n) * IST), gl.STREAM_DRAW);
+    return n;
+  }
+  // shadow map
+  const SHS = 2048;
+  const shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHS, SHS);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  const shFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shTex, 0);
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const LD = (() => { const v = [-0.40, -1.0, -0.58]; const l = Math.hypot(...v); return v.map(x => x / l); })();
+  const LCTR = [-13000, -800, -500];
+  const LVP = M.mul(M.ortho(-31000, 31000, -31000, 31000, 1000, 140000), M.look([LCTR[0] - LD[0] * 60000, LCTR[1] - LD[1] * 60000, LCTR[2] - LD[2] * 60000], LCTR, [0, 1, 0]));
+  const FOGR = [90000, 260000];
+
+  // ======================= timeline + groups
+  const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, inout: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    back: t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+  const tr = (s, a, b, p, f, t, e) => ({ s, a, b, p, f, t, e: e || "out" });
+  const groups = [], objs = [];
+  function grp(name, tracks, o) {
+    o = o || {};
+    const g = { name, tracks: (tracks || []).slice().sort((u, v) => (starts[u.s] + u.a) - (starts[v.s] + v.a)), pivot: o.pivot || [0, 0, 0], st: {} };
+    groups.push(g); return g;
+  }
+  function box(g, x0, y0, z0, x1, y1, z1, col, o) {
+    o = o || {};
+    const ob = { g, p: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], s: [Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)], col, mat: o.mat || 0,
+      a: o.a == null ? 1 : o.a, edge: o.edge == null ? 0.62 : o.edge, shadow: o.shadow !== false, em: o.em || 0, emc: o.emc || [1, 1, 1],
+      geo: o.geo || 0, rot: o.rot || null, xray: !!o.xray };
+    objs.push(ob); return ob;
+  }
+  function cyl(g, cx, cy, cz, dia, len, axis, col, o) {
+    o = Object.assign({}, o || {}); o.geo = o.geo || 1;
+    if (axis === "x") o.rot = [0, 0, 90]; else if (axis === "z") o.rot = [90, 0, 0];
+    return box(g, cx - dia / 2, cy - len / 2, cz - dia / 2, cx + dia / 2, cy + len / 2, cz + dia / 2, col, o);
+  }
+  // a cylinder (geo 1/3) or beam (geo 0) from point a to point b
+  function pipe(g, a, b, dia, col, o) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz), h = Math.hypot(dx, dz);
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    o = Object.assign({ edge: 0 }, o || {}); if (o.geo == null) o.geo = 1;
+    o.rot = [Math.atan2(h, dy) * 180 / Math.PI, Math.atan2(dx, dz) * 180 / Math.PI, 0];
+    return box(g, c[0] - dia / 2, c[1] - L / 2, c[2] - dia / 2, c[0] + dia / 2, c[1] + L / 2, c[2] + dia / 2, col, o);
+  }
+  function val(g, prop, T, def) {
+    let v, found = false;
+    for (const k of g.tracks) {
+      if (k.p !== prop) continue;
+      found = true;
+      const A = starts[k.s] + k.a, B = starts[k.s] + k.b;
+      if (T < A) { if (v === undefined) v = k.f; break; }
+      if (T >= B) { v = k.t; continue; }
+      v = k.f + (k.t - k.f) * EASE[k.e]((T - A) / (B - A));
+      break;
+    }
+    return found ? v : def;
+  }
+  const dropIn = (s, a, b, dy, e) => [tr(s, a, b, "ty", dy, 0, e || "out"), tr(s, a, a + .2, "op", 0, 1, "lin")];
+  const fadeIn = (s, a, b) => [tr(s, a, b, "op", 0, 1, "lin")];
+  const fadeOut = (s, a, b) => [tr(s, a, b, "op", 1, 0, "lin")];
+  const growIn = (s, a, b, ax) => [tr(s, a, b, ax, 0.001, 1, "inout"), tr(s, a, a + .06, "op", 0, 1, "lin")];
+  const vis = (s0, a0, s1, a1) => [tr(s0, a0, a0 + .35, "op", 0, 1, "lin"), tr(s1, a1, a1 + .35, "op", 1, 0, "lin")];
+
+  // colours (linear-ish sRGB 0..1)
+  const C = {
+    ground: [0.71, 0.67, 0.59], soil: [0.62, 0.50, 0.37], soilD: [0.46, 0.37, 0.28], fill: [0.62, 0.55, 0.45], hpb: [0.66, 0.68, 0.72],
+    conc: [0.72, 0.72, 0.70], concNew: [0.84, 0.84, 0.82], iron: [0.22, 0.23, 0.25], stm: [0.20, 0.66, 0.42], fuel: [0.93, 0.47, 0.13],
+    fuelL: [0.99, 0.80, 0.62], sup: [0.16, 0.38, 0.88], npw: [0.04, 0.55, 0.58], vent: [0.52, 0.36, 0.94], rd: [0.55, 0.33, 0.14],
+    bld: [0.84, 0.85, 0.86], bldD: [0.62, 0.64, 0.66], yellow: [0.96, 0.74, 0.10], dark: [0.22, 0.24, 0.26], tire: [0.12, 0.12, 0.13],
+    truck: [0.80, 0.22, 0.16], glass: [0.18, 0.24, 0.30], paint: [0.98, 0.42, 0.08], ghost: [0.60, 0.68, 0.80], xr: [0.22, 0.52, 0.86],
+    puddle: [0.36, 0.40, 0.42], vest: [0.98, 0.55, 0.12], pants: [0.16, 0.22, 0.36], skin: [0.82, 0.62, 0.48], hatW: [0.96, 0.96, 0.94],
+    hatB: [0.15, 0.35, 0.80], valve: [0.20, 0.42, 0.24]
+  };
+  const place = (g, x, y, z, ry) => { const st = g.st; st.cx = x; st.cy = y; st.cz = z; st.cry = ry || 0; };
+  const cl = v => Math.min(1, Math.max(0, v));
+  const sm = t => t * t * (3 - 2 * t);
+  function segFrame(s) { const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L = Math.hypot(dx, dz); return { L, ux: dx / L, uz: dz / L, ang: Math.atan2(-dz, dx) * 180 / Math.PI }; }
+  // a group in a segment's frame: x along the segment from its start, z across (+z to the left of travel), y up
+  function sgrp(name, s, tracks, pivot) { const f = segFrame(s); const g = grp(name, tracks || [], { pivot: pivot || [0, 0, 0] }); place(g, s.a[0], 0, s.a[1], f.ang); return g; }
+  const along = (s, d) => { const f = segFrame(s); return [s.a[0] + f.ux * d, s.a[1] + f.uz * d]; };
+
+  // ---------- ground at the June working grade, with the trench footprints left open (plugs fill them until dug)
+  const segL = Object.values(SEGS);
+  function inSeg(x, z, s) {
+    const ax = s.a[0], az = s.a[1], dx = s.b[0] - ax, dz = s.b[1] - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    const t = (x - ax) * ux + (z - az) * uz, n = -(x - ax) * uz + (z - az) * ux;
+    return t >= -60 && t <= L + 60 && Math.abs(n) <= s.w / 2 + 100;
+  }
+  const isCut = (x, z) => (x > WALLX && z > WALLZ) || segL.some(s => inSeg(x, z, s));
+  const groundG = grp("ground");
+  const GD = 100, GX0 = -46000, GX1 = 18000, GZ0 = -21000, GZ1 = 19000, NX = (GX1 - GX0) / GD, NZ = (GZ1 - GZ0) / GD;
+  (() => {
+    const open = new Map();
+    const emit = (r, j) => box(groundG, GX0 + r.i0 * GD, -60, GZ0 + r.j0 * GD, GX0 + r.i1 * GD, 0, GZ0 + j * GD, C.ground, { mat: 13, edge: 0, shadow: false });
+    for (let j = 0; j <= NZ; j++) {
+      const runs = new Map();
+      if (j < NZ) {
+        const zc = GZ0 + (j + 0.5) * GD;
+        let i = 0;
+        while (i < NX) {
+          if (isCut(GX0 + (i + 0.5) * GD, zc)) { i++; continue; }
+          let k = i + 1;
+          while (k < NX && !isCut(GX0 + (k + 0.5) * GD, zc)) k++;
+          runs.set(i * 100000 + k, [i, k]);
+          i = k;
+        }
+      }
+      for (const [key, r] of open) if (!runs.has(key)) { emit(r, j); open.delete(key); }
+      for (const [key, r] of runs) if (!open.has(key)) open.set(key, { i0: r[0], i1: r[1], j0: j });
+    }
+  })();
+  const RG = [GX0 - 170000, GX1 + 170000, GZ0 - 170000, GZ1 + 170000];
+  [[RG[0], RG[2], GX0, RG[3]], [GX1, RG[2], RG[1], RG[3]], [GX0, RG[2], GX1, GZ0], [GX0, GZ1, GX1, RG[3]]]
+    .forEach(([a, b, c, d]) => box(groundG, a, -60, b, c, 0, d, C.ground, { mat: 13, edge: 0, shadow: false }));
+  box(groundG, GX0, -1500, GZ0, GX1, -1400, GZ1, C.soilD, { mat: 13, edge: 0, shadow: false });
+  // wet patches after the weekend rain (gone by the bedding)
+  const wet = grp("wet", [tr(4, 0.4, 2.0, "op", 1, 0, "lin")]);
+  [[-6000, -7200, 2600, 1300], [1800, -9800, 3400, 1500], [-15500, -1800, 2200, 1100], [-28500, -11000, 3600, 1600], [3200, 4000, 1800, 900], [-19800, 3600, 2600, 1000]]
+    .forEach(([x, z, w, d]) => box(wet, x - w / 2, 0, z - d / 2, x + w / 2, 8, z + d / 2, C.puddle, { mat: 6, edge: 0, shadow: false, a: 0.85 }));
+
+  // ---------- building (context): north wall at GEN-1, steel and block going up in June
+  const bld = grp("bld");
+  box(bld, WALLX, 0, WALLZ, 26000, 900, 30000, C.bldD, { edge: 0.5 });
+  box(bld, WALLX, 900, WALLZ, 26000, 9600, 30000, C.bld, { a: 0.09, edge: 0.5, shadow: false });
+
+  // ---------- existing services: real (buried) + x-ray copies shown while the ground goes see-through in step 1
+  const exs = grp("exs");
+  const XR_T = [tr(0, 1.6, 2.8, "op", 0, 1, "lin"), tr(0, 9.4, 10.6, "op", 1, 0, "lin")];
+  const xr = grp("xr", XR_T);
+  const both = (fn, real) => { fn(exs, real); fn(xr, { a: 0.42, edge: 0.75, shadow: false, xray: true, col: C.xr }); };
+  const colOf = (o, c) => (o && o.col) || c;
+  both((g, o) => {
+    box(g, TANK.x0, TANK.yb, TANK.z0, TANK.x1, TANK.yt, TANK.z1, colOf(o, C.conc), Object.assign({ mat: 1, edge: .4 }, o));
+    box(g, RISER.x0, TANK.yt, RISER.z0, RISER.x1, 40, RISER.z1, colOf(o, C.conc), Object.assign({ mat: 1, edge: .45 }, o));
+    pipe(g, [MHX, -2050, MAINZ + 650], [MHX, -2050, TANK.z0], 470, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [MHX, -2150, TANK.z1], [MHX, -2160, 2830 - 600], 400, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [MHX, -2170, 2830 + 600], [MHX, -2230, 9040 - 600], 400, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [MHX, -2240, 9040 + 600], [MHX, -2250, WALLZ], 400, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [GX0, -2950, MAINZ], [MHX - 650, -2900, MAINZ], 720, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [MHX + 650, -2800, MAINZ], [GX1, -2750, MAINZ], 480, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    [[MHX, MAINZ, 1500], [MHX, 2830, 1200], [MHX, 9040, 1200]].forEach(([x, z, dd]) => cyl(g, x, -1300, z, dd, 2660, "y", colOf(o, C.conc), Object.assign({ mat: 1, edge: .35 }, o)));
+    pipe(g, [TEEX, -2250, MAINZ + 400], [TEEX, -2150, 1050], 213, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    box(g, TEEX - 400, -2500, 1050, TEEX + 400, 30, 1850, colOf(o, C.conc), Object.assign({ mat: 1, edge: .4 }, o));
+    pipe(g, [-20400, -1500, 7390], [GX1, -1450, 7390], 110, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+    pipe(g, [-20400, -1500, 7390], [-20400, -1560, GZ1], 110, colOf(o, C.stm), Object.assign({ edge: 0 }, o));
+  }, {});
+  // manhole lids, the tank riser lid and CB-4 grate at grade (always seen)
+  [[MHX, MAINZ, 760], [MHX, 2830, 700], [MHX, 9040, 700]].forEach(([x, z, dd]) => cyl(exs, x, 50, z, dd, 40, "y", C.iron, { edge: .4 }));
+  box(exs, RISER.x0 + 150, 40, RISER.z0 + 150, RISER.x1 - 150, 70, RISER.z1 - 150, C.iron, { mat: 9, edge: .4 });
+  box(exs, TEEX - 330, 30, 1120, TEEX + 330, 60, 1780, C.iron, { mat: 9, edge: .4 });
+  // light-standard bases poured Jun 15
+  [[2040, 4600], [-31200, 4600]].forEach(([x, z]) => {
+    cyl(exs, x, -900, z, 600, 1950, "y", C.concNew, { mat: 1, edge: .4 });
+    [[-140, -140], [140, -140], [-140, 140], [140, 140]].forEach(([a, b]) => cyl(exs, x + a, 160, z + b, 30, 260, "y", C.dark, { geo: 3, edge: 0 }));
+  });
+
+  // ---------- future: fuelling island slab, canopy columns and roof (ghosts)
+  const fut = grp("fut", [tr(0, 4.6, 5.6, "op", 0, 1, "lin"), tr(1, 1.0, 1.6, "op", 1, 0.55, "lin"), tr(8, 0.6, 1.6, "op", 0.55, 1, "lin")]);
+  box(fut, -36200, 0, -8500, -13300, 180, -1550, C.ghost, { a: .14, edge: .7, shadow: false });
+  COLS.forEach(([x, z]) => box(fut, x - 180, 180, z - 180, x + 180, 5200, z + 180, C.ghost, { a: .16, edge: .6, shadow: false }));
+  box(fut, -35300, 5200, -12250, -20500, 5650, 2050, C.ghost, { a: .07, edge: .4, shadow: false });
+
+  // ---------- step 2: paint marks along both work areas
+  const PAINT_T = [tr(1, 1.2, 1.6, "op", 0, 1, "lin"), tr(2, 0.6, 1.0, "op", 1, 0, "lin"), tr(8, 0.2, 0.6, "op", 0, 1, "lin"), tr(8, 1.4, 1.8, "op", 1, 0, "lin")];
+  const paintSeg = (key, s, t) => {
+    const g = sgrp("paint" + key, s, t || PAINT_T), L = segFrame(s).L;
+    for (let x = 200; x < L - 300; x += 900) box(g, x, 0, -s.w / 2, x + 520, 14, -s.w / 2 + 70, C.paint, { edge: 0, shadow: false, em: .25, emc: [1, .45, .1] }),
+      box(g, x, 0, s.w / 2 - 70, x + 520, 14, s.w / 2, C.paint, { edge: 0, shadow: false, em: .25, emc: [1, .45, .1] });
+  };
+  ["AB", "C", "D"].forEach(k => paintSeg(k, SEGS[k], PAINT_T.slice(0, 2)));
+  ["H", "WN", "WS", "EN", "ES"].forEach(k => paintSeg(k, SEGS[k], [tr(1, 4.2, 4.6, "op", 0, 1, "lin"), tr(2, 0.6, 1.0, "op", 1, 0, "lin"), tr(8, 0.2, 0.6, "op", 0, 1, "lin"), tr(8, 1.6, 2.0, "op", 1, 0, "lin")]));
+
+  // ---------- trenches: plug (undug soil), walls, spoil windrow, HPB bedding and cover, native backfill
+  // dig: [step, a, b, from] (from = "start" or "end"); bed/cov/back: [step, a, b]; spoil: +1 / -1 side; gaps: {s: [[x, w]...]} openings in the side walls
+  function trench(key, s, o) {
+    const f = segFrame(s), L = f.L, w = s.w, d = s.d, dg = o.dig, fromEnd = dg[3] === "end";
+    const plug = sgrp(key + "plug", s, [tr(dg[0], dg[1], dg[2], "gx", 1, 0.001, "inout"), tr(dg[0], dg[2], dg[2] + 0.1, "op", 1, 0, "lin")], [fromEnd ? 0 : L, 0, 0]);
+    box(plug, 0, -d, -w / 2, L, 0, w / 2, C.ground, { mat: 13, edge: 0, shadow: false });
+    const walls = sgrp(key + "walls", s, []);
+    const wall = (zs, gaps) => {
+      let x0 = o.trimS || 0;
+      const end = L - (o.trimE || 0);
+      (gaps || []).slice().sort((p, q) => p[0] - q[0]).forEach(([gx, gw]) => { if (gx - gw / 2 > x0) box(walls, x0, -d, zs, gx - gw / 2, -60, zs + 20, C.soilD, { mat: 13, edge: .1, shadow: false }); x0 = gx + gw / 2; });
+      if (end > x0) box(walls, x0, -d, zs, end, -60, zs + 20, C.soilD, { mat: 13, edge: .1, shadow: false });
+    };
+    const lip = (z0, z1, gaps) => {         // straight ground edge along the trench, over the conservative cut
+      let x0 = o.trimS || 0;
+      const end = L - (o.trimE || 0);
+      (gaps || []).slice().sort((p, q) => p[0] - q[0]).forEach(([gx, gw]) => { if (gx - gw / 2 > x0) box(walls, x0, -60, z0, gx - gw / 2, 2, z1, C.ground, { mat: 13, edge: 0, shadow: false }); x0 = gx + gw / 2; });
+      if (end > x0) box(walls, x0, -60, z0, end, 2, z1, C.ground, { mat: 13, edge: 0, shadow: false });
+    };
+    lip(-w / 2 - 240, -w / 2, (o.gaps || {}).n);
+    lip(w / 2, w / 2 + 240, (o.gaps || {}).p);
+    wall(-w / 2 - 20, (o.gaps || {}).n);
+    wall(w / 2, (o.gaps || {}).p);
+    box(walls, 0, -d - 30, -w / 2, L, -d, w / 2, C.soilD, { mat: 13, edge: .1, shadow: false });
+    (o.endWalls || []).forEach(x => box(walls, x - 10, -d, -w / 2, x + 10, -60, w / 2, C.soilD, { mat: 13, edge: .1, shadow: false }));
+    if (o.spoil) {
+      const ss = o.spoil, k = (w * d) / (TW * TD), z0 = ss * (w / 2 + 450), z1 = ss * (w / 2 + 450 + 1300 * Math.sqrt(k)), z2 = ss * (w / 2 + 450 + 300 * Math.sqrt(k)), z3 = ss * (w / 2 + 450 + 1000 * Math.sqrt(k));
+      const sp = sgrp(key + "spoil", s, [tr(dg[0], dg[1], dg[2], "gx", 0.001, 1, "inout"), tr(dg[0], dg[1], dg[1] + 0.1, "op", 0, 1, "lin"),
+        tr(o.back[0], o.back[1], o.back[2], "gy", 1, 0.001, "inout"), tr(o.back[0], o.back[2] - 0.1, o.back[2], "op", 1, 0, "lin")], [fromEnd ? L : 0, 0, 0]);
+      box(sp, 0, 0, Math.min(z0, z1), L, 360 * Math.sqrt(k), Math.max(z0, z1), C.soilD, { mat: 13, edge: .12 });
+      box(sp, 0, 360 * Math.sqrt(k), Math.min(z2, z3), L, 620 * Math.sqrt(k), Math.max(z2, z3), C.soilD, { mat: 13, edge: .12 });
+    }
+    const bt = d === TD ? BED : FBED, ct = d === TD ? COV : FCOV;
+    const bed = sgrp(key + "bed", s, [tr(o.bed[0], o.bed[1], o.bed[2], "gx", 0.001, 1, "inout"), tr(o.bed[0], o.bed[1], o.bed[1] + 0.1, "op", 0, 1, "lin")], [o.bedFromEnd ? L : 0, 0, 0]);
+    box(bed, 0, -d, -w / 2, L, bt, w / 2, C.hpb, { mat: 14, edge: 0, shadow: false });
+    const cov = sgrp(key + "cov", s, [tr(o.cov[0], o.cov[1], o.cov[2], "gy", 0.001, 1, "inout"), tr(o.cov[0], o.cov[1], o.cov[1] + 0.1, "op", 0, 1, "lin")], [0, bt, 0]);
+    box(cov, 0, bt, -w / 2, L, ct, w / 2, C.hpb, { mat: 14, edge: 0, shadow: false });
+    const back = sgrp(key + "back", s, [tr(o.back[0], o.back[1], o.back[2], "gy", 0.001, 1, "inout"), tr(o.back[0], o.back[1], o.back[1] + 0.1, "op", 0, 1, "lin")], [0, ct, 0]);
+    box(back, 0, ct, -w / 2, L, 0, w / 2, C.fill, { mat: 13, edge: 0, shadow: false });
+    return { L };
+  }
+  const L_AB = segFrame(SEGS.AB).L, L_C = segFrame(SEGS.C).L, L_D = segFrame(SEGS.D).L, L_H = segFrame(SEGS.H).L;
+  const xJ = P.riser[0] - P.J[0];                       // J along AB
+  trench("AB", SEGS.AB, { dig: [2, 1.0, 8.8, "start"], spoil: 1, gaps: { n: [[xJ, TW]] }, trimE: TW * 0.5,
+    bed: [4, 3.0, 5.0], cov: [7, 0.6, 3.0], back: [7, 3.0, 8.6] });
+  trench("D", SEGS.D, { dig: [3, 0.9, 5.3, "end"], spoil: 1, bedFromEnd: true, trimS: TW * 0.5, endWalls: [L_D - 10],
+    bed: [4, 4.0, 6.2], cov: [7, 1.0, 3.4], back: [7, 3.4, 8.8] });
+  trench("C", SEGS.C, { dig: [3, 6.0, 11.2, "start"], spoil: 1, trimS: TW * 0.4, endWalls: [L_C - 10],
+    bed: [4, 4.6, 8.0], cov: [7, 1.2, 3.6], back: [7, 3.6, 9.2] });
+  const xW = -32130 - SEGS.H.a[0], xE = -23880 - SEGS.H.a[0];
+  trench("H", SEGS.H, { dig: [8, 1.0, 7.0, "end"], spoil: -1, gaps: { n: [[xW, 450], [xE, 1000]], p: [[xW, 450], [xE, 1000]] }, endWalls: [10, L_H - 10],
+    bed: [9, 0.2, 1.6], cov: [10, 0.6, 2.6], back: [10, 2.6, 7.0] });
+  [["WN", 7.0, 8.6], ["WS", 7.4, 9.0], ["EN", 8.0, 9.8], ["ES", 8.4, 10.2]].forEach(([k, a, b]) =>
+    trench(k, SEGS[k], { dig: [8, a, b, "start"], spoil: 0, endWalls: [10], bed: [9, 1.0, 2.0], cov: [10, 0.8, 2.8], back: [10, 2.8, 7.2] }));
+
+  // ---------- pipes that grow as they are laid (local frame of their segment)
+  function lay(name, s, x0, x1, z, y, dia, col, when, fromEnd) {
+    const trk = () => [tr(when[0], when[1], when[2], "gx", 0.001, 1, "inout"), tr(when[0], when[1], when[1] + 0.1, "op", 0, 1, "lin")];
+    const g = sgrp(name, s, trk(), [fromEnd ? x1 : x0, 0, 0]);
+    pipe(g, [x0, y, z], [x1, y, z], dia, col, { edge: 0 });
+    // x-ray twin: the line still reads where the trench wall hides it; it goes as the HPB cover goes on (step 8)
+    const gx = sgrp(name + "X", s, trk().concat([tr(7, 1.2, 2.4, "op", 1, 0, "lin")]), [fromEnd ? x1 : x0, 0, 0]);
+    pipe(gx, [x0, y, z], [x1, y, z], dia, col, { edge: 0, a: 0.55, shadow: false, xray: true });
+    return g;
+  }
+  const yS = BED + DIA.sup / 2, yN = BED + DIA.npw / 2, yV = BED + DIA.vent / 2;
+  // supply: riser → along AB (north side, z +170) → jog → C (centre) → POC
+  lay("supAB", SEGS.AB, 0, L_AB, 170, yS, DIA.sup, C.sup, [5, 0.6, 3.4]);
+  lay("supC", SEGS.C, 0, L_C - 250, 0, yS, DIA.sup, C.sup, [5, 3.4, 8.4]);
+  const supJ = grp("supJ", [tr(5, 3.3, 3.5, "op", 0, 1, "lin")]);
+  pipe(supJ, [P.D0[0] + 120, yS, P.D0[1] - 170], [P.D0[0] - 160, yS, P.D0[1] + 30], DIA.sup, C.sup, { edge: 0 });
+  const supJX = grp("supJX", [tr(5, 3.3, 3.5, "op", 0, 1, "lin"), tr(7, 1.2, 2.4, "op", 1, 0, "lin")]);
+  pipe(supJX, [P.D0[0] + 120, yS, P.D0[1] - 170], [P.D0[0] - 160, yS, P.D0[1] + 30], DIA.sup, C.sup, { edge: 0, a: 0.55, shadow: false, xray: true });
+  // NP-DCW backup: from the north wall north along D (centre), then east along AB (centre) into the riser
+  lay("npwD", SEGS.D, TW / 2, L_D, 0, yN, DIA.npw, C.npw, [5, 1.4, 5.4], true);
+  lay("npwAB", SEGS.AB, 0, xJ, 0, yN, DIA.npw, C.npw, [5, 5.4, 7.6], true);
+  // vent: riser → AB (south side, z −170) → D (east side, z −170) → wall
+  lay("ventAB", SEGS.AB, 0, xJ - 170, -170, yV, DIA.vent, C.vent, [6, 0.6, 2.6]);
+  lay("ventD", SEGS.D, TW / 2 - 170, L_D, -170, yV, DIA.vent, C.vent, [6, 2.6, 5.4]);
+  // ends: sleeves at the riser and the wall, the POC valve box
+  const endR = grp("endR", dropIn(6, 3.0, 3.8, 600));
+  [[170, DIA.sup, C.sup, yS], [0, DIA.npw, C.npw, yN], [-170, DIA.vent, C.vent, yV]].forEach(([n, dd, col, y]) => {
+    pipe(endR, [P.riser[0] - 60, y, P.riser[1] - n], [P.riser[0] + 160, y, P.riser[1] - n], dd + 50, C.dark, { edge: .3 });
+  });
+  const endW = grp("endW", dropIn(6, 5.0, 5.8, 600));
+  [[-520, DIA.npw, yN], [-350, DIA.vent, yV]].forEach(([x, dd, y]) => pipe(endW, [x, y, WALLZ - 140], [x, y, WALLZ + 120], dd + 50, C.dark, { edge: .3 }));
+  const endP = grp("endP", dropIn(6, 6.6, 7.4, 900));
+  cyl(endP, P.POC[0], (BED + 40) / 2, P.POC[1], 420, -BED + 40, "y", C.valve, { edge: .35 });
+  cyl(endP, P.POC[0], 55, P.POC[1], 470, 30, "y", C.dark, { edge: .4 });
+  // fuel island: header at 1 %, wyes + increasers, six drops with stub-ups and caps
+  const hdr = grp("hdr", [tr(9, 1.4, 5.4, "gx", 0.001, 1, "inout"), tr(9, 1.4, 1.5, "op", 0, 1, "lin")], { pivot: [HDR.x0, 0, 0] });
+  pipe(hdr, [HDR.x0, yHdr(HDR.x0), HDR.z], [HDR.x1, yHdr(HDR.x1), HDR.z], DIA.hdr, C.fuel, { edge: 0 });
+  cyl(hdr, HDR.x1 + 25, yHdr(HDR.x1), HDR.z, 200, 50, "x", C.dark, { edge: .3 });
+  const wyes = grp("wyes", dropIn(9, 5.0, 5.8, 500));
+  DROPS.forEach(([x]) => box(wyes, x + 430, yHdr(x + 550) - 125, HDR.z - 125, x + 690, yHdr(x + 550) + 125, HDR.z + 125, C.fuelL, { edge: .4 }));
+  DROPS.forEach(([x, z], k) => {
+    const g = grp("drop" + k, dropIn(9, 5.6 + k * 0.62, 6.4 + k * 0.62, 700));
+    const sg = z < HDR.z ? -1 : 1, yl = -330, zj = HDR.z + sg * 520;
+    pipe(g, [x, yl, z], [x, 60, z], DIA.drop, C.fuel, { edge: 0 });
+    pipe(g, [x, yl, z], [x, yl, zj], DIA.drop, C.fuel, { edge: 0 });
+    pipe(g, [x, yl, zj], [x + 520, yHdr(x + 550), HDR.z + sg * 60], DIA.drop, C.fuel, { edge: 0 });
+    cyl(g, x, 85, z, 150, 50, "y", C.dark, { edge: .35 });
+  });
+  // Road-Ex's later tie-in to the CB-4 lead (ghost)
+  const rdx = grp("rdx", [tr(10, 6.0, 6.8, "op", 0, 1, "lin")]);
+  pipe(rdx, [HDR.x1, yHdr(HDR.x1), HDR.z], [TEEX - 250, yHdr(HDR.x1) - 40, HDR.z], DIA.hdr + 60, C.rd, { a: .8, edge: 0, shadow: false, xray: true });
+  box(rdx, TEEX - 260, -560, HDR.z - 260, TEEX + 260, 160, HDR.z + 260, C.rd, { a: .5, edge: .8, shadow: false, xray: true });
+  pipe(rdx, [TEEX, -2200, MAINZ + 400], [TEEX, -2150, 1050], 213, C.stm, { a: .6, edge: 0, shadow: false, xray: true });
+
+  // ---------- what is in the ground at the end (x-ray, last step and poster)
+  const asb = grp("asb", [tr(11, 0.6, 1.8, "op", 0, 1, "lin")]);
+  const xp = (a, b, dd, col) => pipe(asb, a, b, dd, col, { a: .9, edge: 0, shadow: false, xray: true });
+  xp([P.riser[0], yS, P.riser[1] - 170], [P.D0[0] + 120, yS, P.D0[1] - 170], DIA.sup * 2.2, C.sup);
+  xp([P.D0[0] + 120, yS, P.D0[1] - 170], [P.D0[0] - 160, yS, P.D0[1] + 30], DIA.sup * 2.2, C.sup);
+  xp([P.D0[0] - 160, yS, P.D0[1] + 30], [P.POC[0], yS, P.POC[1]], DIA.sup * 2.2, C.sup);
+  xp([P.WALL[0], yN, P.WALL[1]], [P.J[0], yN, P.J[1]], DIA.npw * 2.2, C.npw);
+  xp([P.J[0], yN, P.J[1]], [P.riser[0], yN, P.riser[1]], DIA.npw * 2.2, C.npw);
+  xp([P.riser[0], yV, 80], [-350, yV, 80], DIA.vent * 1.6, C.vent);
+  xp([-350, yV, 80], [-350, yV, WALLZ], DIA.vent * 1.6, C.vent);
+  xp([HDR.x0, yHdr(HDR.x0), HDR.z], [HDR.x1, yHdr(HDR.x1), HDR.z], DIA.hdr * 1.4, C.fuel);
+  DROPS.forEach(([x, z]) => { const sg = z < HDR.z ? -1 : 1; xp([x, -330, z], [x, -330, HDR.z + sg * 520], DIA.drop * 1.4, C.fuel); xp([x, -330, HDR.z + sg * 520], [x + 520, yHdr(x + 550), HDR.z], DIA.drop * 1.4, C.fuel); });
+  xp([HDR.x1, yHdr(HDR.x1), HDR.z], [TEEX, yHdr(HDR.x1) - 40, HDR.z], DIA.hdr * 1.2, C.rd);
+
+  // ---------- machines, truck and crew
+  function excavator(name, tracks) {
+    const lo = grp(name + "L", tracks), up = grp(name + "U", tracks);
+    box(lo, -1450, 0, -1100, 1450, 600, -650, C.tire, { edge: .3 });
+    box(lo, -1450, 0, 650, 1450, 600, 1100, C.tire, { edge: .3 });
+    box(lo, -900, 350, -650, 900, 760, 650, C.dark, { edge: .3 });
+    box(up, -900, 760, -1000, 1300, 1650, 1000, C.yellow, { edge: .45 });
+    box(up, 1300, 760, -950, 1650, 1550, 950, C.dark, { edge: .4 });
+    box(up, -900, 1650, -1000, 150, 2550, -150, C.yellow, { edge: .45 });
+    box(up, -915, 1780, -980, -895, 2450, -170, C.glass, { edge: .3 });
+    pipe(up, [-650, 1450, 350], [-3000, 3600, 350], 380, C.yellow, { geo: 0, edge: .45 });
+    pipe(up, [-3000, 3600, 350], [-5000, 900, 350], 280, C.yellow, { geo: 0, edge: .45 });
+    box(up, -5500, 150, 0, -4800, 900, 700, C.dark, { edge: .4 });
+    return { lo, up };
+  }
+  const EXC_T = [tr(1, 0.3, 0.9, "op", 0, 1, "lin")];
+  const exc = excavator("exc", EXC_T);
+  function truck(name, tracks) {
+    const g = grp(name, tracks);
+    box(g, 0, 900, -1250, 6900, 1300, 1250, C.dark, { edge: .3 });
+    box(g, 300, 1300, -1200, 6300, 2700, 1200, C.truck, { edge: .45 });
+    box(g, 7000, 900, -1250, 9600, 3300, 1250, C.truck, { edge: .45 });
+    box(g, 9600, 1600, -1150, 9640, 2900, 1150, C.glass, { edge: .3 });
+    [700, 2000, 3300, 8600].forEach(x => [-1, 1].forEach(sz => cyl(g, x, 520, sz * 1080, 1040, 330, "z", C.tire, { edge: .25 })));
+    return g;
+  }
+  const trk = truck("trk", [tr(4, 0.0, 0.5, "op", 0, 1, "lin"), tr(4, 7.8, 8.6, "op", 1, 0, "lin")]);
+  // HPB pile: dumped, then used for the bedding (rest goes to the fuel island)
+  const hpbPile = grp("hpbPile", [tr(4, 2.6, 4.0, "gy", 0.001, 1, "out"), tr(4, 2.6, 2.7, "op", 0, 1, "lin"), tr(4, 4.4, 8.6, "gy", 1, 0.45, "inout"), tr(9, 0.2, 1.6, "gy", 0.45, 0.001, "inout"), tr(9, 1.5, 1.7, "op", 1, 0, "lin")], { pivot: [0, 0, 0] });
+  [[-1700, 1700, -1500, 1500, 0, 450], [-1350, 1350, -1150, 1150, 450, 850], [-950, 950, -800, 800, 850, 1150], [-500, 500, -400, 400, 1150, 1350]]
+    .forEach(([a, b, c, d, y0, y1]) => box(hpbPile, 1500 + a, y0, -5300 + c, 1500 + b, y1, -5300 + d, C.hpb, { mat: 14, edge: .2 }));
+  function person(name, tracks, vest, hat, tool) {
+    const g = grp(name, tracks);
+    box(g, -150, 0, -110, -20, 860, 110, C.pants, { edge: .25 });
+    box(g, 20, 0, -110, 150, 860, 110, C.pants, { edge: .25 });
+    box(g, -210, 860, -140, 210, 1480, 140, vest || C.vest, { edge: .3 });
+    box(g, -270, 900, -60, -210, 1440, 60, vest || C.vest, { edge: .2 });
+    box(g, 210, 900, -60, 270, 1440, 60, vest || C.vest, { edge: .2 });
+    box(g, -105, 1480, -105, 105, 1700, 105, C.skin, { edge: .25 });
+    box(g, -140, 1690, -140, 140, 1790, 140, hat || C.hatW, { edge: .3 });
+    if (tool === "shovel") { pipe(g, [-260, 300, 260], [-120, 1300, 120], 40, C.stake || C.dark, { geo: 3 }); box(g, -330, 0, 220, -180, 300, 430, C.dark, { edge: .3 }); }
+    return g;
+  }
+  const CREW_T = [tr(1, 0.6, 1.2, "op", 0, 1, "lin")];
+  const pFore = person("pFore", CREW_T, C.vest, C.hatW);
+  const pPlb = person("pPlb", CREW_T, C.vest, C.hatB, "shovel");
+
+  // ---------- machine, truck and crew moves
+  function osc(tau, t0, amp, rate) { return amp * (0.5 - 0.5 * Math.cos(Math.max(0, tau - t0) * (rate || 2.0))); }
+  function front(s, dg, tau, fromEnd) { const p = EASE.inout(cl((tau - dg[1]) / (dg[2] - dg[1]))); const L = segFrame(s).L; return fromEnd ? L * (1 - p) : L * p; }
+  const AHEAD = 4300;
+  function excOn(s, d, dir) {            // machine on the segment line at distance d, facing back along -dir
+    const f = segFrame(s), p = along(s, d);
+    return [p[0] + f.ux * AHEAD * dir, p[1] + f.uz * AHEAD * dir, dir > 0 ? f.ang : f.ang + 180];
+  }
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const PARK = [-700, -3900, 180], PARK2 = [-21000, -11200, 180];
+  function customs(T) {
+    const i = stepAt(T), tau = T - starts[i];
+    let e = PARK, sw = 0;
+    const AB0 = excOn(SEGS.AB, 0, 1), ABe = excOn(SEGS.AB, L_AB, 1);
+    const D0e = excOn(SEGS.D, L_D, -1), De = excOn(SEGS.D, 0, -1);
+    const C0 = excOn(SEGS.C, 0, 1), Ce = excOn(SEGS.C, L_C, 1);
+    const H0 = excOn(SEGS.H, L_H, -1), He = excOn(SEGS.H, 0, -1);
+    if (i === 0) e = [-2000, -15500, 180];
+    else if (i === 1) e = mix([-2000, -15500, 200], AB0, EASE.inout(cl((tau - 0.6) / 6.5)));
+    else if (i === 2) { e = excOn(SEGS.AB, front(SEGS.AB, [2, 1.0, 8.8], tau, false), 1); sw = osc(tau, 1.0, 82) * cl((8.8 - tau) / 0.8); }
+    else if (i === 3) {
+      if (tau < 0.9) e = mix(ABe, D0e, EASE.inout(cl(tau / 0.9)));
+      else if (tau < 5.5) { e = excOn(SEGS.D, front(SEGS.D, [3, 0.9, 5.3], tau, true), -1); sw = osc(tau, 0.9, -82) * cl((5.3 - tau) / 0.6); }
+      else if (tau < 6.0) e = mix(De, C0, EASE.inout(cl((tau - 5.5) / 0.5)));
+      else { e = excOn(SEGS.C, front(SEGS.C, [3, 6.0, 11.2], tau, false), 1); sw = osc(tau, 6.0, 82) * cl((11.2 - tau) / 0.6); }
+    }
+    else if (i === 4) { e = mix(Ce, PARK, EASE.inout(cl(tau / 1.6))); if (tau > 4.4) sw = osc(tau, 4.4, -70, 1.7); }
+    else if (i === 5 || i === 6) e = PARK;
+    else if (i === 7) { e = mix(PARK, [-9800, 3400, 140], EASE.inout(cl((tau - 1.0) / 7.6))); sw = osc(tau, 1.0, -60, 1.6) * cl((9.4 - tau) / 0.8); }
+    else if (i === 8) {
+      if (tau < 1.0) e = mix([-9800, 3400, 140], H0, EASE.inout(cl(tau)));
+      else { e = excOn(SEGS.H, front(SEGS.H, [8, 1.0, 7.0], tau, true), -1); sw = osc(tau, 1.0, 82) * cl((10.4 - tau) / 0.6); }
+    }
+    else if (i === 9) e = mix(He, PARK2, EASE.inout(cl(tau / 2.2)));
+    else if (i === 10) { e = mix(PARK2, [-34000, -9800, 180], EASE.inout(cl((tau - 2.6) / 4.8))); sw = osc(tau, 2.6, -60, 1.6) * cl((7.6 - tau) / 0.6); }
+    else e = PARK2;
+    place(exc.lo, e[0], 0, e[1], e[2]); place(exc.up, e[0], 0, e[1], e[2] + sw);
+    // tri-axle backs in from the north, dumps, pulls out
+    let tz = -6900;
+    if (i === 4) { if (tau < 2.4) tz = -24000 + (24000 - 6900) * EASE.out(cl(tau / 2.4)); else if (tau > 5.2) tz = -6900 - 18000 * EASE.in(cl((tau - 5.2) / 3.2)); }
+    place(trk, 1500, 0, tz, 90);
+    // crew
+    let f = [2600, -1500, 0, 160], p = [3800, 1400, 0, 200];
+    if (i === 1) { const k = cl((tau - 0.8) / 7.5); const a = along(SEGS.AB, L_AB * Math.min(1, k * 1.6)); f = [a[0], a[1] - 700, 0, 90]; const b = along(SEGS.D, L_D * k); p = [b[0] + 800, b[1], 0, 180]; }
+    else if (i === 2) { const d = front(SEGS.AB, [2, 1.0, 8.8], tau, false); const a = along(SEGS.AB, Math.max(0, d - 1600)); f = [a[0], a[1] + 1500, 0, 180]; p = [P.riser[0] - 900, P.riser[1] + 1400, 0, 140]; }
+    else if (i === 3) { const a = tau < 5.5 ? along(SEGS.D, front(SEGS.D, [3, 0.9, 5.3], tau, true) + 1800) : along(SEGS.C, Math.max(0, front(SEGS.C, [3, 6.0, 11.2], tau, false) - 1800)); f = [a[0] + 1300, a[1], 0, 200]; p = [-520 - 1400, WALLZ - 900, 0, 120]; }
+    else if (i === 4) { const a = along(SEGS.AB, 2400 + 2600 * cl((tau - 3.0) / 3.0)); f = [a[0], a[1], -TD, 90]; const b = along(SEGS.D, L_D - 1200 - 6000 * cl((tau - 4.0) / 3.0)); p = [b[0], b[1], -TD, 0]; }
+    else if (i === 5) {
+      const ds = tau < 3.4 ? L_AB * EASE.inout(cl((tau - 0.6) / 2.8)) : L_C * EASE.inout(cl((tau - 3.4) / 5.0));
+      const a = tau < 3.4 ? along(SEGS.AB, ds) : along(SEGS.C, ds); f = [a[0], a[1], BED, 60];
+      const dn = tau < 5.4 ? L_D * (1 - EASE.inout(cl((tau - 1.4) / 4.0))) : 0; const b = along(SEGS.D, Math.max(TW, dn)); p = [b[0], b[1], BED, 0];
+    }
+    else if (i === 6) { f = [P.riser[0] - 700, P.riser[1], BED, 270]; const b = along(SEGS.D, L_D - 900); p = [b[0], b[1], BED, 180]; if (tau > 6.0) { const c = along(SEGS.C, L_C - 1200); f = [c[0], c[1], BED, 220]; } }
+    else if (i === 7) { f = [-1400, -1700, 0, 160]; p = [1200, 2300, 0, 200]; }
+    else if (i === 8) { f = [-27500, -3000, 0, 170]; p = [-22500, -7000, 0, 200]; }
+    else if (i === 9) { const x = HDR.x0 + (HDR.x1 - HDR.x0) * EASE.inout(cl((tau - 1.4) / 4.0)); f = [x - 900, HDR.z, FBED, 90]; p = [tau < 5.6 ? -32130 : -23880, tau < 5.6 ? -2800 : -7300, FBED, 30]; }
+    else if (i === 10) { f = [-26000, -9400, 0, 170]; p = [-19000, -1200, 0, 200]; }
+    else if (i === 11) { f = [-4000, -2600, 0, 160]; p = [-3000, -2200, 0, 200]; }
+    place(pFore, f[0], f[2], f[1], f[3]); place(pPlb, p[0], p[2], p[1], p[3]);
+  }
+
+  // ======================= labels + dims (overlay)
+  const ovl = document.getElementById("ovl"), ovsvg = document.getElementById("ovsvg"), badgeEl = document.getElementById("badge"), outroEl = document.getElementById("outro");
+  const labels = [];
+  function lab(step, a, at, text, sub, o) {
+    o = o || {};
+    const el = document.createElement("div");
+    el.className = "lbl" + (o.hold ? " hold" : "") + (o.big ? " big" : "") + (o.minor ? " minor" : "");
+    el.style.setProperty("--c", "var(--" + (o.c || STEPS[step].c) + ")");
+    el.innerHTML = text + (sub ? "<small>" + sub + "</small>" : "");
+    ovl.appendChild(el);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", o.hold ? "#c3322c" : "#13202b"); ln.setAttribute("stroke-width", "1.4"); ln.setAttribute("opacity", ".8");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("fill", o.hold ? "#c3322c" : "#13202b"); dot.setAttribute("r", "3.2");
+    ovsvg.appendChild(ln); ovsvg.appendChild(dot);
+    labels.push({ step, a, at, off: o.off || [-6, -4], el, ln, dot, keep: !!o.keep, until: o.until == null ? null : o.until, fn: o.fn || null });
+  }
+  const dims = [];
+  function dim(step, a, p1, p2, text, o) {
+    o = o || {};
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", "#13202b"); ln.setAttribute("stroke-width", "1.6");
+    const t1 = document.createElementNS("http://www.w3.org/2000/svg", "line"), t2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    [t1, t2].forEach(t => { t.setAttribute("stroke", "#13202b"); t.setAttribute("stroke-width", "2.2"); });
+    g.appendChild(ln); g.appendChild(t1); g.appendChild(t2); ovsvg.appendChild(g);
+    const el = document.createElement("div"); el.className = "dimt"; el.textContent = text; ovl.appendChild(el);
+    dims.push({ step, a, p1, p2, g, ln, t1, t2, el, keep: !!o.keep, until: o.until == null ? null : o.until });
+  }
+  // step 1
+  lab(0, 2.6, [7000, TANK.yt, -1740], "Rainwater tank · PC-049", "in since Apr 30 · 6.97 × 2.69 m", { off: [3, -3] });
+  lab(0, 3.4, [MHX, 70, 2830], "MH-6 · MH-12", "existing storm", { off: [3, 2], minor: true });
+  lab(0, 4.2, [-12000, -1500, 7390], "Perimeter drain · existing", "deeper than the new trench ◇", { off: [-3, 3] });
+  lab(0, 5.0, [2040, 160, 4600], "Light-standard base", "poured Jun 15", { off: [3, -2] });
+  lab(0, 5.8, [-25000, 900, -5100], "Fuelling island (future)", "canopy drains to come", { off: [-3, -3], c: "msb" });
+  lab(0, 6.8, [-6000, 0, -7200], "Soft, wet ground", "MCL log Jun 15: weekend rain", { off: [-2, -4] });
+  // step 2
+  lab(1, 1.4, [P.riser[0], 60, P.riser[1]], "Start at the tank riser ◇", "rainwater-tank lines", { off: [3, 3] });
+  lab(1, 2.6, [P.POC[0], 0, P.POC[1]], "Irrigation POC", "M-100 rev 72 · to landscape", { off: [-3, 2] });
+  lab(1, 3.6, [P.WALL[0], 0, P.WALL[1]], "North wall · NP-DCW + vent", "M-200 rev 72, grid 14–15/L", { off: [3, -2] });
+  lab(1, 5.0, [-25000, 0, HDR.z], "Fuel-island header + 6 drops", "M-100 rev 72 · under the future slab", { off: [-3, -3] });
+  lab(1, 6.6, [1455, 2700, -90], "BBM excavator + operator", "36 h on the T&M sheet", { off: [-3, -3], minor: true });
+  lab(1, 7.6, [-1500, 1800, -800], "MSB foreman + plumber", "36 h each", { off: [-3, -3], minor: true });
+  // step 3
+  lab(2, 1.8, [3200, -TD, -90], "Trench 2.5 × 3 ft", "0.76 × 0.91 m · Kolostat, Nov 19", { off: [3, 3] });
+  dim(2, 3.0, [4700, 30, -90 - 381], [4700, 30, -90 + 381], "0.76 m");
+  dim(2, 3.4, [5300, 0, -90 + 381], [5300, -TD, -90 + 381], "0.91 m");
+  lab(2, 5.2, [2500, 620, -1500], "Spoil along the north side", null, { off: [-3, -3] });
+  lab(2, 7.4, [-1500, -500, -90], "A + B ≈ 7.9 m ◇", "tank to the diagonal", { off: [-3, 3], hold: true });
+  // step 4
+  lab(3, 2.2, [-520, -500, 5500], "D ≈ 10.2 m ◇ to the north wall", "for the NP-DCW backup + vent", { off: [3, -3] });
+  lab(3, 7.8, [-8500, -500, 7800], "C ≈ 16.3 m ◇ to the POC", "for the irrigation supply", { off: [-3, -3] });
+  lab(3, 9.8, [-11000, 0, 10600], "≈ 34 m ◇ ≈ Kolostat's 115 ft", "≈ 24 m³ dug and backfilled", { off: [-3, 3], hold: true });
+  // step 5
+  lab(4, 3.0, [1500, 1300, -5300], "1 tri-axle load of HPB", "$636.90 · MSB material list", { off: [3, -3] });
+  lab(4, 5.4, [-2500, BED, 3900], "Bedding in the trench bottom", "stone under the pipe, not wet soil", { off: [-3, 3] });
+  // step 6
+  lab(5, 1.6, [3000, yS, -260], "25ø supply · type K copper", "pump IRP-01 → irrigation POC", { off: [3, -3], c: "sup" });
+  lab(5, 4.8, [-520, yN, 6500], "20ø NP-DCW backup · copper", "north wall → tank", { off: [3, -2], c: "npw" });
+  lab(5, 8.0, [-9000, 0, 8300], "150 ft of type K copper", "on MSB's material list", { off: [-3, 3], minor: true });
+  // step 7
+  lab(6, 1.4, [3200, yV, 80], "75ø vent · PVC XFR", "tank → building · 30 ft", { off: [3, 3], c: "vent", until: 4.4 });
+  lab(6, 2.4, [P.riser[0], 40, P.riser[1]], "End 1 · tank riser ◇", "three lines in", { off: [3, -3], until: 4.5 });
+  lab(6, 5.6, [-430, yV, WALLZ - 200], "End 2 · north wall", "NP-DCW + vent into the building", { off: [3, -3] });
+  lab(6, 7.4, [P.POC[0], 60, P.POC[1]], "End 3 · irrigation POC", "valve box ◇", { off: [-3, -2] });
+  // step 8
+  lab(7, 1.6, [1500, COV, -90], "HPB cover over the lines", null, { off: [3, -3] });
+  lab(7, 4.6, [-6000, -200, 4600], "Native backfill, compacted", "BBM", { off: [-3, -3] });
+  lab(7, 8.0, [-520, 0, 3000], "Rainwater-tank trench closed", null, { off: [3, -3] });
+  // step 9
+  lab(8, 1.8, [-25000, 900, -5100], "Fuel island · slab comes later", "trenches under the future slab", { off: [-3, -3], c: "msb" });
+  lab(8, 4.0, [-26500, -FD, -5100], "Header trench ≈ 14.5 m ◇", "≈ 0.6 × 0.6 m ◇", { off: [3, 3], hold: true });
+  lab(8, 8.4, [-32130, -300, -7640], "Drops to 4 future columns", "6 drops: 1 at each west column, 2 at each east", { off: [-3, -3] });
+  // step 10
+  lab(9, 2.4, [-29000, yHdr(-29000), -5100], "150 STW @ 1.00 %", "30 ft on MSB's list", { off: [-3, -3] });
+  lab(9, 5.4, [-23320, yHdr(-23300), -5100], "6 wyes 150×150 + increasers", null, { off: [3, -3] });
+  lab(9, 7.6, [-23880, 100, -7640], "6 × 100 drops, stubs capped", "a 90° and two 45°s each", { off: [3, -3] });
+  lab(9, 10.0, [-28000, 400, -3000], "39 fittings · ≈ 84 joints", "fuel-island storm alone", { off: [-3, 3], minor: true });
+  // step 11
+  lab(10, 1.6, [-27000, FCOV, -5100], "HPB, then backfill", null, { off: [-3, -3] });
+  lab(10, 4.4, [HDR.x1, yHdr(HDR.x1), HDR.z], "Capped at the civil connection", "GEN-1: 4.00 m – 150", { off: [3, -3] });
+  lab(10, 6.6, [-15900, -200, HDR.z], "Road-Ex ties in Jun 22–23", "SK-RWL-01 · separate claim", { off: [3, 3], c: "rd" });
+  // step 12 (kept on the poster)
+  lab(11, 1.6, [2000, 0, -90], "Rainwater-tank trench", "≈ 115 ft × 2.5 × 3 ft · 3 lines · 3 ends", { off: [3, -4], keep: true });
+  lab(11, 2.8, [-25000, 0, -5100], "Fuel-island storm", "150 header · 6 drops · 39 fittings", { off: [-3, -4], keep: true });
+  lab(11, 4.0, [-3500, 1500, -2400], "1 crew · 4 days × 9 h", "MSB foreman 36 h + plumber 36 h · BBM 36 h", { off: [-2, -4], keep: true });
+  lab(11, 5.4, [-12000, 0, 9500], "$29,630.90", "Kolostat R2 · before MCL markup and HST", { off: [-2, 3], keep: true, big: true });
+
+  // ======================= render
+  let stageW = 960, stageH = 540, dpr = 1, lensShift = -0.12, camScale = 1;
+  const PROJ = { vp: null };
+  const lerp3 = (a, b, k) => a.map((v, j) => v + (b[j] - v) * k);
+  function mixCam(a, b, k) { return { t: lerp3(a.t, b.t, k), yaw: a.yaw + (b.yaw - a.yaw) * k, pitch: a.pitch + (b.pitch - a.pitch) * k, d: Math.exp(Math.log(a.d) + (Math.log(b.d) - Math.log(a.d)) * k) }; }
+  function drift(i, tau) { return (i === STEPS.length - 1 ? 0.8 : 0.5) * tau; }   // slow yaw drift, degrees
+  function camRaw(i, tau) {
+    const s = STEPS[i];
+    const c = s.cam2 && tau > s.c2 ? mixCam(s.cam, s.cam2, EASE.inout(Math.min(1, (tau - s.c2) / (s.c2d || 2.2)))) : s.cam;
+    return { t: c.t, yaw: c.yaw + drift(i, tau), pitch: c.pitch, d: c.d };
+  }
+  function camAt(T) {
+    const i = stepAt(T), tau = T - starts[i];
+    let c = camRaw(i, tau);
+    if (i > 0 && tau < CAM_T) c = mixCam(camRaw(i - 1, STEPS[i - 1].dur), c, EASE.inout(tau / CAM_T));
+    const d = c.d * camScale, y = c.yaw * Math.PI / 180, p = c.pitch * Math.PI / 180;
+    return { p: [c.t[0] - Math.sin(y) * Math.cos(p) * d, c.t[1] + Math.sin(p) * d, c.t[2] + Math.cos(y) * Math.cos(p) * d], t: c.t.slice() };
+  }
+  function stepAt(t) { for (let i = STEPS.length - 1; i >= 0; i--) if (t >= starts[i]) return i; return 0; }
+
+  function groupMatrix(g, T) {
+    const st = g.st;
+    st.op = val(g, "op", T, 1); st.tx = val(g, "tx", T, 0); st.ty = val(g, "ty", T, 0); st.tz = val(g, "tz", T, 0);
+    st.sc = val(g, "sc", T, 1); st.ry = val(g, "ry", T, 0); st.em = val(g, "em", T, 0);
+    st.gx = val(g, "gx", T, 1); st.gy = val(g, "gy", T, 1); st.gz = val(g, "gz", T, 1);
+    const pv = g.pivot, ry = st.ry + (st.cry || 0);
+    let m = M.T(st.tx + (st.cx || 0), st.ty + (st.cy || 0), st.tz + (st.cz || 0));
+    if (ry) m = M.mul(m, M.RY(ry * Math.PI / 180));
+    const s = st.sc;
+    if (s !== 1 || st.gx !== 1 || st.gy !== 1 || st.gz !== 1) m = M.mul(m, M.mul(M.T(pv[0], pv[1], pv[2]), M.mul(M.S(s * st.gx, s * st.gy, s * st.gz), M.T(-pv[0], -pv[1], -pv[2]))));
+    g.m = m;
+  }
+  function objMatrix(o) {
+    const sx = Math.max(o.s[0], .01), sy = Math.max(o.s[1], .01), sz = Math.max(o.s[2], .01);
+    if (!o.rot) return M.mul(M.mul(o.g.m, M.T(o.p[0], o.p[1], o.p[2])), M.S(sx, sy, sz));
+    let m = M.mul(o.g.m, M.T(o.p[0] + o.s[0] / 2, o.p[1] + o.s[1] / 2, o.p[2] + o.s[2] / 2));
+    if (o.rot[1]) m = M.mul(m, M.RY(o.rot[1] * Math.PI / 180));
+    if (o.rot[0]) m = M.mul(m, M.RX(o.rot[0] * Math.PI / 180));
+    if (o.rot[2]) m = M.mul(m, M.RZ(o.rot[2] * Math.PI / 180));
+    return M.mul(m, M.mul(M.T(-sx / 2, -sy / 2, -sz / 2), M.S(sx, sy, sz)));
+  }
+
+  function draw(T) {
+    customs(T);
+    const cam = camAt(T);
+    const aspect = stageW / stageH;
+    const proj = M.persp(36 * Math.PI / 180, aspect, 300, 500000);
+    proj[9] = lensShift;
+    const view = M.look(cam.p, cam.t, [0, 1, 0]);
+    const VP = M.mul(proj, view);
+    PROJ.vp = VP;
+    for (const g of groups) groupMatrix(g, T);
+    const list = [];
+    for (const o of objs) {
+      const a = o.a * o.g.st.op;
+      if (a <= 0.004) continue;
+      const m = objMatrix(o);
+      const c = M.xf(m, [.5, .5, .5]);
+      list.push({ o, m, a, d: Math.hypot(c[0] - cam.p[0], c[1] - cam.p[1], c[2] - cam.p[2]) });
+    }
+    const opaque = list.filter(it => !it.o.xray && it.a >= .995).sort((a, b) => a.d - b.d);
+    const trans = list.filter(it => !it.o.xray && it.a < .995).sort((a, b) => b.d - a.d);
+    const xrl = list.filter(it => it.o.xray).sort((a, b) => b.d - a.d);
+    const casters = list.filter(it => it.o.shadow && it.a >= .9 && !it.o.xray);
+    const GEO = { 0: [CUBE, 36, EDGES, 24], 1: [CYL, CYL_N, CEDGES, CEDGE_N], 3: [CYL8, CYL8_N, null, 0] };
+    const batches = arr => { const mp = new Map(); for (const it of arr) { const k = it.o.geo * 1000 + it.o.mat; let b = mp.get(k); if (!b) mp.set(k, b = []); b.push(it); } return mp; };
+    // shadow pass
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.viewport(0, 0, SHS, SHS);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
+    gl.useProgram(P_DEPTH.p); gl.uniformMatrix4fv(P_DEPTH.u.uLVP, false, LVP);
+    for (const gid of [0, 1, 3]) { const n = fillInst(casters.filter(it => it.o.geo === gid), false); if (n) { gl.bindVertexArray(GEO[gid][0]); gl.drawElementsInstanced(gl.TRIANGLES, GEO[gid][1], gl.UNSIGNED_SHORT, 0, n); } }
+    gl.colorMask(true, true, true, true); gl.disable(gl.POLYGON_OFFSET_FILL);
+    // main pass
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.905, 0.918, 0.926, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const useMain = P => {
+      const u = P.u; gl.useProgram(P.p);
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uLVP, false, LVP);
+      gl.uniform3fv(u.uEye, cam.p); gl.uniform3fv(u.uLD, LD); gl.uniform3fv(u.uFog, [0.905, 0.918, 0.926]); gl.uniform2fv(u.uFogR, FOGR);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.uniform1i(u.uSh, 0); gl.uniform1f(u.uShOn, 1);
+    };
+    const useLine = () => { gl.useProgram(P_LINE.p); gl.uniformMatrix4fv(P_LINE.u.uVP, false, VP); };
+    const blendOn = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); };
+    const drawBatch = (arr, trans) => {
+      const gid = arr[0].o.geo, [V, N, E, EN] = GEO[gid];
+      const n = fillInst(arr, trans);
+      useMain(progFor(arr[0].o.mat));
+      if (trans) blendOn(); else { gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE); }
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2);
+      gl.bindVertexArray(V); gl.drawElementsInstanced(gl.TRIANGLES, N, gl.UNSIGNED_SHORT, 0, n);
+      gl.disable(gl.CULL_FACE); gl.disable(gl.POLYGON_OFFSET_FILL);
+      if (!E) return;
+      blendOn(); useLine(); gl.bindVertexArray(E); gl.drawArraysInstanced(gl.LINES, 0, EN, n);
+    };
+    for (const arr of batches(opaque).values()) drawBatch(arr, false);
+    // see-through objects one at a time, far to near, so overlapping glass sorts properly
+    for (const it of trans) drawBatch([it], true);
+    if (xrl.length) { gl.disable(gl.DEPTH_TEST); for (const it of xrl) drawBatch([it], true); gl.enable(gl.DEPTH_TEST); }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    overlay(T, cam);
+  }
+
+  function toScreen(p) {
+    const q = M.xf(PROJ.vp, p);
+    return { x: (q[0] * .5 + .5) * stageW, y: (1 - (q[1] * .5 + .5)) * stageH, behind: q[3] <= 0 };
+  }
+  function winOp(step, a, T, keep) {
+    const s0 = starts[step], s1 = s0 + STEPS[step].dur;
+    let op = 0;
+    if (T >= s0 + a) op = Math.min(1, (T - s0 - a) / .35);
+    if (!keep) { if (T > s1 - .5) op = Math.min(op, Math.max(0, (s1 - .1 - T) / .4)); if (T >= s1) op = 0; }
+    return op;
+  }
+  let lf = 14;
+  function overlay(T, cam) {
+    const intro = document.getElementById("intro");
+    const io = T < INTRO_T ? 1 : Math.max(0, 1 - (T - INTRO_T) / .5);
+    intro.style.opacity = poster ? 0 : io;
+    const chrome = poster ? 1 : 1 - io;
+    const oo = VIDEO ? Math.max(0, Math.min(1, (T - (TOTAL - 2.4)) / .5)) : 0;
+    outroEl.style.opacity = oo;
+    badgeEl.style.opacity = chrome; cap.style.opacity = stageWrap.classList.contains("narrow") ? 1 : chrome;
+    const narrow = stageWrap.classList.contains("narrow");
+    const topY = badgeEl.offsetTop + badgeEl.offsetHeight + 6;
+    const botY = narrow ? stageH - 6 : stageH - cap.offsetHeight - stageH * 0.026 - 8;
+    for (const L of labels) {
+      let op = poster ? (L.step === STEPS.length - 1 && L.keep ? 1 : 0) : winOp(L.step, L.a, T, L.keep);
+      if (!poster && L.until != null) op = Math.min(op, Math.max(0, 1 - (T - starts[L.step] - L.until) / .35));
+      op *= 1 - oo;
+      L.el.style.opacity = op; L.ln.style.opacity = op * .85; L.dot.style.opacity = op;
+      if (op <= 0) continue;
+      const s = toScreen(L.at);
+      const ox = L.off[0] * lf, oy = L.off[1] * lf;
+      const w = L.el.offsetWidth, h = L.el.offsetHeight;
+      let x = s.x + ox, y = s.y + oy;
+      let bx = ox < 0 ? x - w : x, by = oy < 0 ? y - h : y;
+      bx = Math.max(6, Math.min(stageW - w - 6, bx)); by = Math.max(topY, Math.min(botY - h, by));
+      L.el.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)";
+      const ex = Math.max(bx, Math.min(s.x, bx + w)), ey = Math.max(by, Math.min(s.y, by + h));
+      L.ln.setAttribute("x1", ex); L.ln.setAttribute("y1", ey); L.ln.setAttribute("x2", s.x); L.ln.setAttribute("y2", s.y);
+      L.dot.setAttribute("cx", s.x); L.dot.setAttribute("cy", s.y);
+    }
+    for (const Dm of dims) {
+      let op = (poster ? (Dm.step === STEPS.length - 1 && Dm.keep ? 1 : 0) : winOp(Dm.step, Dm.a, T, Dm.keep)) * (1 - oo);
+      Dm.g.style.opacity = op; Dm.el.style.opacity = op;
+      if (op <= 0) continue;
+      const a = toScreen(Dm.p1), b = toScreen(Dm.p2);
+      Dm.ln.setAttribute("x1", a.x); Dm.ln.setAttribute("y1", a.y); Dm.ln.setAttribute("x2", b.x); Dm.ln.setAttribute("y2", b.y);
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * 7, ny = dx / l * 7;
+      Dm.t1.setAttribute("x1", a.x - nx); Dm.t1.setAttribute("y1", a.y - ny); Dm.t1.setAttribute("x2", a.x + nx); Dm.t1.setAttribute("y2", a.y + ny);
+      Dm.t2.setAttribute("x1", b.x - nx); Dm.t2.setAttribute("y1", b.y - ny); Dm.t2.setAttribute("x2", b.x + nx); Dm.t2.setAttribute("y2", b.y + ny);
+      const w = Dm.el.offsetWidth, h = Dm.el.offsetHeight;
+      Dm.el.style.transform = "translate(" + Math.round((a.x + b.x) / 2 - w / 2 + nx * 2.2) + "px," + Math.round((a.y + b.y) / 2 - h / 2 + ny * 2.2) + "px)";
+    }
+    // compass: true north from the GEN-1 reference bearing
+    const c0 = toScreen(cam.t), c1 = toScreen([cam.t[0] + NORTH[0] * 1000, cam.t[1], cam.t[2] + NORTH[2] * 1000]);
+    const ang = Math.atan2(c1.x - c0.x, -(c1.y - c0.y)) * 180 / Math.PI;
+    document.getElementById("cneedle").setAttribute("transform", "rotate(" + ang.toFixed(1) + ")");
+  }
+
+  // ======================= UI
+  const $ = id => document.getElementById(id);
+  const stepsOl = $("steps"), segs = $("segs"), cap = $("cap");
+  const segFills = [], stepLis = [];
+  STEPS.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.className = "step"; li.style.setProperty("--c", "var(--" + s.c + ")");
+    li.innerHTML = '<button class="step-head" type="button" aria-expanded="false"><span class="n">' + (i + 1) + '</span><span class="t">' + s.title + '</span><span class="w">' + s.who + '</span></button>' +
+      '<div class="step-body" hidden><ul>' + LIST[i].map(b => "<li>" + b + "</li>").join("") + "</ul>" +
+      (s.hold ? '<p class="hold"><b>Confirm</b>' + s.hold + "</p>" : "") + '<p class="ref">' + s.ref + "</p></div>";
+    li.querySelector(".step-head").addEventListener("click", () => goStep(i, true));
+    stepsOl.appendChild(li); stepLis.push(li);
+    const b = document.createElement("button"); b.className = "seg"; b.type = "button";
+    b.style.setProperty("--g", s.dur); b.style.setProperty("--c", "var(--" + s.c + ")");
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + s.title);
+    b.innerHTML = "<i></i><span>" + (i + 1) + "</span>";
+    b.addEventListener("click", () => goStep(i, true));
+    segs.appendChild(b); segFills.push(b.firstChild);
+  });
+  const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  let shown = "", T = TOTAL, playing = false, speed = 1, lastTs = null, raf = 0, stopEach = false, stopAt = TOTAL, poster = !VIDEO;
+  function updateUI(t) {
+    const i = stepAt(t);
+    for (let k = 0; k < STEPS.length; k++) {
+      const p = Math.max(0, Math.min(1, (t - starts[k]) / STEPS[k].dur));
+      segFills[k].style.width = (p * 100) + "%"; segFills[k].parentNode.classList.toggle("lit", p >= .5);
+    }
+    $("clock").textContent = fmt(Math.min(t, TOTAL)) + " / " + fmt(TOTAL);
+    const key = poster + "|" + i;
+    if (key !== shown) {
+      shown = key;
+      const s = STEPS[i];
+      stepLis.forEach((li, k) => { const on = !poster && k === i; li.classList.toggle("active", on); li.querySelector(".step-head").setAttribute("aria-expanded", on); li.querySelector(".step-body").hidden = !on; });
+      const b = $("badge");
+      b.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      $("bNum").textContent = poster ? "✓" : String(i + 1);
+      $("bTitle").textContent = poster ? "Work complete" : s.title;
+      $("bWho").textContent = poster ? "" : s.who;
+      cap.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      cap.innerHTML = poster
+        ? "<ul><li>MSB's two plumbers and BBM's excavator spent four days (36 h each) on CD-007's underground work: the rainwater-tank lines, three lines with three fixed ends in ≈ 115 ft of trench, and the fuel-island storm, a 150 header with six drops and 39 fittings. Kolostat R2: $29,630.90.</li><li>Play it to see the 12 steps, each tied to the T&amp;M sheet, MSB's material list and the drawings.</li></ul><div class=\"ref\">CD-007 §3.2 · T&amp;M #385830 · MSB material list · M-100, M-200, M-704 rev 72 · GEN-1 rev 32 · ◇ = derived, confirm</div>"
+        : "<ul>" + s.lines.map(x => "<li>" + x + "</li>").join("") + "</ul>" + (s.hold ? '<div class="hold"><b>Confirm</b>' + s.hold + "</div>" : "") + '<div class="ref">' + s.ref + "</div>";
+    }
+    $("bigPlay").hidden = playing || !poster || VIDEO;
+  }
+  function render(t) { draw(t); updateUI(t); }
+  function setPlay() {
+    $("playText").textContent = playing ? "Pause" : (T >= TOTAL && !poster ? "Replay" : "Play");
+    $("playIcon").innerHTML = playing ? '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  }
+  const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTs !== null) T = Math.min(stopAt, T + (ts - lastTs) / 1000 * speed);
+    lastTs = ts; render(T);
+    if (T >= stopAt) { pause(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (T >= TOTAL || poster) T = 0;
+    poster = false;
+    if (reduceMQ.matches) { const i = stepAt(T); T = Math.min(TOTAL - .001, starts[i] + STEPS[i].dur - .001); playing = false; render(T); setPlay(); return; }
+    const i = stepAt(T);
+    stopAt = stopEach ? Math.min(TOTAL, starts[i] + STEPS[i].dur - .001) : TOTAL;
+    if (T >= stopAt - .01) { const j = Math.min(i + 1, STEPS.length - 1); stopAt = stopEach ? Math.min(TOTAL, starts[j] + STEPS[j].dur - .001) : TOTAL; }
+    playing = true; lastTs = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); setPlay(); render(T);
+  }
+  function pause() { playing = false; cancelAnimationFrame(raf); setPlay(); render(T); }
+  function goStep(i, auto) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i)); poster = false; cancelAnimationFrame(raf); playing = false;
+    if (reduceMQ.matches) { T = starts[i] + STEPS[i].dur - .001; render(T); setPlay(); return; }
+    T = starts[i]; render(T);
+    if (auto) { stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; playing = true; lastTs = null; raf = requestAnimationFrame(tick); }
+    setPlay();
+  }
+  $("bigPlay").addEventListener("click", () => { poster = true; play(); });
+  $("play").addEventListener("click", () => (playing ? pause() : play()));
+  $("next").addEventListener("click", () => goStep(poster ? 0 : stepAt(T) + 1, true));
+  $("prev").addEventListener("click", () => { if (poster) return goStep(STEPS.length - 1, true); const i = stepAt(T); goStep(T - starts[i] > 1.5 ? i : i - 1, true); });
+  $("stopEach").addEventListener("click", e => { stopEach = !stopEach; e.currentTarget.setAttribute("aria-pressed", stopEach); if (playing) { const i = stepAt(T); stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; } });
+  $("speed").addEventListener("click", e => { speed = speed === 1 ? .5 : 1; e.currentTarget.textContent = speed === 1 ? "1×" : "½×"; });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("button, input, textarea, select, summary")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); $("next").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); $("prev").click(); }
+    else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  });
+  function measure() {
+    const r = stage.getBoundingClientRect();
+    stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
+    dpr = VIDEO ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(stageW * dpr); canvas.height = Math.round(stageH * dpr);
+    lf = Math.max(11, Math.min(24, stageW / 86));
+    stage.style.setProperty("--lf", lf + "px");
+    stage.style.setProperty("--tf", Math.max(14, Math.min(40, stageW / 50)) + "px");
+    stageWrap.style.setProperty("--cf", Math.max(12.5, Math.min(26, stageW / 74)) + "px");
+    stageWrap.classList.toggle("narrow", stageW < 640 && !VIDEO);
+    lensShift = stageWrap.classList.contains("narrow") ? 0 : -0.12;
+    camScale = stageWrap.classList.contains("narrow") ? 0.9 : 1;
+    render(T);
+  }
+  new ResizeObserver(measure).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render(T));
+  window.__seek = t => { poster = false; playing = false; T = t; render(T); };
+  window.__total = TOTAL; window.__starts = starts.slice(); window.__durs = STEPS.map(s => s.dur);
+  measure(); setPlay();
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
