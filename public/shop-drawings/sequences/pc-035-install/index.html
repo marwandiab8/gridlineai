@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC-035 Install Sequences · Docksteader</title>
+<meta name="description" content="Step-by-step 3D animations of the 14 PC-035 work orders at Docksteader (RJC NOPC-003): plating the W610 beams on gridlines N and 6, reinforcing Truss T1, roof bracing and HSS spacers, the stairwell B channel and slab, the HSS post base, and the wash bay and make-ready room slabs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: drawing-sheet header, then a 16:9 3D stage with an in-frame caption band (so the same frame works as a video), transport, step list, questions fold-out and legend. */
+:root {
+  --bg: #e8ecee;
+  --panel: #fbfcfc;
+  --ink: #172027;
+  --muted: #59656f;
+  --line: #c9d1d7;
+  --mcl: #8a4f1d;
+  --nor: #1f56c6;
+  --ref: #0d7a6f;
+  --ele: #a85d00;
+  --mec: #6d3fc0;
+  --hold: #c3322c;
+  --hold-f: #fdeceb;
+  --font-display: "Barlow Condensed", "Arial Narrow", "TeX Gyre Heros Cn", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+    --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --mec: #b69bff; --hold: #ff7064; --hold-f: #3b1715;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+  --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --mec: #b69bff; --hold: #ff7064; --hold-f: #3b1715;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+.page { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { display: inline-block; margin: 0 0 10px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--nor); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.back:hover { opacity: .8; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 66ch; }
+.sheet-no { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; line-height: 1.6; }
+.sheet-no b { color: var(--ink); font-weight: 600; }
+
+.bench { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage-wrap { position: relative; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #e7eaec; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-display); color: #13202b; }
+.ov #ovsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+  font-size: var(--lf, 14px); line-height: 1.15; padding: .28em .55em .3em .5em; background: rgba(255,255,255,.95); color: #13202b;
+  border-left: .32em solid var(--c, #1f56c6); border-radius: .25em; box-shadow: 0 .08em .3em rgba(0,0,0,.18); }
+.lbl small { display: block; font-size: .78em; font-weight: 500; color: #46525c; letter-spacing: .02em; }
+.lbl.hold { color: #b3261e; border-left-color: #c3322c; }
+.lbl.big { font-size: calc(var(--lf, 14px) * 1.9); font-family: var(--font-mono); letter-spacing: 0; border-left-color: #0d7a6f; }
+.dimt { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-weight: 600; font-size: calc(var(--lf, 14px) * .92); color: #13202b; background: rgba(255,255,255,.9); padding: .1em .35em; border-radius: .2em; white-space: nowrap; }
+.badge { position: absolute; top: 2.2%; left: 1.6%; display: flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--tf, 22px); letter-spacing: .03em; text-transform: uppercase; background: rgba(255,255,255,.94); padding: .12em .6em .12em .14em; border-radius: .35em; color: #13202b; }
+.badge .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--c, #13202b); color: #fff; font-size: .9em; flex: none; }
+.badge .w { font-family: var(--font-mono); font-weight: 600; font-size: .5em; color: var(--c, #59656f); letter-spacing: .06em; }
+.tag { position: absolute; top: 2.4%; right: 1.6%; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .78); letter-spacing: .06em; text-transform: uppercase; color: #3d4a54; background: rgba(255,255,255,.88); padding: .25em .55em; border-radius: .25em; text-align: right; line-height: 1.45; }
+.compass { position: absolute; right: 1.8%; top: 14%; width: calc(var(--lf, 14px) * 3.6); height: calc(var(--lf, 14px) * 3.6); }
+.cap { position: absolute; left: 1.6%; right: 1.6%; bottom: 2.6%; display: grid; grid-template-columns: minmax(0, 1fr); gap: .25em;
+  font-family: var(--font-body); font-size: var(--cf, 14px); line-height: 1.32; color: #13202b; background: rgba(255,255,255,.95);
+  border-left: .35em solid var(--c, #1f56c6); border-radius: .3em; padding: .6em .9em .65em; box-shadow: 0 .1em .5em rgba(0,0,0,.16); pointer-events: none; }
+.cap ul { margin: 0; padding: 0 0 0 1.05em; display: grid; gap: .12em; }
+.cap .ref { font-family: var(--font-mono); font-size: .74em; color: #4b5863; letter-spacing: .03em; }
+.cap .hold { color: #b3261e; font-weight: 600; }
+.cap .hold b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; margin-right: .35em; }
+.intro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.intro div { background: rgba(255,255,255,.93); padding: .7em 1.2em .8em; border-radius: .35em; font-family: var(--font-display); color: #13202b; box-shadow: 0 .2em 1em rgba(0,0,0,.15); }
+.intro h2 { margin: 0; font-size: calc(var(--tf, 22px) * 2.1); line-height: 1; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
+.intro p { margin: .35em 0 0; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * 1.05); letter-spacing: .05em; color: #3d4a54; text-transform: uppercase; }
+.big-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #172027;
+  padding: 10px 18px 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; pointer-events: auto; }
+.big-play svg { width: 18px; height: 18px; fill: currentColor; }
+.narrow .stage { aspect-ratio: 4 / 3; }
+.narrow .cap { position: static; margin-top: 8px; font-size: 13.5px; }
+.narrow .tag, .narrow .compass { display: none; }
+.narrow .badge { font-size: 14px; }
+.narrow .lbl.minor { display: none; }
+.transport { display: flex; flex-direction: column; gap: 8px; }
+.segs { display: flex; gap: 3px; height: 24px; }
+.seg { flex: var(--g) 1 0; min-width: 0; border: 0; padding: 0; cursor: pointer; background: var(--line); border-radius: 3px; position: relative; overflow: hidden; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink); }
+.seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+.seg span { position: relative; }
+.seg.lit span { color: var(--panel); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.tbtn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.tbtn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); min-width: 96px; justify-content: center; }
+.tbtn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.controls .spacer { flex: 1 1 auto; }
+.clock { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.big-play:focus-visible, .tbtn:focus-visible, .seg:focus-visible, .step-head:focus-visible, .back:focus-visible, .rfi summary:focus-visible { outline: 3px solid var(--nor); outline-offset: 2px; }
+
+.steps-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.intro-p { margin: 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 6px; align-items: start; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.step.active { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+.step-head { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
+.step-head .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--c); border: 2px solid var(--c); }
+.step.active .step-head .n { background: var(--c); color: var(--panel); }
+.step-head .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .02em; line-height: 1.1; }
+.step-head .w { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); text-align: right; }
+.step-body { padding: 0 14px 12px 48px; font-size: 14px; }
+.step-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.step-body p { margin: 8px 0 0; font-size: 13.5px; }
+.step-body .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.step-body .hold { background: var(--hold-f); border-left: 4px solid var(--hold); padding: 5px 8px; border-radius: 3px; }
+.step-body b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 14.5px; margin-right: 4px; }
+.step-body .hold b { color: var(--hold); }
+.rfi { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 18px; }
+.rfi summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: .02em; }
+.rfi ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 18px; height: 11px; border-radius: 2px; background: var(--c); display: inline-block; }
+.notes { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
+/* video mode: stage only, full frame */
+body.video { padding: 0; background: #000; }
+body.video .page > :not(.bench), body.video .transport, body.video .steps-col, body.video .big-play { display: none !important; }
+body.video .page { max-width: none; gap: 0; }
+body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+
+/* ---- additions for the work order sequences ---- */
+:root { --stl: #1b7a3d; --chk: #0d7a6f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --stl: #5fd08a; --chk: #4fd1c0; } }
+:root[data-theme="dark"] { --stl: #5fd08a; --chk: #4fd1c0; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; padding-top: max(20px, env(safe-area-inset-top, 0px)); padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); }
+.page { gap: 14px; }
+.wo-pick { display: grid; gap: 7px; }
+.wo-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.wo-pick-head .vlab { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.wo-step { display: inline-flex; align-items: center; gap: 8px; }
+.wo-step .tbtn { height: 34px; padding: 0 12px; }
+.wo-count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.wo-nav { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }
+.wo-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1px; min-width: 0; min-height: 62px; padding: 5px 7px 7px; cursor: pointer; text-align: left;
+  font-family: var(--font-body); font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.wo-chip b { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1; letter-spacing: .02em; color: var(--muted); }
+.wo-chip span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.wo-chip:hover { border-color: var(--muted); }
+.wo-chip[aria-current="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.wo-chip[aria-current="true"] b { color: inherit; }
+.wo-chip:focus-visible, .view-btns .tbtn:focus-visible, .wo-step .tbtn:focus-visible { outline: 3px solid var(--nor); outline-offset: 2px; }
+@media (max-width: 1100px) { .wo-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .wo-nav { display: flex; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .wo-chip { flex: none; width: 104px; scroll-snap-align: start; }
+}
+.big-play.next-wo { left: auto; right: calc(1.6% + 66px); top: auto; bottom: calc(var(--caph, 0px) + 18px); transform: none; gap: 12px; max-width: 70%; }
+.big-play.next-wo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.narrow .big-play.next-wo { right: 2%; bottom: 10px; max-width: 94%; }
+.wo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+.wo-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.05; letter-spacing: .01em; }
+.wo-head p { margin: 0; color: var(--muted); font-size: 14px; max-width: 90ch; }
+.stage { background: #e7eaec; touch-action: pan-y; }
+.stage canvas { cursor: grab; touch-action: pan-y; }
+.stage canvas:active { cursor: grabbing; }
+.gl-fail { position: absolute; left: 8%; right: 8%; top: 38%; margin: 0; padding: 14px 18px; background: #fff; color: #13202b; border-left: 5px solid #c3322c; border-radius: 4px; font-size: 14.5px; }
+.badge { max-width: 62%; }
+.badge #bTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap { max-width: min(880px, calc(100% - 3.2% - 76px)); }
+.cap ul { list-style: none; padding-left: 0; }
+.cap li { position: relative; padding-left: 1em; }
+.cap li::before { content: ""; position: absolute; left: .15em; top: .52em; width: .36em; height: .36em; background: var(--c, #1f56c6); border-radius: 50%; }
+.cap p { margin: 0; }
+.compass { top: auto; bottom: 3%; right: 1.6%; }
+.narrow .cap { max-width: none; }
+.view-btns { display: inline-flex; align-items: center; gap: 4px; }
+.view-btns .vlab { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 3px; }
+.tbtn.sq { width: 36px; padding: 0; justify-content: center; }
+.clock { min-width: 86px; text-align: right; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1px; margin: 2px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.facts div { background: var(--panel); padding: 8px 12px 9px; min-width: 0; }
+.facts dt { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.4; }
+.step-head .w { max-width: 11em; }
+.rfi[hidden] { display: none; }
+@media (max-width: 720px) {
+  .sheet-no { text-align: left; }
+  .controls .spacer { flex-basis: 100%; height: 0; }
+  .clock { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.lbl.grid { border-left: 0; border-radius: 999px; padding: .16em .6em .2em; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .82); letter-spacing: .02em; text-transform: none; background: #13202b; color: #fff; box-shadow: none; }
+.lbl.note { border-left-color: #59656f; font-weight: 500; text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: calc(var(--lf, 14px) * .86); }
+.narrow .lbl.note { display: none; }
+.step-body ul { list-style: disc; }
+.capbelow .cap { position: static; margin-top: 8px; max-width: none; font-size: 14px; }
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="sheet-head">
+    <div>
+      <a class="back" href="/shop-drawings/#sequences">← Docksteader shop drawing portal</a>
+      <p class="eyebrow">Docksteader PRPS Reporting Station · MCL 2025-048</p>
+      <h1>PC-035 install sequences</h1>
+      <p class="sub">Fourteen animated sketches, one for each work order in the PC-035 package (RJC NOPC-003). Pick a work order below. Each one follows the install steps on its work order sheet, in the same order.</p>
+    </div>
+    <div class="sheet-no"><b id="skNo">SK-PC35-01</b> animation<br><span id="skWhere"></span> · Nov 2026</div>
+  </header>
+
+  <section class="wo-pick" aria-label="Work orders">
+    <div class="wo-pick-head">
+      <span class="vlab">14 work orders · pick one</span>
+      <span class="wo-step"><button class="tbtn" id="woPrev" type="button" aria-label="Previous work order">← Previous</button><span class="wo-count" id="woCount">Work order 1 of 14</span><button class="tbtn" id="woNext" type="button" aria-label="Next work order">Next →</button></span>
+    </div>
+    <nav class="wo-nav" id="woNav" aria-label="Pick a work order"></nav>
+  </section>
+
+  <main class="bench">
+    <section class="stage-col" aria-label="3D animation">
+      <div class="wo-head">
+        <h2 id="woTitle"></h2>
+        <p id="woLead"></p>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="3D model of the work order being built step by step"></canvas>
+          <div class="ov" id="ov">
+            <svg id="ovsvg"></svg>
+            <div id="ovl"></div>
+            <div class="badge" id="badge"><span class="n" id="bNum">✓</span><span id="bTitle">The finished work</span><span class="w" id="bWho"></span></div>
+            <div class="tag" id="tag"></div>
+            <svg class="compass" id="compass" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill="rgba(255,255,255,.9)" stroke="#13202b" stroke-width="2.5"/><g id="cneedle"><path d="M0 -22 L10 16 L0 9 L-10 16 Z" fill="#c3322c"/><text x="0" y="-27" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#13202b">N</text></g></svg>
+          </div>
+          <p class="gl-fail" id="glFail" hidden>The 3D view needs WebGL2, which this browser has turned off. The step list below still gives the whole sequence.</p>
+          <button class="big-play next-wo" id="nextWo" type="button" hidden><span id="nextWoText">Next work order</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></button>
+          <button class="big-play" id="bigPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play the sequence</span></button>
+        </div>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="transport">
+        <div class="segs" id="segs"></div>
+        <div class="controls">
+          <button class="tbtn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>Back</button>
+          <button class="tbtn primary" id="play" type="button"><svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playText">Play</span></button>
+          <button class="tbtn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+          <button class="tbtn" id="stopEach" type="button" aria-pressed="false" title="Pause at the end of every step">Stop at each step</button>
+          <button class="tbtn" id="speed" type="button" aria-label="Playback speed">1×</button>
+          <span class="spacer"></span>
+          <span class="view-btns" id="viewBtns" role="group" aria-label="Turn the view">
+            <span class="vlab">View</span>
+            <button class="tbtn sq" type="button" data-a="l" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7z"/></svg></button>
+            <button class="tbtn sq" type="button" data-a="r" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7z"/></svg></button>
+            <button class="tbtn sq" type="button" data-a="u" aria-label="Look from higher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7z"/></svg></button>
+            <button class="tbtn sq" type="button" data-a="d" aria-label="Look from lower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7z"/></svg></button>
+            <button class="tbtn sq" type="button" data-a="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+            <button class="tbtn sq" type="button" data-a="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg></button>
+            <button class="tbtn" type="button" data-a="0">Reset</button>
+          </span>
+          <span class="clock" id="clock"></span>
+        </div>
+      </div>
+      <dl class="facts" id="facts"></dl>
+    </section>
+
+    <section class="steps-col" aria-label="Install steps">
+      <p class="intro-p">Press play to watch the work go in, or pick a step to see it on its own. Drag the model to turn it. Sizes, lengths and weld calls are the ones on the work order sheet. Colours show who does the step.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </main>
+
+  <details class="rfi" id="settle">
+    <summary>Settle before this work order is released</summary>
+    <ul id="settleList"></ul>
+  </details>
+
+  <footer class="legend" aria-label="Legend">
+    <span style="--c: #8f979e"><i></i>Existing steel</span>
+    <span style="--c: #21944a"><i></i>New steel and plate</span>
+    <span style="--c: #e2311b"><i></i>Weld</span>
+    <span style="--c: #fb9410"><i></i>Tack</span>
+    <span style="--c: #f8c729"><i></i>Layout mark or temporary support</span>
+    <span style="--c: #e0573a"><i></i>Being removed</span>
+    <span style="--c: #7899de"><i></i>Other trades</span>
+    <span style="--c: #c9c9c2"><i></i>Concrete</span>
+    <span style="--c: #3059c4"><i></i>Rebar</span>
+    <span style="--c: #8c4fd1"><i></i>Radiant tubing</span>
+    <span style="--c: var(--hold)"><i></i>Hold point</span>
+  </footer>
+  <p class="notes">Schematic, for sequence and orientation. Sizes, lengths and weld calls are from RJC NOPC-003 (S201 to S712), Steelcon's FR01 field-work drawing and steel list, and the RJC answers to RFI 200 and RFI 225. Where a detail here differs from the reviewed drawings, the drawings govern. Context such as joists, deck, walls and conduit is drawn only to show where the work sits. Elevations are geodetic (Level 1 = 253150); dimensions in mm.</p>
+</div>
+<script>
+(function () {
+"use strict";
+// ---------------- core.js
+// ======================= math
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+};
+const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], nX = [-1, 0, 0], nY = [0, -1, 0], nZ = [0, 0, -1];
+// the i-th of n items arriving one after another between a and b of a step
+const seqWin = (i, n, a = .22, b = .86, f = 1.8) => { if (n < 2) return [a, b]; const len = (b - a) * f / (n - 1 + f); const t0 = a + i * (b - a - len) / (n - 1); return [t0, t0 + len]; };
+
+// ======================= materials: r, g, b, alpha, edge strength
+const MAT = {
+  steel: [.62, .65, .68, 1, 1], col: [.50, .53, .57, 1, 1], joist: [.72, .74, .77, 1, .8], deck: [.77, .80, .84, 1, .5],
+  new: [.13, .58, .29, 1, 1], weld: [.89, .19, .11, 1, 0], tack: [.98, .58, .06, 1, 0], mark: [.97, .78, .16, 1, 0],
+  conc: [.80, .80, .77, .42, .5], concS: [.79, .79, .76, 1, .6], newc: [.70, .72, .70, 1, .6], gone: [.88, .34, .23, 1, 1], temp: [.97, .78, .16, 1, 1],
+  other: [.47, .60, .87, 1, .5], gran: [.79, .71, .55, 1, .45], soil: [.56, .45, .35, 1, .45], insul: [.58, .80, .94, 1, .5],
+  vb: [.21, .24, .29, 1, 0], rebar: [.19, .36, .78, 1, 0], tube: [.55, .31, .82, 1, 0], grout: [.94, .94, .90, 1, .5],
+  wood: [.86, .72, .48, 1, .7], wall: [.72, .72, .69, 1, .6], ghost: [.98, .80, .10, .36, .7], bolt: [.24, .27, .31, 1, 0],
+  glass: [.80, .80, .77, .22, .4], ok: [.05, .48, .43, 1, 0]
+};
+const SEC = {
+  W610x140: { d: 617, bf: 230, tf: 22.2, tw: 13.1 }, W610x82: { d: 599, bf: 178, tf: 12.8, tw: 10 },
+  W360x33: { d: 349, bf: 127, tf: 8.5, tw: 5.8 }, W310x79: { d: 306, bf: 254, tf: 14.6, tw: 8.8 },
+  W310x52: { d: 318, bf: 167, tf: 13.2, tw: 7.6 }, W310x45: { d: 313, bf: 166, tf: 11.2, tw: 6.6 },
+  W310x74: { d: 310, bf: 205, tf: 16.3, tw: 9.4 }, W310x86: { d: 310, bf: 254, tf: 16.3, tw: 9.1 },
+  W460x82: { d: 460, bf: 191, tf: 16, tw: 9.9 }, W410x54: { d: 403, bf: 177, tf: 10.9, tw: 7.5 },
+  SIN610: { d: 610, bf: 254, tf: 25, tw: 6 }
+};
+
+// ======================= scene builder (mm; y up; each scene says which way x and z run)
+// object: k 0 box / 1 cylinder (axis = local y) / 2 wedge; c centre; s size; R rotation (columns = local X, Y, Z) or null;
+// in / out = step at which it arrives / leaves; from / to = offset it slides in from / out to; win = [start, end] of its move within the step;
+// grow = local axis it grows along; hl = steps in which it is highlighted
+function Scene(def) {
+  const S = Object.assign({ objs: [], labs: [], dims: [], settle: [], facts: [] }, def);
+  let cur = {};
+  S.set = o => { cur = o || {}; return S; };
+  const push = (k, c, s, R, m, o) => { const ob = Object.assign({ k, c, s, R: R || null, m, in: -1, out: 1e9 }, cur, o || {}); S.objs.push(ob); return ob; };
+  S.box = (x0, y0, z0, x1, y1, z1, m, o) => push(0, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)], null, m, o);
+  S.cbox = (c, s, m, o) => push(0, c.slice(), s.slice(), null, m, o);
+  // box from a to b: h = size along the local up axis, w = size along the local side axis
+  S.obox = (a, b, h, w, m, o) => {
+    const u = v3.norm(v3.sub(b, a)), r = Math.abs(u[1]) > .95 ? Z : Y, sd = v3.norm(v3.cross(u, r)), up = v3.cross(sd, u);
+    return push(0, v3.lerp(a, b, .5), [v3.len(v3.sub(b, a)), h, w], [...u, ...up, ...sd], m, o);
+  };
+  S.cyl = (a, b, dia, m, o) => {
+    const u = v3.norm(v3.sub(b, a)), r = Math.abs(u[1]) > .95 ? X : Y, x = v3.norm(v3.cross(r, u)), z = v3.cross(x, u);
+    return push(1, v3.lerp(a, b, .5), [dia, v3.len(v3.sub(b, a)), dia], [...x, ...u, ...z], m, o);
+  };
+  // right-triangle prism: right angle at the low x, low y corner before sx / sy flip it; extruded along z
+  S.wedge = (x0, y0, z0, x1, y1, z1, sx, sy, m, o) => push(2, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)], [sx, 0, 0, 0, sy, 0, 0, 0, 1], m, o);
+  S.wedgeR = (c, s, R, m, o) => push(2, c.slice(), s.slice(), R, m, o);
+  S.lab = (s, at, t, sub, o) => { S.labs.push(Object.assign({ s, at, t, sub: sub || '', dx: 0, dy: -4 }, o || {})); return S; };
+  S.grid = (at, t) => S.lab([0, 99], at, t, '', { cls: 'grid', dx: 0, dy: 0 });
+  S.dim = (s, a, b, t, o) => { S.dims.push(Object.assign({ s, a, b, t }, o || {})); return S; };
+  return S;
+}
+// W shape from a to b; wn = direction of the web's thickness (unit, square to a-b)
+function W(S, dm, a, b, wn, m, o) {
+  const u = v3.norm(v3.sub(b, a)), L = v3.len(v3.sub(b, a)), v = v3.cross(wn, u), c = v3.lerp(a, b, .5), R = [...u, ...v, ...wn];
+  S.cbox(c, [L, dm.d - 2 * dm.tf, dm.tw], m, Object.assign({ R }, o));
+  for (const sg of [1, -1]) S.cbox(v3.add(c, v3.mul(v, sg * (dm.d / 2 - dm.tf / 2))), [L, dm.tf, dm.bf], m, Object.assign({ R }, o));
+}
+// angle from a to b along its heel; leg A runs lA in direction dA, leg B runs lB in direction dB (unit, square to the member and to each other)
+function angle(S, a, b, dA, lA, dB, lB, t, m, o) {
+  const u = v3.norm(v3.sub(b, a)), L = v3.len(v3.sub(b, a)), c = v3.lerp(a, b, .5), R = [...u, ...dA, ...dB];
+  S.cbox(v3.add(c, v3.add(v3.mul(dA, lA / 2), v3.mul(dB, t / 2))), [L, lA, t], m, Object.assign({ R }, o));
+  S.cbox(v3.add(c, v3.add(v3.mul(dB, lB / 2), v3.mul(dA, t / 2))), [L, t, lB], m, Object.assign({ R }, o));
+}
+// open web steel joist along z: z0 = centre of bearing, z1 = cut end, top at yTop
+function joist(S, x, z0, z1, yTop, depth, o) {
+  const dir = z1 > z0 ? 1 : -1, yb = yTop - depth, zs = z0 + dir * 150, zb = z0 + dir * (150 + depth * .62);
+  S.box(x - 55, yTop - 80, z0 - dir * 75, x + 55, yTop, z1, 'joist', o);
+  S.box(x - 62, yTop - 102, z0 - dir * 75, x + 62, yTop - 80, z0 + dir * 95, 'joist', o);
+  S.box(x - 45, yb, zb, x + 45, yb + 60, z1, 'joist', o);
+  S.obox([x, yTop - 78, zs], [x, yb + 58, zb + dir * 30], 34, 34, 'joist', o);
+  const span = Math.abs(z1 - zb), n = Math.max(1, Math.round(span / (depth * 1.15)));
+  for (let i = 0; i < n; i++) {
+    const zA = zb + dir * span * i / n, zB = zb + dir * span * (i + .5) / n, zC = zb + dir * span * (i + 1) / n;
+    S.obox([x, yb + 58, zA + dir * 30], [x, yTop - 78, zB], 30, 30, 'joist', o);
+    S.obox([x, yTop - 78, zB], [x, yb + 58, zC - dir * 30], 30, 30, 'joist', o);
+  }
+}
+// 76 deck: a sheet with ribs running along rib ('x' or 'z'); y = underside
+function deck(S, x0, x1, z0, z1, y, rib, o, m) {
+  m = m || 'deck';
+  S.box(x0, y + 66, z0, x1, y + 76, z1, m, o);
+  const p = 305;
+  if (rib === 'x') { for (let z = Math.min(z0, z1) + 60; z < Math.max(z0, z1) - 125; z += p) S.box(x0, y, z, x1, y + 66, z + 125, m, o); }
+  else { for (let x = Math.min(x0, x1) + 60; x < Math.max(x0, x1) - 125; x += p) S.box(x, y, z0, x + 125, y + 66, z1, m, o); }
+}
+// one weld bead from a to b, axis-aligned; it runs from a
+function bead(S, a, b, o) {
+  o = Object.assign({ w: 18, m: 'weld' }, o);
+  const d = v3.sub(b, a), ad = d.map(Math.abs), ax = ad[0] >= ad[1] && ad[0] >= ad[2] ? 0 : ad[1] >= ad[2] ? 1 : 2;
+  const s = [o.w, o.w, o.w]; s[ax] = ad[ax];
+  const p = Object.assign({ grow: ax, gdir: d[ax] >= 0 ? 1 : -1 }, o); delete p.w; delete p.m;
+  return S.cbox(v3.lerp(a, b, .5), s, o.m, p);
+}
+// stitch weld beads from p0 along axis ax (0 x, 1 y, 2 z) for length L. o: len, pitch, end (longer bead at each end), w, in, d0, d1
+function stitch(S, p0, ax, L, o) {
+  o = Object.assign({ len: 100, pitch: 250, end: 0, w: 18, m: 'weld', d0: .2, d1: .9 }, o);
+  const runs = [], gap = o.pitch - o.len;
+  if (o.end) { runs.push([0, o.end]); runs.push([L - o.end, L]); }
+  const a0 = o.end ? o.end + gap : 0, a1 = o.end ? L - o.end - gap : L;
+  const n = Math.max(0, Math.floor((a1 - a0 + gap) / o.pitch));
+  const pad = n > 0 ? (a1 - a0 - (n * o.pitch - gap)) / 2 : 0;
+  for (let i = 0; i < n; i++) runs.push([a0 + pad + i * o.pitch, a0 + pad + i * o.pitch + o.len]);
+  runs.sort((p, q) => p[0] - q[0]);
+  runs.forEach((r, i) => {
+    const c = p0.slice(), s = [o.w, o.w, o.w];
+    c[ax] += (r[0] + r[1]) / 2; s[ax] = r[1] - r[0];
+    const t0 = o.d0 + (o.d1 - o.d0) * (i / runs.length) * .88;
+    S.cbox(c, s, o.m, { in: o.in, out: o.out != null ? o.out : 1e9, grow: ax, win: [t0, Math.min(1, t0 + (o.d1 - o.d0) * .12 + .03)] });
+  });
+  return runs.length;
+}
+// a bar grid (rebar or tube runs) as thin boxes: bars along x at spacing sp, then bars along z on top of them
+function barGrid(S, x0, x1, z0, z1, y, sp, dia, m, o) {
+  for (let z = z0 + sp / 2; z < z1; z += sp) S.box(x0, y - dia / 2, z - dia / 2, x1, y + dia / 2, z + dia / 2, m, o);
+  for (let x = x0 + sp / 2; x < x1; x += sp) S.box(x - dia / 2, y + dia / 2, z0, x + dia / 2, y + dia * 1.5, z1, m, o);
+}
+// turn every object made so far half a turn about the z axis through x = xc (a bottom chord becomes a top chord)
+function turnZ(S, xc) {
+  for (const ob of S.objs) {
+    ob.c = [2 * xc - ob.c[0], -ob.c[1], ob.c[2]];
+    const R = ob.R || [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    ob.R = [-R[0], -R[1], R[2], -R[3], -R[4], R[5], -R[6], -R[7], R[8]];
+    if (ob.from) ob.from = [-ob.from[0], -ob.from[1], ob.from[2]];
+    if (ob.to) ob.to = [-ob.to[0], -ob.to[1], ob.to[2]];
+  }
+}
+const SCENES = [];
+const WHO = { stl: 'var(--stl)', mcl: 'var(--mcl)', agf: 'var(--nor)', kol: 'var(--mec)', chk: 'var(--chk)', hold: 'var(--hold)', cor: 'var(--ele)', elc: 'var(--ele)' };
+
+// ---------------- scenes1.js
+// ============ WO-01 and WO-06: a W610 plated into a box section
+// P: sec, x0, x1, yT (top of beam), t (plate thickness), inset, sides [{sg, segs, tabs, laps, fit}], st {mark, tack, weld, lap, tab}, end (end weld length)
+function platedBeam(S, P) {
+  const d = P.sec, yc = P.yT - d.d / 2, yLo = P.yT - d.d + d.tf + 2.5, yHi = P.yT - d.tf - 2.5, st = P.st;
+  W(S, d, [P.x0, yc, 0], [P.x1, yc, 0], Z, 'steel');
+  for (const sd of P.sides) {
+    const sg = sd.sg, zo = sg * (d.bf / 2 - P.inset), zi = zo - sg * P.t, zw = zo + sg * 9;
+    // layout marks: a band round each flange at every joint and shear tab
+    for (const x of [...sd.laps, ...sd.tabs]) for (const yy of [P.yT - d.tf / 2, P.yT - d.d + d.tf / 2])
+      S.box(x - 13, yy - d.tf / 2 - 5, sg > 0 ? 0 : -d.bf / 2 - 5, x + 13, yy + d.tf / 2 + 5, sg > 0 ? d.bf / 2 + 5 : 0, 'mark', { in: st.mark, out: st.tack, win: [.3, .7], wout: [.05, .4] });
+    sd.segs.forEach((g, i) => {
+      // the plate, lifted in from below
+      S.box(g[0], yLo, Math.min(zi, zo), g[1], yHi, Math.max(zi, zo), 'new', { in: sd.fit, from: [0, -640, sg * 330], win: seqWin(i, sd.segs.length, .34, .92, 2.2) });
+      // tacks at the four corners
+      for (const x of [g[0] + 60, g[1] - 60]) for (const yy of [yLo + 4, yHi - 4])
+        S.cbox([x, yy, zw + sg * 2], [34, 26, 26], 'tack', { in: st.tack, out: st.weld, win: [.3 + .3 * i / sd.segs.length, .5 + .3 * i / sd.segs.length], wout: [.02, .25] });
+      // stitch welds to the top and bottom flange
+      const a = .16 + .5 * i / sd.segs.length;
+      for (const yy of [P.yT - d.tf - 9, P.yT - d.d + d.tf + 9])
+        stitch(S, [g[0], yy, zw], 0, g[1] - g[0], { in: st.weld, end: P.end, d0: a, d1: a + .34 });
+    });
+    // lap plates over the butt joints, welded full height on both edges
+    sd.laps.forEach((x, i) => {
+      const w = seqWin(i, sd.laps.length, .3, .7, 2);
+      S.box(x - 51, yLo + 8, zo, x + 51, yHi - 8, zo + sg * 10, 'new', { in: st.lap, from: [0, 0, sg * 420], win: w });
+      for (const k of [-1, 1]) bead(S, [x + k * 59, yLo + 8, zo + sg * 8], [x + k * 59, yHi - 8, zo + sg * 8], { in: st.lap, w: 16, win: [w[1] - .02, Math.min(1, w[1] + .2)] });
+    });
+    // plate ends welded to each shear tab
+    sd.tabs.forEach((x, i) => {
+      const w0 = .3 + .45 * i / Math.max(1, sd.tabs.length);
+      for (const k of [-1, 1]) if (sd.segs.some(g => Math.abs((k < 0 ? g[1] : g[0]) - (x + k * 8.5)) < 30))
+        bead(S, [x + k * 16, yLo, zw], [x + k * 16, yHi, zw], { in: st.tab, win: [w0, w0 + .22] });
+    });
+  }
+  return { yLo, yHi, yc };
+}
+// extended shear tab and the stub of the beam it carries; sg = side of the main beam (+1 south, -1 north)
+function tabStub(S, x, sg, d, yT, len, o) {
+  S.box(x - 6.5, yT - d.d + d.tf + 1, sg * d.tw / 2, x + 6.5, yT - d.tf - 1, sg * (d.bf / 2 + 1), 'steel', o);
+  S.box(x - 6.5, -330, sg * (d.bf / 2 + 1), x + 6.5, -24, sg * (d.bf / 2 + 125), 'steel', o);
+  W(S, SEC.W360x33, [x + 9.4, -174.5, sg * (d.bf / 2 + 12)], [x + 9.4, -174.5, sg * len], X, 'steel', o);
+  for (const yy of [-105, -190, -275]) S.cyl([x - 18, yy, sg * (d.bf / 2 + 68)], [x + 24, yy, sg * (d.bf / 2 + 68)], 30, 'bolt', o);
+}
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '01', chip: 'GL N beam plates', title: 'Gridline N: plate the W610x140 beam',
+    where: 'Level 2 · GL N · GL 3.1 to GL 1', tag: ['WO-01 · GL N beam, W610x140', 'Level 2 · U/S deck 257900'], north: [0, -1],
+    lead: 'A 19 mm plate closes each side of the web between the flanges, from GL 3.1 to GL 1.',
+    facts: [
+      ['Where', 'Beam 4B20, W610x140, on GL N from the column at GL 3.1 to the column at GL 1. Two 6500 bays.'],
+      ['Drawings', 'RJC 2/S711 and S202A. Steelcon FR01 details 1, 2 and 5. RFI 225 and RFI 329 responses.'],
+      ['Material', 'PL19x568 in 13 pieces, unpainted. South: 6 at 1840, 1 at 1691. North: 4 at 2743, 1 at 1000, 1 at 848. PL10x102 lap plates.'],
+      ['Welds', '8 mm fillet, 100 at 250, to both flanges, with 200 at each plate end. 8 mm full height at lap plates and shear tabs.']
+    ],
+    settle: [
+      'Reviewed FR01 on site. Confirm RJC accepted 19 mm plate; 2/S711 shows 20 mm.',
+      'RFI 329 walk done bay by bay with the electrician: agree which conduit 90s come out so each plate can slide between the flanges and be welded inside the flange. Start in the east bay, GL 2 to GL 1, where they rise through the sleeve openings.',
+      'Settle whether the south plates between GL 2 and GL 1 are fireproofed before the conduit 90s go back. Behind the conduits the plate face is hard to reach.',
+      'Fire watch above as well as below. If Triumph\'s roof base course at PH-1 is the roof north of GL N, the top-flange welds are made under finished roofing.',
+      'RJC asked whether loads over the beam must be limited while it is welded.',
+      'Weld lines bare: primer ground back, no fireproofing.',
+      'The north-side joint positions drawn here are scaled from the FR01 plan (about 1000, 3743, 7348 and 10091 from GL 3.1, with a break at the GL 2 shear tab). Lay out from the reviewed FR01.'
+    ]
+  });
+  const d = SEC.W610x140, yT = -102;
+  const K = { walk: 0, out: 1, mark: 2, fitS: 3, fitN: 4, tack: 5, weld: 6, lap: 7, tab: 8, clean: 9, back: 10 };   // step numbers
+  // columns under each end, with cap plates
+  for (const x of [0, 13000]) { W(S, SEC.W310x74, [x, -2500, 0], [x, yT - d.d - 25, 0], Z, 'col'); S.box(x - 185, yT - d.d - 25, -150, x + 185, yT - d.d, 150, 'col'); }
+  // south: W360x33 floor beams on extended shear tabs at 1857
+  const tabsS = [0, 1857, 3714, 5571, 7428, 9285, 11142];
+  for (const x of tabsS) tabStub(S, x, 1, d, yT, 1250);
+  W(S, SEC.W360x33, [13000, -174.5, 170], [13000, -174.5, 1250], X, 'steel');
+  // north: roof joists bearing on the beam, and the GL 2 beam on a shear tab
+  for (const x of [1625, 3250, 4875, 8125, 9750, 11375]) joist(S, x, 0, -1900, 0, 600);
+  tabStub(S, 6500, -1, d, yT, 1900);
+  for (const x of [0, 13000]) W(S, SEC.W360x33, [x, -174.5, -170], [x, -174.5, -1900], X, 'steel');
+  // deck over, concrete where the plan shows it
+  deck(S, -110, 13130, -1900, 1250, 0, 'x');
+  S.box(-110, 76, -103, 6500, 165, 1250, 'concS'); S.box(6500, 76, -1900, 13130, 165, 1250, 'concS');
+  // RFI 329: conduit 90s rising beside the south flange, GL 2 to GL 1. The electrician takes them out before the plates go in
+  // and puts them back after, so each riser is drawn twice: one that leaves and one that returns. The runs below stay.
+  [[7720, 5], [8420, 4], [9700, 6], [10360, 5]].forEach(([x0, n], b) => {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * 68, w = [.26 + .1 * b, .56 + .1 * b];
+      S.cyl([x, -1180, 160], [x, -1180, 1250], 52, 'other', { hl: [K.walk] });
+      S.cyl([x, -1180, 182], [x, 230, 182], 52, 'other', { hl: [K.walk], out: K.out, to: [0, -380, 560], wout: w });
+      S.cyl([x, -1180, 182], [x, 230, 182], 52, 'other', { in: K.back, from: [0, -380, 560], win: w });
+    }
+  });
+  const segS = tabsS.map((x, i) => [x + 8.5, i < 6 ? x + 1848.5 : x + 1699.5]);
+  const segN = [[10, 1000], [1000, 3743], [3743, 6491.5], [6508.5, 7348], [7348, 10091], [10091, 12834]];
+  platedBeam(S, {
+    sec: d, x0: -130, x1: 13130, yT, t: 19, inset: 13, end: 200, st: { mark: K.mark, tack: K.tack, weld: K.weld, lap: K.lap, tab: K.tab },
+    sides: [{ sg: 1, segs: segS, tabs: tabsS, laps: [], fit: K.fitS }, { sg: -1, segs: segN, tabs: [6500], laps: [1000, 3743, 7348, 10091], fit: K.fitN }]
+  });
+  S.grid([0, 420, 0], 'GL 3.1').grid([6500, 420, 0], 'GL 2').grid([13000, 420, 0], 'GL 1');
+  const far = { t: [6500, -430, 0], yaw: 17, pitch: -7, d: 19500 };
+  const east = { t: [9300, -540, 260], yaw: 27, pitch: -5, d: 8800 };
+  S.steps = [
+    { t: 'Walk the beam, both sides', who: 'MCL · Steelcon · O\'Connor', c: WHO.chk, cam: far, dwell: 3.4,
+      li: ['W610x140 on GL N, 13 m from the column at GL 3.1 to the column at GL 1. Floor beams frame into the south side; roof joists sit on top from the north.', 'RFI 329: conduit 90s rise beside the south flange between GL 2 and GL 1. Agree with the electrician which ones come out so each plate can slide in and be welded.', 'Weld lines bare. Fire watch above and below.'],
+      hold: 'No release until the conduit 90s in the way are out and RJC has answered whether loads over the beam must be limited during welding.', ref: 'RJC 2/S711, S202A (NOPC-004 sleeve openings) · RFI 329' },
+    { t: 'Conduit 90s out, GL 2 to GL 1', who: 'O\'Connor', c: WHO.elc, cam: east, dur: 4.2,
+      li: ['The electrician takes out the conduit 90s agreed on the walk. They rise beside the south flange, through the sleeve openings, into the Level 2 electrical room.', 'Steelcon follows right behind.'],
+      hold: 'No plate goes in on the south side of this bay until the 90s in the way are out.', ref: 'RFI 329 · RJC S202A (NOPC-004 sleeve openings)' },
+    { t: 'Mark the layout from FR01', who: 'Steelcon', c: WHO.stl, cam: far,
+      li: ['Mark every joint, shear tab and bolt location on the beam.', 'South: seven plates between the shear tabs at 1857. North: six plates in a row under the roof joists.'], ref: 'Steelcon FR01 partial Level 2 plan' },
+    { t: 'Trial-fit the south plates', who: 'Steelcon', c: WHO.stl, cam: { t: [3500, -430, 0], yaw: 24, pitch: -8, d: 10800 }, dur: 4.6,
+      li: ['PL19x568 between the flanges, set in 13 mm from the flange edge.', 'Seven pieces between the shear tabs: six at 1840 and one at 1691 at the GL 1 end.', 'Notch at bolt locations where FR01 shows it.'], ref: 'Steelcon 2/FR01, 3/FR01 note' },
+    { t: 'Trial-fit the north plates', who: 'Steelcon', c: WHO.stl, cam: { t: [3500, -430, 0], yaw: 156, pitch: -8, d: 10800 }, dur: 5,
+      li: ['Six pieces under the roof joists: four at 2743, one at 1000 and one at 848. 2743 (9 ft) is the longest plate RJC accepted.', 'Same 13 mm setback. Butt the ends; lap plates go on after welding.'], ref: 'Steelcon 2/FR01 · RFI 225' },
+    { t: 'Tack, then foreman check', who: 'Steelcon foreman', c: WHO.hold, cam: { t: [2400, -430, -40], yaw: 160, pitch: -6, d: 6600 },
+      li: ['Tack every plate top and bottom, both sides of the beam.', 'Foreman checks position, setback and fit before any stitch weld.'], hold: 'No stitch welding until the fit-up line on the sheet is signed.' },
+    { t: 'Stitch weld to both flanges', who: 'Steelcon', c: WHO.stl, cam: { t: [2380, -430, -60], yaw: 164, pitch: -5, d: 5000 }, dur: 6,
+      li: ['8 mm fillet, 100 long at 250 centres: plate to top flange and plate to bottom flange.', '200 mm of weld at each end of every plate segment.', 'Both sides of the beam, full length.'], ref: 'RJC 2/S711 · Steelcon 2/FR01 · RFI 225' },
+    { t: 'Lap plates at the butt joints', who: 'Steelcon', c: WHO.stl, cam: { t: [3743, -430, -80], yaw: 166, pitch: -4, d: 3000 },
+      li: ['PL10 lap plate centred on each butt joint, 51 mm each way, on the outside face of the plate.', 'Weld 8 mm fillet, full height, on both edges.'], ref: 'Steelcon 1/FR01 · RFI 225' },
+    { t: 'Weld the plates to the shear tabs', who: 'Steelcon', c: WHO.stl, cam: { t: [3714, -440, 80], yaw: 22, pitch: -12, d: 3300 },
+      li: ['The plate stops each side of every shear tab.', 'Weld plate to tab, 8 mm fillet, full height, both sides of the tab.'], ref: 'RJC 2/S711 · Steelcon 5/FR01' },
+    { t: 'Clean, leave bare, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: far,
+      li: ['Clean the welds. The plates stay unpainted for the fireproofing.', 'RJC reviews on site. MCL accepts and hands the area back.'] },
+    { t: 'Conduit 90s back in', who: 'O\'Connor', c: WHO.elc, cam: east, dur: 4.2,
+      li: ['With the plates in this bay welded and accepted, the electrician puts the conduit 90s back through the sleeve openings.', 'Settle first whether the south plates here are fireproofed before the conduits go back. Behind them the plate face is hard to reach.'], ref: 'RFI 329' }
+  ];
+  S.lab(K.walk, [5200, -719, 0], 'W610x140 · beam 4B20', '13 m, column to column', { dx: -2, dy: 5.5, c: '#59656f' })
+    .lab(K.walk, [9260, -1180, 700], 'RFI 329 conduit 90s', 'beside the south flange', { dx: 6, dy: 5, cls: 'hold' })
+    .lab(K.walk, [3714, -260, 1250], 'W360x33 at 1857', 'on shear tabs, south', { dx: -7, dy: 6.5, c: '#59656f', cls: 'minor' })
+    .lab(K.walk, [4875, -560, -1900], '600 OWSJ at 1625', 'bearing on top, north', { dx: 3, dy: -7.5, c: '#59656f', cls: 'minor' })
+    .lab(K.mark, [1857, -719, 115], 'Mark at each shear tab', '', { dx: -3, dy: 5 })
+    .lab(K.mark, [7348, -719, -60], 'North butt joints', 'about 1000 · 3743 · 7348 · 10091 from GL 3.1', { dx: 5, dy: 6, cls: 'minor' })
+    .lab(K.fitS, [2786, -520, 102], 'PL19x568 · 1840', 'between shear tabs, 13 in from flange edge', { dx: 2, dy: 7 })
+    .lab(K.fitS, [11990, -520, 102], '1691 at the GL 1 end', '', { dx: -9, dy: 6.5, cls: 'minor' })
+    .lab(K.fitN, [2380, -520, -102], 'PL19x568 · 2743', '9 ft maximum (RFI 225)', { dx: -1, dy: 7 })
+    .lab(K.fitN, [505, -520, -102], '1000', '', { dx: 3, dy: 6, cls: 'minor' })
+    .lab(K.tack, [1060, -128, -112], 'Tack', 'top and bottom', { dx: 6, dy: -5, c: '#e8890c' })
+    .lab(K.tack, [3743, -695, -110], 'Foreman check', 'position · 13 setback · fit', { dx: -2, dy: 6, cls: 'hold' })
+    .lab(K.weld, [2900, -133, -111], '8 fillet · 100 at 250', 'top and bottom flange', { dx: -4, dy: -6, c: '#c3322c' })
+    .lab(K.weld, [1100, -688, -111], '200 at each plate end', '', { dx: 6, dy: 5, c: '#c3322c' })
+    .lab(K.lap, [3743, -410, -112], 'PL10 lap plate', '51 each way', { dx: -9, dy: -4 })
+    .lab(K.lap, [3684, -560, -110], '8 fillet full height', 'both edges', { dx: 10, dy: 4, c: '#c3322c' })
+    .lab(K.tab, [3714, -480, 190], 'Shear tab PL13', 'carries the W360x33', { dx: 9, dy: -2, c: '#59656f' })
+    .lab(K.tab, [3730, -600, 111], '8 fillet full height', 'plate to tab, both sides', { dx: -9, dy: 5, c: '#c3322c' })
+    .lab(K.clean, [6500, -719, 0], 'Boxed W610x140', 'bare steel, ready for fireproofing', { dx: 0, dy: 6 })
+    .lab(K.out, [9530, -420, 182], 'Conduit 90s out', 'the ones agreed on the walk', { dx: 8, dy: -5, cls: 'hold' })
+    .lab(K.out, [8200, -1180, 900], 'Runs below stay', '', { dx: -8, dy: 5, c: '#59656f', cls: 'minor' })
+    .lab(K.back, [9530, -420, 182], 'Conduit 90s back in', 'after the plates are accepted', { dx: 8, dy: -5, c: '#59656f' })
+    .lab(K.back, [8355, -520, 102], 'Fireproofing first?', 'settle before they go back', { dx: -9, dy: 6, cls: 'hold' });
+  return S;
+})());
+
+// ============ WO-02: edge-of-deck angles, GL 4 to GL 3.1
+SCENES.push((() => {
+  const S = Scene({
+    no: '02', chip: 'Deck angles, GL 4 to 3.1', title: 'Gridline N: edge-of-deck angles, GL 4 to GL 3.1',
+    where: 'Level 2 · GL N · GL 4 to GL 3.1', tag: ['WO-02 · 2 x L76x76x4.8, top and bottom', 'Level 2 roof edge · U/S deck +4750'], north: [0, -1],
+    lead: 'The W610 stops at the column on GL 3.1, so the 1600 mm of roof deck edge between GL 3.1 and GL 4 gets its own support of two angles (RJC\'s RFI 19 response).',
+    facts: [
+      ['Where', 'GL N from GL 3.1 to the column at GL 4 (4C3, W310x86). Underside of deck +4750 above Level 1.'],
+      ['Drawings', 'RJC S202A and the RFI 19 response. Steelcon FR01 details 3 and 6.'],
+      ['Material', '2 x L76x76x4.8 x 1459 (mark 201M8), one top and one bottom, with 10 mm gusset plates (mark 201M7). Prime painted.'],
+      ['Welds', '6 mm fillet both sides. Connection to the column at GL 4 for Vf = 10 kN and Af = 10 kN.']
+    ],
+    settle: [
+      'Steelcon\'s method agreed for holding the deck edge while the two existing angles are cut out, and RJC told.',
+      'Nothing stored on the roof over this strip; fire watch on the roof side.',
+      'Access to the column at GL 4.',
+      'Leg orientation and the bolt and weld pattern at the gussets are drawn here from 3/FR01 as read; set them out from the reviewed FR01.'
+    ]
+  });
+  const d = SEC.W610x140, yT = -102;
+  // column at GL 4 runs on up; beam on GL 4 runs north
+  W(S, SEC.W310x86, [0, -2500, 0], [0, 1500, 0], X, 'col');
+  W(S, SEC.W360x33, [0, -174.5, -165], [0, -174.5, -1700], X, 'steel');
+  // W610 ends 110 west of GL 3.1 on its column; shear-transfer HSS on top; floor beam and slab to the south-east
+  W(S, d, [1490, yT - d.d / 2, 0], [3100, yT - d.d / 2, 0], Z, 'steel');
+  W(S, SEC.W310x74, [1600, -2500, 0], [1600, yT - d.d - 25, 0], Z, 'col'); S.box(1415, yT - d.d - 25, -150, 1785, yT - d.d, 150, 'col');
+  S.box(1490, yT, -51, 3100, -1, 51, 'steel');
+  W(S, { d: 333, bf: 127, tf: 6, tw: 5 }, [1600, -167, -135], [1600, -167, -1700], X, 'steel');
+  deck(S, -300, 1490, -1700, -6, 0, 'x'); deck(S, 1490, 3100, -1700, 1300, 0, 'x');
+  S.box(1490, 76, -103, 3100, 165, 1300, 'concS'); S.box(1483, 0, -103, 1490, 165, 1300, 'steel');
+  // the two existing members that come out
+  const old = { out: 2, to: [0, -520, 620], hl: [0], wout: [.35, .85] };
+  angle(S, [135, 0, -40], [1480, 0, -40], nZ, 76, nY, 76, 4.8, 'steel', old);
+  angle(S, [135, -152, -40], [1480, -152, -40], nZ, 76, Y, 76, 4.8, 'steel', old);
+  // temporary support under the deck edge
+  const tmp = { in: 1, out: 6, from: [0, -420, 0], to: [0, -520, 0], win: [.3, .75], wout: [.45, .9] };
+  S.box(140, -92, -470, 1440, -2, -380, 'temp', tmp);
+  for (const x of [330, 1250]) S.cyl([x, -2500, -425], [x, -92, -425], 76, 'temp', tmp);
+  // gussets at the column web and at the end of the beam line
+  for (const [x0, k] of [[5, 0], [1400, 1]]) {
+    S.box(x0, -95, 0, x0 + 90, 85, 10, 'new', { in: 3, from: [k ? -260 : 260, 0, 420], win: seqWin(k, 2, .3, .75) });
+    bead(S, [k ? 1492 : 3, -95, 12], [k ? 1492 : 3, 85, 12], { in: 3, w: 14, win: [.78, .95] });
+  }
+  // top angle (leg under the deck, leg up) and bottom angle (leg down), horizontal legs back to back
+  angle(S, [15, -5, 0], [1474, -5, 0], nZ, 76, Y, 76, 4.8, 'new', { in: 4, from: [0, -300, 640], win: [.28, .58] });
+  angle(S, [15, -5, 0], [1474, -5, 0], nZ, 76, nY, 76, 4.8, 'new', { in: 4, from: [0, -420, 640], win: [.46, .78] });
+  for (const x of [380, 1110]) S.cyl([x, -24, -40], [x, 10, -40], 18, 'bolt', { in: 4, win: [.8, .9] });
+  for (const x of [50, 1445]) for (const yy of [33, -43]) S.cyl([x, yy, -16], [x, yy, 24], 20, 'bolt', { in: 4, win: [.8, .9] });
+  // 6 mm fillet welds, both sides, at each gusset
+  for (const [xa, xb, xe] of [[15, 95, 97], [1400, 1474, 1398]]) {
+    bead(S, [xa, 74, 5], [xb, 74, 5], { in: 5, w: 12, win: [.25, .5] });
+    bead(S, [xa, -84, 5], [xb, -84, 5], { in: 5, w: 12, win: [.35, .6] });
+    bead(S, [xe, -81, -9], [xe, 71, -9], { in: 5, w: 12, win: [.5, .8] });
+  }
+  // deck fasteners into the top angle
+  for (let i = 0; i < 9; i++) S.cyl([150 + i * 150, -9, -36], [150 + i * 150, 22, -36], 14, 'bolt', { in: 6, from: [0, 260, 0], win: seqWin(i, 9, .2, .55) });
+  S.grid([0, 1650, 0], 'GL 4').grid([1600, 380, 0], 'GL 3.1');
+  const base = { t: [800, -150, 0], yaw: 14, pitch: -16, d: 5200 }, near = { t: [760, -30, 0], yaw: 16, pitch: -20, d: 3600 };
+  S.steps = [
+    { t: 'Agree how the deck edge is held', who: 'MCL + Steelcon', c: WHO.chk, cam: base, dwell: 3.2,
+      li: ['Between the column at GL 4 and the end of the W610 at GL 3.1 the roof deck edge sits on two existing angles.', 'Both come out, so the edge needs a temporary support first.'],
+      hold: 'Steelcon\'s method for holding the deck edge agreed, and RJC told, before anything is cut. Nothing stored on the roof over this strip.', ref: 'RJC RFI 19 response · Steelcon 3/FR01' },
+    { t: 'Support the deck edge', who: 'Steelcon', c: WHO.stl, li: ['Temporary support under the deck edge, clear of the gridline so the new angles can go in.', 'Fire watch on the roof side.'] },
+    { t: 'Cut out the two existing angles', who: 'Steelcon', c: WHO.stl, li: ['Remove the two members noted on 3/FR01: the existing deck angle and the L76x76x4.8 marked 4M9.'], ref: 'Steelcon FR01 plan note: "this two angle cut and removed in site"' },
+    { t: 'Fit the gusset plates', who: 'Steelcon', c: WHO.stl, cam: near, li: ['10 mm gusset (mark 201M7) at the column on GL 4.', 'A second 201M7 at the GL 3.1 end.'], ref: 'Steelcon 3/FR01' },
+    { t: 'Set the top and bottom angles', who: 'Steelcon', c: WHO.stl, dur: 4.6,
+      li: ['2 x L76x76x4.8 x 1459 (mark 201M8): the top angle takes the deck edge, the bottom angle hangs below it.', 'Set to the underside of deck, +4750. Tack, then check line and level.'], ref: 'Steelcon 3/FR01' },
+    { t: 'Weld 6 mm fillet, both sides', who: 'Steelcon', c: WHO.stl, li: ['6 mm fillet welds both sides at each end.', 'The connection at the GL 4 column carries Vf = 10 kN and Af = 10 kN.'], ref: 'Steelcon 3/FR01 · RJC RFI 19 response' },
+    { t: 'Fasten the deck, release, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: base, dur: 4.4,
+      li: ['Fasten the deck edge to the top angle as the deck drawings require.', 'Release the temporary support and touch up the primer.', 'RJC reviews on site. MCL accepts and hands the area back.'] }
+  ];
+  S.lab(0, [800, -80, -40], 'Existing deck angle and 4M9', 'both L76x76x4.8, to be cut out', { dx: -3, dy: 8, cls: 'hold' })
+    .lab(0, [0, -900, 150], 'Column 4C3', 'W310x86, runs on up', { dx: -8, dy: 3, c: '#59656f' })
+    .lab(0, [2300, -600, 115], 'W610x140 ends here', 'on the GL 3.1 column', { dx: 4, dy: 7, c: '#59656f' })
+    .lab(0, [800, 40, -700], 'Roof deck edge', 'U/S +4750', { dx: 9, dy: -5, c: '#59656f', cls: 'minor' })
+    .lab(1, [790, -50, -425], 'Temporary support', 'under the deck edge', { dx: -2, dy: 8, c: '#b98a00' })
+    .lab(2, [800, -420, 400], 'Deck angle and 4M9 out', '', { dx: 2, dy: 6, c: '#c3322c' })
+    .lab(3, [50, -95, 10], '10 mm gusset 201M7', 'at the GL 4 column', { dx: 3, dy: 7 })
+    .lab(3, [1445, -95, 10], '201M7', 'GL 3.1 end', { dx: 1, dy: 7 })
+    .lab(4, [640, 60, 0], 'Top angle 201M8', 'leg under the deck edge', { dx: -6, dy: -5 })
+    .lab(4, [900, -70, 0], 'Bottom angle 201M8', 'L76x76x4.8 x 1459', { dx: 4, dy: 7 })
+    .lab(5, [60, -84, 5], '6 fillet, both sides', '', { dx: 5, dy: 6, c: '#c3322c' })
+    .lab(5, [1440, -84, 5], '6 fillet, both sides', '', { dx: -2, dy: 7, c: '#c3322c' })
+    .lab(6, [750, 22, -36], 'Deck fastened to the top angle', 'per the deck drawings', { dx: 2, dy: -6 });
+  return S;
+})());
+
+// ============ WO-06: gridline 6 beam at Level 3 (x runs south from GL K, z runs west)
+SCENES.push((() => {
+  const S = Scene({
+    no: '06', chip: 'GL 6 beam plates', title: 'Gridline 6: plate the W610x82 beam',
+    where: 'Level 3 · GL 6 · GL K to GL I', tag: ['WO-06 · GL 6 beam, W610x82', 'Level 3 · U/S deck 262070'], north: [-1, 0],
+    lead: 'The same treatment as WO-01, one level up: a 16 mm plate closes each side of the web from GL K to GL I.',
+    facts: [
+      ['Where', 'Beam 6B10, W610x82, on GL 6 from the column at GL K (5C2) to the column at GL I (6C4): 1000 from K to J and 7390 from J to I.'],
+      ['Drawings', 'RJC 4/S712, S203A and S203B. Steelcon FR01 details 1, 2 and 4.'],
+      ['Material', '6 x PL16x571x2743, unpainted; by the lengths, three per side. PL10x102 lap plates.'],
+      ['Welds', '8 mm fillet, 100 at 250, to both flanges. At the brace gussets the plate runs the full length of the gusset, welded 8 mm fillet both sides.']
+    ],
+    settle: [
+      'Reviewed FR01 on site.',
+      'Both faces of the web reachable from Level 2 by lift or scaffold, with radiant tubing protected.',
+      'Fire watch above as well as below.',
+      'RJC asked whether loads over the beam must be limited while it is welded.',
+      'Weld lines bare: primer ground back, no fireproofing.',
+      'Three 2743 plates make 8229 mm a side; gridline K to gridline I is 8390. Check on FR01 where the plates stop at the columns and how the end plates fit round the gussets. Joint positions come from the reviewed FR01.'
+    ]
+  });
+  const d = SEC.W610x82, yT = -102, L = 8390, yc = yT - d.d / 2, yg = yT - 150;
+  // columns at GL K and GL I, beams along K and I
+  for (const x of [0, L]) {
+    W(S, SEC.W310x86, [x, -2600, 0], [x, 0, 0], X, 'col');
+    W(S, SEC.W460x82, [x, yT - 230, -165], [x, yT - 230, -1900], X, 'steel');
+    W(S, SEC.W360x33, [x, yT - 174.5, 165], [x, yT - 174.5, 1900], X, 'steel');
+  }
+  // roof joists from the west bear on top; deck and topping over
+  for (const x of [1000, 2848, 4696, 6544]) joist(S, x, 0, 1900, 0, 900);
+  deck(S, -150, L + 150, -620, 1900, 0, 'x'); S.box(-150, 76, -620, L + 150, 140, 1500, 'concS');
+  // horizontal brace gussets on the east side at each end, with the double-angle braces
+  for (const k of [0, 1]) {
+    const x0 = k ? L - 900 : 170, x1 = k ? L - 170 : 900, dir = k ? -1 : 1;
+    S.box(x0, yg - 9.5, -660, x1, yg + 9.5, -d.tw / 2, 'steel', { hl: [1, 7] });
+    const a = [k ? L - 520 : 520, yg - 9.5, -400], u = v3.norm([dir, 0, -1]), b = v3.add(a, v3.mul(u, 2100)), h = [u[2], 0, -u[0]];
+    for (const sg of [1, -1]) angle(S, v3.add(a, v3.mul(h, sg * 6)), v3.add(b, v3.mul(h, sg * 6)), v3.mul(h, sg), 152, nY, 152, 9.5, 'steel');
+    for (let i = 0; i < 4; i++) { const p = v3.add(a, v3.mul(u, 80 + i * 75)); for (const sg of [1, -1]) { const q = v3.add(p, v3.mul(h, sg * 75)); S.cyl([q[0], yg - 30, q[2]], [q[0], yg + 24, q[2]], 26, 'bolt'); } }
+  }
+  const segs = [[110, 2853], [2853, 5596], [5596, 8280]], zo = -(d.bf / 2 - 13);
+  platedBeam(S, {
+    sec: d, x0: 12, x1: L - 12, yT, t: 16, inset: 13, end: 200, st: { mark: 1, tack: 4, weld: 5, lap: 6, tab: 7 },
+    sides: [{ sg: -1, segs, tabs: [], laps: [2853, 5596], fit: 2 }, { sg: 1, segs, tabs: [], laps: [2853, 5596], fit: 3 }]
+  });
+  // plate welded to each gusset for its full length, top and bottom
+  for (const [x0, x1] of [[170, 900], [L - 900, L - 170]]) for (const sg of [1, -1])
+    bead(S, [x0, yg + sg * 18, zo - 9], [x1, yg + sg * 18, zo - 9], { in: 7, win: [.3, .8] });
+  S.grid([0, 420, 0], 'GL K').grid([1000, 420, 0], 'GL J').grid([L, 420, 0], 'GL I');
+  const far = { t: [4200, -470, 0], yaw: 160, pitch: -8, d: 13200 };
+  S.steps = [
+    { t: 'Walk the beam, both sides', who: 'MCL + Steelcon', c: WHO.chk, cam: far, dwell: 3.2,
+      li: ['W610x82 on GL 6 at the Level 3 roof, from the column at GL K to the column at GL I. Roof joists bear on top from the west.', 'Horizontal brace gussets come off the east side at each end.', 'Access from Level 2 by lift or scaffold, radiant tubing protected. Weld lines bare. Fire watch above and below.'],
+      hold: 'No release until FR01 is on site and RJC has answered whether loads over the beam must be limited during welding.', ref: 'RJC 4/S712, S203A, S203B' },
+    { t: 'Mark the layout from FR01', who: 'Steelcon', c: WHO.stl, li: ['Mark the plate joints, any shear tabs and bolt locations, and the two brace gussets.'], ref: 'Steelcon FR01 partial Level 3 plan' },
+    { t: 'Trial-fit the east plates', who: 'Steelcon', c: WHO.stl, cam: { t: [3300, -470, 0], yaw: 158, pitch: -9, d: 10500 }, dur: 4.4,
+      li: ['PL16x571 between the flanges, set in from the flange edge as on FR01.', 'Three pieces on this side. The end plates fit round the brace gussets.', 'Notch at bolt locations where FR01 shows it.'], ref: 'Steelcon 2/FR01 and 4/FR01' },
+    { t: 'Trial-fit the west plates', who: 'Steelcon', c: WHO.stl, cam: { t: [3300, -470, 0], yaw: 22, pitch: -9, d: 10500 }, dur: 4.6,
+      li: ['Three more pieces on the joist side, lifted in under the joists.', '2743 (9 ft) is the longest plate RJC accepted.'], ref: 'Steelcon 2/FR01 · RFI 225' },
+    { t: 'Tack, then foreman check', who: 'Steelcon foreman', c: WHO.hold, cam: { t: [2853, -470, 40], yaw: 18, pitch: -6, d: 6400 },
+      li: ['Tack every plate top and bottom, both sides.', 'Foreman checks position, setback and fit before any stitch weld.'], hold: 'No stitch welding until the fit-up line on the sheet is signed.' },
+    { t: 'Stitch weld to both flanges', who: 'Steelcon', c: WHO.stl, cam: { t: [2000, -470, 60], yaw: 16, pitch: -5, d: 5000 }, dur: 6,
+      li: ['8 mm fillet, 100 long at 250 centres: plate to top flange and plate to bottom flange.', 'The typical splice detail adds 200 mm of weld at each plate end.', 'Both sides of the beam, full length.'], ref: 'RJC 4/S712 · Steelcon 1/FR01, 4/FR01' },
+    { t: 'Lap plates at the joints', who: 'Steelcon', c: WHO.stl, cam: { t: [2853, -470, 80], yaw: 14, pitch: -4, d: 3000 },
+      li: ['PL10 lap plate centred on each joint, on the outside face of the plate.', 'Weld 8 mm fillet, full height, on both edges.'], ref: 'Steelcon 1/FR01' },
+    { t: 'Weld the plate to the brace gussets', who: 'Steelcon', c: WHO.stl, cam: { t: [560, -330, -120], yaw: 150, pitch: -14, d: 3400 },
+      li: ['At each brace gusset the plate runs the full length of the gusset.', 'Weld plate to gusset 8 mm fillet, both sides, full length.'], ref: 'Steelcon 4/FR01' },
+    { t: 'Clean, leave bare, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: far,
+      li: ['Clean the welds. The plates stay unpainted for the fireproofing.', 'RJC reviews on site. MCL accepts and hands the area back.'] }
+  ];
+  S.lab(0, [4700, -701, 0], 'W610x82 · beam 6B10', 'GL K to GL I', { dx: 0, dy: 6, c: '#59656f' })
+    .lab(0, [L - 1500, yg, -1380], 'Brace 2-L152x152x9.5', 'on a 19 mm gusset, each end', { dx: -4, dy: 8, c: '#59656f' })
+    .lab(0, [2848, -500, 1900], '900 OWSJ at 1848', 'bearing on top, west', { dx: 2, dy: -8, c: '#59656f', cls: 'minor' })
+    .lab(1, [2853, -701, -89], 'Joint marks', '', { dx: 2, dy: 6 })
+    .lab(1, [L - 535, yg, -660], 'Mark the gussets', '', { dx: -6, dy: 7 })
+    .lab(2, [4200, -520, zo], 'PL16x571 · three this side', '2743 maximum', { dx: 0, dy: 7 })
+    .lab(3, [4200, -520, -zo], 'PL16x571 · three this side', 'lifted in under the joists', { dx: 0, dy: 7 })
+    .lab(4, [2900, -128, 86], 'Tack', 'top and bottom', { dx: 6, dy: -5, c: '#e8890c' })
+    .lab(4, [2000, -688, 86], 'Foreman check', 'position · setback · fit', { dx: -3, dy: 6, cls: 'hold' })
+    .lab(5, [1500, -124, 86], '8 fillet · 100 at 250', 'top and bottom flange', { dx: 3, dy: -6, c: '#c3322c' })
+    .lab(5, [2700, -680, 86], '200 at each plate end', '', { dx: -6, dy: 5, c: '#c3322c' })
+    .lab(6, [2853, -400, 87], 'PL10 lap plate', 'centred on the joint', { dx: -9, dy: -4 })
+    .lab(6, [2912, -560, 85], '8 fillet full height', 'both edges', { dx: 10, dy: 4, c: '#c3322c' })
+    .lab(7, [700, yg, -400], '19 mm brace gusset', 'existing', { dx: 9, dy: 5, c: '#59656f' })
+    .lab(7, [420, yg + 18, zo - 9], '8 fillet, both sides', 'full length of the gusset', { dx: -8, dy: -6, c: '#c3322c' })
+    .lab(8, [4200, -701, 0], 'Boxed W610x82', 'bare steel, ready for fireproofing', { dx: 0, dy: 6 });
+  return S;
+})());
+
+// ---------------- scenes2.js
+// ============ WO-03: box a vertical of Truss T1 (x east along GL K, z south = the open side, y = 0 at the top of the bottom chord)
+SCENES.push((() => {
+  const S = Scene({
+    no: '03', chip: 'T1: box two verticals', title: 'Truss T1: box two vertical web members',
+    where: 'Truss T1 · GL K · Level 2 to Level 3', tag: ['WO-03 · boxed vertical, W310x52', 'Truss T1 · 4424 deep · one of two shown'], north: [0, -1],
+    lead: 'Two verticals get a plate across the flange tips on each side of the web, chord to chord. One is drawn; the other is the same.',
+    facts: [
+      ['Where', 'The second vertical from each end of Truss T1: between GL 5 and GL 4, and between GL 2 and GL 1. Both are W310x52 marked "+2-12.5mm PL" on 1/S411.'],
+      ['Drawings', 'RJC 1/S411, A/S411 and B/S411.'],
+      ['Material', 'For the two verticals: 4 x PL13x289x4131 closing plates and 8 x PL13x57x289 stiffeners. Prime painted.'],
+      ['Welds', 'Closing plates: 8 mm fillet 75-100 with 300 mm continuous at each end, and fully welded to the top and bottom chord. Stiffeners: 8 mm fillet.']
+    ],
+    settle: [
+      'FR01 shows whether these closing plates go on before or after the chord plates of WO-04 and WO-05; they run past the chord plate into the chord.',
+      'Both faces of each vertical reachable for the full height. One face is on the open side of gridline K: a lift from the ground floor needs a surface that can carry it.',
+      'Fall protection in place at the Level 2 slab edge.',
+      'Weld lines bare: primer ground back. Truss T1 is to get spray fireproofing, so none goes on until WO-03 to WO-05 are signed.'
+    ]
+  });
+  const ch = SEC.W310x79, vt = SEC.W310x52, dg = SEC.W310x45, H = 4170, th = 51.8 * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  W(S, ch, [-2300, -127, 0], [2300, -127, 0], Y, 'steel');
+  W(S, ch, [-2300, H - 127, 0], [2300, H - 127, 0], Y, 'steel');
+  W(S, vt, [0, -122.6, 0], [0, H - 131.4, 0], Z, 'steel');
+  W(S, dg, [-420, -20, 0], [-420 - 2050 * cs, -20 + 2050 * sn, 0], Z, 'steel');
+  W(S, dg, [420, H - 234, 0], [420 + 2050 * cs, H - 234 - 2050 * sn, 0], Z, 'steel');
+  // Level 2 slab and Level 3 roof deck, both on the north side of the truss
+  deck(S, -2300, 2300, -1700, -160, 0, 'x'); S.box(-2300, 76, -1700, 2300, 165, -160, 'concS'); S.box(-2300, 0, -160, 2300, 165, -153, 'steel');
+  deck(S, -2300, 2300, -1700, -160, H, 'x');
+  const zi = 60.5, zo = 73.5;
+  // stiffeners inside the vertical, each side of its web, level with the chord plates
+  [[-13, 0], [3916, 3929]].forEach(([y0, y1], k) => {
+    for (const sg of [1, -1]) {
+      const w = seqWin(k * 2 + (sg > 0 ? 0 : 1), 4, .3, .78);
+      S.box(-144.5, y0, sg * 3.8, 144.5, y1, sg * 60.8, 'new', { in: 1, from: [0, 0, sg * 420], win: w });
+      bead(S, [-140, k ? y0 - 6 : y1 + 6, sg * 11], [140, k ? y0 - 6 : y1 + 6, sg * 11], { in: 1, w: 12, win: [w[1], Math.min(1, w[1] + .14)] });
+    }
+  });
+  // closing plates, chord to chord and on into the chord troughs
+  for (const sg of [1, -1]) S.box(-144.5, -107, sg * zi, 144.5, 4024, sg * zo, 'new', { in: 3, from: [0, 0, sg * 950], win: sg > 0 ? [.26, .6] : [.48, .86] });
+  for (const sg of [1, -1]) for (const k of [1, -1]) stitch(S, [k * 137, 0, sg * (zo + 8)], 1, 3916, { in: 4, len: 75, pitch: 100, end: 300, w: 15, d0: .16, d1: .92 });
+  for (const sg of [1, -1]) for (const yy of [8, 3908]) bead(S, [-144, yy, sg * (zo + 8)], [144, yy, sg * (zo + 8)], { in: 5, w: 16, win: [.3, .75] });
+  const all = { t: [0, 2090, 0], yaw: 30, pitch: 3, d: 13400 }, foot = { t: [0, 40, 0], yaw: 34, pitch: 24, d: 2500 };
+  S.steps = [
+    { t: 'Check access and sequence', who: 'MCL + Steelcon', c: WHO.chk, cam: all, dwell: 3.2,
+      li: ['The second vertical from each end of the truss gets boxed: W310x52, marked "+2-12.5mm PL" on 1/S411.', 'Both faces needed for the full height. One face is on the open side of gridline K.', 'Fall protection at the Level 2 slab edge. Weld lines bare.'],
+      hold: 'FR01 must show whether these plates go on before or after the chord plates of WO-04 and WO-05: they run past the chord plate into the chord.', ref: 'RJC 1/S411, A/S411, B/S411' },
+    { t: 'Stiffeners inside the vertical', who: 'Steelcon', c: WHO.stl, cam: foot, dur: 4.4,
+      li: ['Four PL13x57x289 in each vertical: one each side of its web at the bottom, and the same at the top.', 'Set them level with the chord reinforcing plates. Weld 8 mm fillet.'], ref: 'RJC A/S411' },
+    { t: 'Foreman check before closing', who: 'Steelcon foreman', c: WHO.hold, cam: { t: [0, 250, 0], yaw: 34, pitch: 14, d: 3800 },
+      li: ['Stiffeners in, level with the chord plates and welded.', 'Once the closing plates are on, nobody can see them.'], hold: 'Stiffeners checked and signed before a closing plate goes on.' },
+    { t: 'Fit the closing plates', who: 'Steelcon', c: WHO.stl, cam: all, dur: 4.6,
+      li: ['PL13x289x4131 across the flange tips on each side of the web.', 'Chord to chord: the plate runs past the chord plate into each chord.'], ref: 'RJC A/S411 and 1/S411' },
+    { t: 'Stitch weld both long edges', who: 'Steelcon', c: WHO.stl, cam: { t: [0, 1500, 0], yaw: 32, pitch: 2, d: 5600 }, dur: 6,
+      li: ['8 mm fillet, 75 long at 100 centres, on both long edges of each plate.', '300 mm continuous at each end.'], ref: 'RJC A/S411, note 1' },
+    { t: 'Weld the plates to both chords', who: 'Steelcon', c: WHO.stl, cam: { t: [0, 60, 30], yaw: 30, pitch: 18, d: 2400 },
+      li: ['Fully weld each plate to the bottom chord and to the top chord.'], ref: 'RJC A/S411: "fully weld to top / bot chord"' },
+    { t: 'Prime, repeat, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: all,
+      li: ['Touch up the primer.', 'Same again at the other marked vertical.', 'RJC reviews on site. MCL accepts. No fireproofing on T1 until WO-03, WO-04 and WO-05 are all signed.'] }
+  ];
+  S.lab(0, [0, 2300, 84], 'Vertical W310x52', 'web in the plane of the truss', { dx: 9, dy: -2, c: '#59656f' })
+    .lab(0, [-1500, H - 127, 153], 'Top chord W310x79', 'laid flat · U/S deck 262070', { dx: -2, dy: 6, c: '#59656f' })
+    .lab(0, [-1500, -127, 153], 'Bottom chord W310x79', 'laid flat · U/S deck 257900', { dx: -2, dy: 6, c: '#59656f' })
+    .lab(0, [1300, 80, -900], 'Level 2 slab edge', 'fall protection', { dx: 6, dy: -7, cls: 'hold' })
+    .lab(0, [900, 2000, 300], 'Open side of GL K', 'lift needs a surface that carries it', { dx: 9, dy: 3, cls: 'hold' })
+    .lab(1, [60, -6, 40], 'PL13x57x289 stiffener', 'each side of the web', { dx: 9, dy: 2 })
+    .lab(1, [-152, 260, 84], 'Same pair at the top chord', '', { dx: -11, dy: 0, cls: 'minor' })
+    .lab(2, [0, -6, 40], 'Check before they are covered', '', { dx: 9, dy: 4, cls: 'hold' })
+    .lab(3, [0, 2600, 74], 'PL13x289x4131 closing plate', 'each side of the web', { dx: 10, dy: -2 })
+    .lab(3, [0, 30, 74], 'Runs on into the chord', '', { dx: 9, dy: 6, cls: 'minor' })
+    .lab(4, [137, 1900, 82], '8 fillet · 75 at 100', 'both long edges', { dx: 9, dy: -3, c: '#c3322c' })
+    .lab(4, [137, 150, 82], '300 continuous at each end', '', { dx: 10, dy: 3, c: '#c3322c' })
+    .lab(5, [0, 8, 82], 'Fully welded to the chord', 'top and bottom', { dx: 9, dy: 5, c: '#c3322c' })
+    .lab(6, [0, 2100, 74], 'Boxed vertical', 'one of two', { dx: 9, dy: 0 });
+  return S;
+})());
+
+// ============ WO-04 and WO-05: chord of Truss T1 at two verticals
+// built as the bottom chord (reinforcing plate on top at y = 0); the top chord is the same work turned over
+function chordWork(S, P) {
+  const ch = SEC.W310x79, vt = SEC.W310x52, dg = SEC.W310x45, xs = [0, 3283], X0 = -1150, X1 = 4433;
+  const th = 51.8 * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  W(S, ch, [X0, -127, 0], [X1, -127, 0], Y, 'steel');
+  for (const xv of xs) {
+    W(S, vt, [xv, -122.6, 0], [xv, 1750, 0], Z, 'steel');
+    W(S, dg, [xv - 420, -20, 0], [xv - 420 - 1800 * cs, -20 + 1800 * sn, 0], Z, 'steel');
+  }
+  xs.forEach((xv, i) => {
+    // stiffeners in the far trough of the chord, in line with the flanges of the vertical
+    for (const k of [-1, 1]) S.box(xv + k * 152.4 - 6.5, -253.4, -136.5, xv + k * 152.4 + 6.5, -131.4, 136.5, 'new', { in: 1, from: [0, -430, 0], win: seqWin(i * 2 + (k > 0 ? 1 : 0), 4, .3, .8) });
+    for (const k of [-1, 1]) {
+      const xh = xv + k * 159;
+      // L102x152x9.5, long leg flat on the chord web, inside the trough the plate will close
+      let w = seqWin(i * 2 + (k > 0 ? 1 : 0), 4, .3, .72), ww = [w[1], Math.min(1, w[1] + .13)];
+      angle(S, [xh, -122.6, -70], [xh, -122.6, 70], [k, 0, 0], 152, Y, 102, 9.5, 'new', { in: 2, from: [k * 240, 330, 0], win: w });
+      bead(S, [xh + k * 158, -116, -70], [xh + k * 158, -116, 70], { in: 2, w: 12, win: ww });
+      for (const sz of [-1, 1]) bead(S, [xh + k * 5, -116, sz * 76], [xh + k * 152, -116, sz * 76], { in: 2, w: 12, win: ww });
+      // L152x152x9.5 on the chord plate
+      w = seqWin(i * 2 + (k > 0 ? 1 : 0), 4, .28, .7); ww = [w[1], Math.min(1, w[1] + .13)];
+      angle(S, [xh, 0, -70], [xh, 0, 70], [k, 0, 0], 152, Y, 152, 9.5, 'new', { in: 6, from: [k * 300, 380, 0], win: w });
+      bead(S, [xh + k * 158, 6, -70], [xh + k * 158, 6, 70], { in: 6, w: 12, win: ww });
+      for (const sz of [-1, 1]) { bead(S, [xh + k * 5, 6, sz * 76], [xh + k * 152, 6, sz * 76], { in: 6, w: 12, win: ww }); bead(S, [xh + k * 5, 12, sz * 76], [xh + k * 5, 152, sz * 76], { in: 6, w: 12, win: ww }); }
+    }
+  });
+  // chord plate, panel by panel between the web members, then its welds
+  const segs = [[X0, -640], [-390, -165], [165, 2643], [2893, 3118], [3448, X1]];
+  segs.forEach((g, i) => {
+    S.box(g[0], -P.tp - 2, -136.5, g[1], -2, 136.5, 'new', { in: 4, from: [0, 640, 0], win: seqWin(i, segs.length, .26, .86) });
+    for (const sz of [-1, 1]) stitch(S, [g[0], 4, sz * 130], 0, g[1] - g[0], { in: 5, len: 100, pitch: 200, end: g[1] - g[0] > 700 ? 300 : 0, w: 13, d0: .14 + .08 * i, d1: .5 + .08 * i });
+  });
+  for (const x of [-640, -390, -165, 165, 2643, 2893, 3118, 3448]) bead(S, [x, 4, -130], [x, 4, 130], { in: 5, w: 13, win: [.72, .92] });
+  return { X0, X1, xs };
+}
+const chordFacts = (top) => [
+  ['Where', top ? 'Top chord on GL K, GL 5.1 to GL 1. Top of chord at the underside of roof deck, 262070. The underside of the chord is about 3.7 m above the Level 2 slab.' : 'Bottom chord on GL K, GL 5.1 to GL 1. Top of chord at the underside of deck, 257900, along the edge of the Level 2 slab.'],
+  ['Drawings', top ? 'RJC A/S203A and 1/S411.' : 'RJC A/S202A and 1/S411.'],
+  ['Material', 'Chord plate 273 wide, one per panel. 10 x PL13x122x273 stiffeners. 10 x L102x152x9.5 and 10 x L152x152x9.5 angles, each 140 long. Prime painted.'],
+  ['Welds', 'Chord plate: ' + (top ? '8' : '6') + ' mm fillet 100-200 each side, 300 mm continuous at each end, fully welded where a web member interrupts it. Angles: 8 mm fillet all around. Edge-of-deck angle or bent plate to chord: 6 mm fillet 75-300.']
+];
+const chordNote = 'Chord plate thickness confirmed panel by panel. Steelcon\'s list has twelve plates 273 wide: eleven at 19 mm and one at 10 mm. RJC calls for 20 mm on the top chord and 9.5 mm on the bottom chord. Have Steelcon mark on FR01 which plate goes in which panel.';
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '04', chip: 'T1 bottom chord', title: 'Truss T1: bottom chord at Level 2',
+    where: 'Truss T1 · GL K · Level 2', tag: ['WO-04 · bottom chord, W310x79 laid flat', 'two of five verticals shown · U/S deck 257900'], north: [0, -1],
+    lead: 'A 9.5 mm plate closes the top of the bottom chord between the web members, and every vertical gets two stiffeners and four angles.',
+    facts: chordFacts(false),
+    settle: [chordNote,
+      'Top of the chord clear along the slab edge. Guardrail moved or travel restraint set; radiant tubing and topping work held back from the edge.',
+      'Underside of the chord reachable from the ground floor for the stiffeners.',
+      'Fire blankets over radiant tubing and anything else that burns within reach of sparks.',
+      'RJC revised the connection forces for the beams that frame into this chord (A/S202A). Steelcon\'s set marks no new work there: do the erected connections already meet them?']
+  });
+  const g = chordWork(S, { tp: 9.5 });
+  // Level 2 slab on the north side, its bent plate on the chord, two floor beams, a guardrail set back from the edge
+  deck(S, g.X0, g.X1, -2100, -160, 0, 'x'); S.box(g.X0, 76, -2100, g.X1, 165, -160, 'concS'); S.box(g.X0, 0, -160, g.X1, 165, -153, 'steel');
+  for (const x of [1250, 2500]) W(S, SEC.W360x33, [x, -176, -160], [x, -176, -2100], X, 'steel');
+  for (let x = -900; x <= 4300; x += 1300) S.cyl([x, 165, -900], [x, 1235, -900], 42, 'temp');
+  for (const yy of [700, 1235]) S.cyl([g.X0, yy, -900], [g.X1, yy, -900], 42, 'temp');
+  stitch(S, [g.X0, 7, -146], 0, g.X1 - g.X0, { in: 7, len: 75, pitch: 300, w: 13, d0: .2, d1: .85 });
+  const wide = { t: [1640, 120, 0], yaw: 22, pitch: 22, d: 8200 }, one = { t: [0, 10, 0], yaw: 30, pitch: 30, d: 2700 };
+  S.steps = [
+    { t: 'Clear the chord and confirm the plate', who: 'MCL + Steelcon', c: WHO.chk, cam: wide, dwell: 3.2,
+      li: ['The bottom chord is a W310x79 laid flat: its top is level with the underside of the Level 2 deck, along the slab edge.', 'Guardrail moved back or travel restraint set. Radiant tubing and topping held back from the edge, fire blankets over what burns.', 'The underside is reached from the ground floor.'],
+      hold: 'Plate thickness confirmed panel by panel before release: RJC shows 9.5 mm here, Steelcon\'s list does not match.', ref: 'RJC A/S202A, 1/S411' },
+    { t: 'Stiffeners under the chord', who: 'Steelcon', c: WHO.stl, cam: { t: [0, -190, 0], yaw: 24, pitch: -34, d: 3000 }, dur: 4.4,
+      li: ['Two PL13x122x273 at each vertical, in the underside of the chord.', 'Line them up with the flanges of the vertical above. Weld from below.'], ref: 'RJC A/S202A' },
+    { t: 'Angles inside the chord', who: 'Steelcon', c: WHO.stl, cam: one, dur: 4.4,
+      li: ['L102x152x9.5, 140 long, long leg horizontal: one each side of each vertical.', 'They join the vertical to the chord inside the top of the chord. Weld 8 mm fillet all around.'], ref: 'RJC A/S202A' },
+    { t: 'Foreman check before plating', who: 'Steelcon foreman', c: WHO.hold, cam: { t: [0, 10, 0], yaw: 30, pitch: 34, d: 3600 },
+      li: ['Stiffeners and inside angles in and welded at every vertical.', 'The chord plate covers the inside angles for good.'], hold: 'Stiffeners and inside angles checked and signed before any chord plate goes on.' },
+    { t: 'Fit the chord plate, panel by panel', who: 'Steelcon', c: WHO.stl, cam: wide, dur: 5,
+      li: ['Plate 273 wide between the chord flanges, one per panel, fitted between the web members.', 'RJC calls for 9.5 mm on the bottom chord.'], ref: 'RJC A/S202A, 1/S411' },
+    { t: 'Weld the chord plate', who: 'Steelcon', c: WHO.stl, cam: { t: [1500, 40, 0], yaw: 20, pitch: 32, d: 5600 }, dur: 6,
+      li: ['Each long edge: 6 mm fillet, 100 long at 200 centres, with 300 mm continuous at each end.', 'Fully weld the plate to the chord round each web member.'], ref: 'RJC A/S202A, note 1' },
+    { t: 'Angles on top of the plate', who: 'Steelcon', c: WHO.stl, cam: { t: [0, 60, 0], yaw: 32, pitch: 24, d: 2700 }, dur: 4.4,
+      li: ['L152x152x9.5, 140 long: one each side of each vertical.', 'They join the vertical to the chord plate. Weld 8 mm fillet all around.'], ref: 'RJC A/S202A' },
+    { t: 'Check the deck-edge weld', who: 'Steelcon', c: WHO.stl, cam: { t: [1640, 60, -60], yaw: 16, pitch: 26, d: 6200 },
+      li: ['The edge-of-deck angle or bent plate is welded to the chord: 6 mm fillet, 75 long at 300 centres.', 'Add weld where it is short.'], ref: 'RJC A/S202A' },
+    { t: 'Prime and sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: wide,
+      li: ['Touch up the primer.', 'RJC reviews on site. MCL accepts and hands the area back.', 'No fireproofing on T1 until WO-03, WO-04 and WO-05 are all signed.'] }
+  ];
+  S.lab(0, [2200, -127, 153], 'Bottom chord W310x79', 'laid flat, web horizontal', { dx: 2, dy: 7, c: '#59656f' })
+    .lab(0, [0, 1300, 84], 'Vertical W310x52', '', { dx: -8, dy: -2, c: '#59656f', cls: 'minor' })
+    .lab(0, [-1250, 900, 0], 'Diagonal W310x45', '', { dx: -6, dy: 4, c: '#59656f', cls: 'minor' })
+    .lab(0, [2300, 1235, -900], 'Guardrail set back', 'or travel restraint', { dx: 5, dy: 5, cls: 'hold' })
+    .lab(0, [1250, 165, -1300], 'Level 2 slab', 'tubing and topping held back', { dx: -4, dy: -7, c: '#59656f', cls: 'minor' })
+    .lab(1, [152, -254, 60], 'PL13x122x273 stiffener', 'in line with each flange of the vertical', { dx: 9, dy: 5 })
+    .lab(2, [-235, -113, 70], 'L102x152x9.5 x 140', 'long leg flat, each side', { dx: -10, dy: 5 })
+    .lab(2, [317, -116, 0], '8 fillet all around', '', { dx: 9, dy: 2, c: '#c3322c' })
+    .lab(3, [235, -113, 70], 'Check before the plate covers them', '', { dx: 8, dy: 6, cls: 'hold' })
+    .lab(4, [1400, -2, 136], 'Chord plate, 273 wide', '9.5 mm on the bottom chord: confirm', { dx: 2, dy: 8 })
+    .lab(4, [-515, 0, 0], 'Fitted round the web members', '', { dx: -5, dy: 8, cls: 'minor' })
+    .lab(5, [1300, 4, 130], '6 fillet · 100 at 200', 'both long edges', { dx: -3, dy: 7, c: '#c3322c' })
+    .lab(5, [315, 4, 130], '300 continuous at each end', '', { dx: 8, dy: 7, c: '#c3322c' })
+    .lab(6, [-235, 10, 70], 'L152x152x9.5 x 140', 'on the plate, each side', { dx: -10, dy: 5 })
+    .lab(6, [317, 6, 0], '8 fillet all around', '', { dx: 9, dy: 3, c: '#c3322c' })
+    .lab(7, [1700, 7, -146], 'Bent plate to chord', '6 fillet · 75 at 300', { dx: 3, dy: 8, c: '#c3322c' })
+    .lab(8, [1640, -127, 153], 'Bottom chord reinforced', '', { dx: 0, dy: 8 });
+  return S;
+})());
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '05', chip: 'T1 top chord', title: 'Truss T1: top chord at Level 3',
+    where: 'Truss T1 · GL K · Level 3', tag: ['WO-05 · top chord, W310x79 laid flat', 'two of five verticals shown · U/S deck 262070'], north: [0, -1],
+    lead: 'The mirror of WO-04: a 20 mm plate closes the underside of the top chord, welded overhead from Level 2.',
+    facts: chordFacts(true),
+    settle: [
+      'The stiffeners sit in the top of the chord at roof level. Check that face is still open; if the roof edge build-up covers it, agree access with Triumph and Cammio before the crew is booked.',
+      'Scaffold or lift on the Level 2 slab for overhead welding, with radiant tubing protected or not yet laid in that strip.',
+      'Fire watch on the roof side.', chordNote,
+      'RJC revised the connection forces for the joists and beams that frame into this chord (A/S203A). Steelcon\'s set marks no new work there: do the erected connections already meet them?']
+  });
+  const g = chordWork(S, { tp: 20 });
+  turnZ(S, 1641.5);
+  // after the turn: chord from y = 0 (underside) to 254 (top, at the underside of the roof deck); roof deck and joists on the north
+  const xa = 2 * 1641.5 - g.X1, xb = 2 * 1641.5 - g.X0;
+  deck(S, xa, xb, -2100, -160, 254, 'x'); S.box(xa, 254, -160, xb, 330, -153, 'steel');
+  for (const x of [520, 2345, 4170]) { joist(S, x, -238, -2100, 254, 600); S.box(x - 90, 140, -330, x + 90, 152, -153, 'steel'); }
+  stitch(S, [xa, 247, -146], 0, xb - xa, { in: 7, len: 75, pitch: 300, w: 13, d0: .2, d1: .85 });
+  const wide = { t: [1640, -40, 0], yaw: 20, pitch: -20, d: 8200 }, one = { t: [3283, -10, 0], yaw: 28, pitch: -30, d: 2700 };
+  S.steps = [
+    { t: 'Check the roof side and the access', who: 'MCL + Steelcon', c: WHO.chk, cam: { t: [1640, 60, 0], yaw: 22, pitch: 16, d: 8200 }, dwell: 3.2,
+      li: ['The top chord is the same W310x79 laid flat, its top at the underside of the roof deck.', 'The stiffeners go in from the roof side; everything else is overhead work from a scaffold or lift on Level 2.', 'Radiant tubing protected or not yet laid in that strip. Fire watch on the roof.'],
+      hold: 'Check the top of the chord is still open at the roof edge, and confirm plate thickness panel by panel: RJC shows 20 mm here.', ref: 'RJC A/S203A, 1/S411' },
+    { t: 'Stiffeners in the top of the chord', who: 'Steelcon', c: WHO.stl, cam: { t: [3283, 200, 0], yaw: 26, pitch: 32, d: 3000 }, dur: 4.4,
+      li: ['Two PL13x122x273 at each vertical, in the top of the chord at roof level.', 'Line them up with the flanges of the vertical below.'], ref: 'RJC A/S203A' },
+    { t: 'Angles inside the chord', who: 'Steelcon', c: WHO.stl, cam: one, dur: 4.4,
+      li: ['L102x152x9.5, 140 long, long leg horizontal: one each side of each vertical.', 'They join the vertical to the chord inside the underside of the chord. Weld 8 mm fillet all around.'], ref: 'RJC A/S203A' },
+    { t: 'Foreman check before plating', who: 'Steelcon foreman', c: WHO.hold, cam: { t: [3283, -10, 0], yaw: 28, pitch: -34, d: 3600 },
+      li: ['Stiffeners and inside angles in and welded at every vertical.', 'The chord plate covers the inside angles for good.'], hold: 'Stiffeners and inside angles checked and signed before any chord plate goes on.' },
+    { t: 'Fit the chord plate, panel by panel', who: 'Steelcon', c: WHO.stl, cam: wide, dur: 5,
+      li: ['Plate 273 wide between the chord flanges, one per panel, lifted up under the chord between the web members.', 'RJC calls for 20 mm on the top chord.'], ref: 'RJC A/S203A, 1/S411' },
+    { t: 'Weld the chord plate overhead', who: 'Steelcon', c: WHO.stl, cam: { t: [1800, -30, 0], yaw: 18, pitch: -30, d: 5600 }, dur: 6,
+      li: ['Each long edge: 8 mm fillet, 100 long at 200 centres, with 300 mm continuous at each end.', 'Fully weld the plate to the chord round each web member.'], ref: 'RJC A/S203A, note 1' },
+    { t: 'Angles under the plate', who: 'Steelcon', c: WHO.stl, cam: { t: [3283, -60, 0], yaw: 30, pitch: -24, d: 2700 }, dur: 4.4,
+      li: ['L152x152x9.5, 140 long: one each side of each vertical.', 'They join the vertical to the chord plate. Weld 8 mm fillet all around.'], ref: 'RJC A/S203A' },
+    { t: 'Check the deck-edge weld', who: 'Steelcon', c: WHO.stl, cam: { t: [1640, 200, -60], yaw: 16, pitch: 24, d: 6200 },
+      li: ['The edge-of-deck angle or bent plate is welded to the top of the chord: 6 mm fillet, 75 long at 300 centres.', 'Add weld where it is short.'], ref: 'RJC A/S203A' },
+    { t: 'Prime and sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: wide,
+      li: ['Touch up the primer.', 'RJC reviews on site. MCL accepts and hands the area back.', 'No fireproofing on T1 until WO-03, WO-04 and WO-05 are all signed.'] }
+  ];
+  S.lab(0, [1000, 127, 153], 'Top chord W310x79', 'laid flat, web horizontal', { dx: -2, dy: 8, c: '#59656f' })
+    .lab(0, [3283, 254, 0], 'Top of chord at the roof edge', 'is it still open?', { dx: 7, dy: -7, cls: 'hold' })
+    .lab(0, [2345, 60, -1500], '600 OWSJ on seats', 'roof deck above', { dx: -9, dy: -7, c: '#59656f', cls: 'minor' })
+    .lab(0, [0, -1200, 84], 'Vertical W310x52', '', { dx: -8, dy: 3, c: '#59656f', cls: 'minor' })
+    .lab(1, [3435, 254, 60], 'PL13x122x273 stiffener', 'in line with each flange of the vertical', { dx: 9, dy: -5 })
+    .lab(2, [3518, 113, 70], 'L102x152x9.5 x 140', 'long leg flat, each side', { dx: 10, dy: 5 })
+    .lab(2, [2966, 116, 0], '8 fillet all around', '', { dx: -9, dy: 4, c: '#c3322c' })
+    .lab(3, [3048, 113, 70], 'Check before the plate covers them', '', { dx: -8, dy: 7, cls: 'hold' })
+    .lab(4, [1900, 2, 136], 'Chord plate, 273 wide', '20 mm on the top chord: confirm', { dx: -2, dy: 8 })
+    .lab(4, [3798, 0, 0], 'Fitted round the web members', '', { dx: 5, dy: 8, cls: 'minor' })
+    .lab(5, [1900, -4, 130], '8 fillet · 100 at 200', 'both long edges, overhead', { dx: -3, dy: 8, c: '#c3322c' })
+    .lab(5, [2968, -4, 130], '300 continuous at each end', '', { dx: -8, dy: 9, c: '#c3322c' })
+    .lab(6, [3518, -10, 70], 'L152x152x9.5 x 140', 'under the plate, each side', { dx: 10, dy: 5 })
+    .lab(6, [2966, -6, 0], '8 fillet all around', '', { dx: -9, dy: 5, c: '#c3322c' })
+    .lab(7, [1700, 247, -146], 'Bent plate to chord', '6 fillet · 75 at 300', { dx: 3, dy: -7, c: '#c3322c' })
+    .lab(8, [1640, 127, 153], 'Top chord reinforced', '', { dx: 0, dy: 8 });
+  return S;
+})());
+
+// ---------------- scenes3.js
+// ============ WO-07: roof bracing between GL L and GL K (x east from GL 4, z south from GL L, y = 0 at the underside of deck)
+SCENES.push((() => {
+  const S = Scene({
+    no: '07', chip: 'Roof bracing, L to K', title: 'Level 3: roof bracing between GL L and GL K',
+    where: 'Level 3 roof · GL L to GL K · GL 4 to GL 1', tag: ['WO-07 · L102x102x6.4 roof bracing', 'Level 3 · roof deck drawn clear'], north: [0, -1],
+    lead: 'New in-plane bracing at the Level 3 roof ties Truss T1 back to the beam on gridline L.',
+    facts: [
+      ['Where', 'Level 3 roof framing between GL L and GL K. One long diagonal from the GL L beam at GL 4 to the truss between GL 3 and GL 2, and a three-piece triangle at the truss near GL 2.'],
+      ['Drawings', 'RJC S203A (clouded bracing). Steelcon\'s marked-up S203A, page 03 of their set.'],
+      ['Material', 'L102x102x6.4: one at 8040, and three at 1824, 1751 and 1629. Connection plates. Prime painted.'],
+      ['Design force', 'Af = 60 kN, typical. End connections are Steelcon\'s design.']
+    ],
+    settle: [
+      'Steelcon\'s drawing in hand for the end connections and the elevation of each member. RJC\'s plan gives only the member and its force.',
+      'The line of each member walked for ducts, sprinkler, conduit and joist bridging. Kolostat is hanging duct on Level 2 at PH-1.',
+      'A way to get an 8 m angle up to the roof framing.',
+      'Fire watch on the roof for any welding under the deck.',
+      'Member elevations, the connection plates and the service shown crossing the diagonal are drawn here only to show the idea. Positions are scaled from RJC\'s plan.',
+      'Which piece goes where in the triangle is worked out here from the three lengths: 1824 matches the joist spacing, 1629 and 1751 reach the truss at GL 2. Confirm on Steelcon\'s drawing.'
+    ]
+  });
+  const ZK = 6500, XE = 14600, sp = 1825;
+  W(S, SEC.SIN610, [-300, -407, 0], [XE + 300, -407, 0], Z, 'steel');
+  W(S, SEC.W310x79, [-2300, -127, ZK], [XE + 150, -127, ZK], Y, 'steel');
+  for (const x of [-1749, 1534, 4817, 8100, 11383]) W(S, SEC.W310x52, [x, -1700, ZK], [x, -131.4, ZK], Z, 'steel');
+  for (const x of [0, XE]) { W(S, SEC.W310x74, [x, -2300, 0], [x, -714, 0], Z, 'col'); W(S, SEC.W360x33, [x, -174.5, 170], [x, -174.5, ZK - 170], X, 'steel'); }
+  for (let k = 1; k <= 7; k++) { joist(S, sp * k, 0, 3131, 0, 600); joist(S, sp * k, ZK - 238, 3131, 0, 600); S.box(sp * k - 90, -114, ZK - 330, sp * k + 90, -102, ZK - 153, 'steel'); }
+  for (const z of [2170, 4340]) for (const yy of [-100, -560]) S.box(0, yy - 20, z - 20, XE, yy + 20, z + 20, 'joist', { hl: [1] });
+  S.cyl([900, -230, 3050], [9800, -230, 3050], 115, 'other', { hl: [1] });
+  S.box(-300, 0, -400, XE + 300, 76, ZK - 160, 'glass');
+  // the four new members
+  const A = [150, -112, 190], B = [4700, -112, 6300], u = v3.norm(v3.sub(B, A)), h = [u[2], 0, -u[0]];
+  const tri = [[[7385, -92, 5080], [9040, -92, 5080], Z], [[7400, -92, 5200], [8020, -92, 6270], null], [[9025, -92, 5200], [8185, -92, 6270], null]];
+  // ghost lines while the routes are walked
+  S.obox(A, B, 130, 130, 'ghost', { in: 1, out: 3, wout: [.05, .3], win: [.2, .6] });
+  for (const t of tri) S.obox(t[0], t[1], 130, 130, 'ghost', { in: 1, out: 4, wout: [.05, .3], win: [.4, .8] });
+  // connection plates
+  const pl = [[40, 127, 640, 660], [4330, 5830, 5000, 6347], [7790, 5960, 8410, 6347], [7240, 4960, 7520, 5260], [8905, 4960, 9185, 5260]];
+  pl.forEach((p, i) => S.box(p[0], i < 2 ? -112 : -92, p[1], p[2], i < 2 ? -102 : -82, p[3], 'new', { in: 2, from: [0, -380, 0], win: seqWin(i, pl.length, .28, .82) }));
+  angle(S, A, B, h, 102, nY, 102, 6.4, 'new', { in: 3, from: [0, -1500, 0], win: [.25, .8] });
+  tri.forEach((t, i) => {
+    const uu = v3.norm(v3.sub(t[1], t[0])), hh = t[2] || [uu[2], 0, -uu[0]];
+    angle(S, t[0], t[1], hh, 102, nY, 102, 6.4, 'new', { in: 4, from: [0, -900, 0], win: seqWin(i, 3, .26, .84) });
+  });
+  // bolts and welds at the ends
+  for (const p of [[330, 400], [470, 590], [4470, 5990], [4600, 6160], [7440, 5080], [8990, 5080], [7990, 6200], [8210, 6200], [7420, 5230], [9010, 5230]])
+    S.cyl([p[0], -140, p[1]], [p[0], -76, p[1]], 44, 'bolt', { in: 5, win: [.25, .6] });
+  for (const p of pl) bead(S, [p[0], -97, p[3] > 6300 ? p[3] - 6 : p[1] + 6], [p[2], -97, p[3] > 6300 ? p[3] - 6 : p[1] + 6], { in: 5, w: 22, win: [.5, .85] });
+  S.grid([0, 300, -500], 'GL 4').grid([8100, 300, -500], 'GL 2').grid([XE, 300, -500], 'GL 1').grid([-1100, 300, 0], 'GL L').grid([-2700, 300, ZK], 'GL K');
+  const plan = { t: [6800, -100, 3200], yaw: 0, pitch: 54, d: 22500 };
+  S.steps = [
+    { t: 'Get Steelcon\'s drawing first', who: 'MCL + Steelcon', c: WHO.chk, cam: plan, dwell: 3.2,
+      li: ['Roof framing between the GL L beam and Truss T1 on GL K, seen from above with the deck drawn clear.', 'RJC\'s plan gives only the member, L102x102x6.4, and its force, Af = 60 kN. End connections and member elevations are Steelcon\'s design.'],
+      hold: 'No layout until Steelcon\'s drawing for the end connections and the elevation of each member is on site.', ref: 'RJC S203A (clouded) · Steelcon marked-up S203A, page 03' },
+    { t: 'Walk the line of each member', who: 'MCL + Steelcon', c: WHO.chk, dur: 4.4,
+      li: ['One long diagonal from the GL L beam at GL 4 to the truss, and a triangle at the truss near GL 2.', 'Walk each line for duct, sprinkler, conduit and joist bridging. The long diagonal crosses two joists.', 'Decide for each clash: the service moves, or Steelcon shows the member past it.'] },
+    { t: 'Lay out and fit the connection plates', who: 'Steelcon', c: WHO.stl,
+      li: ['Lay out both ends of each member from Steelcon\'s drawing.', 'Fit the connection plates at the GL L beam and at the truss.'] },
+    { t: 'Lift in the long diagonal', who: 'Steelcon', c: WHO.stl, cam: { t: [2500, -150, 3300], yaw: -20, pitch: 42, d: 12500 }, dur: 5,
+      li: ['L102x102x6.4, 8040 long: plan how an 8 m angle gets up to the roof framing.', 'Lift it into place past the joists as Steelcon\'s drawing shows, then bolt or tack it.'] },
+    { t: 'Install the triangle at GL 2', who: 'Steelcon', c: WHO.stl, cam: { t: [8200, -150, 5650], yaw: 10, pitch: 44, d: 5600 }, dur: 4.6,
+      li: ['Three short L102x102x6.4: 1824 between two joists, then 1629 and 1751 from the joists to the truss at GL 2.'] },
+    { t: 'Weld or bolt, prime, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: plan,
+      li: ['Complete the welds or bolting to Steelcon\'s connection detail. Fire watch on the roof for any welding under the deck.', 'Touch up the primer.', 'RJC reviews on site. MCL accepts and hands the area back.'] }
+  ];
+  S.lab(0, [11000, -127, ZK], 'Truss T1 top chord', 'GL K', { dx: 2, dy: 6, c: '#59656f' })
+    .lab(0, [11000, -100, 0], 'GL L beam', '', { dx: 2, dy: -5, c: '#59656f' })
+    .lab(0, [5475, 0, 2400], '600 OWSJ at 1825', '', { dx: 8, dy: -3, c: '#59656f', cls: 'minor' })
+    .lab(1, [2400, -112, 3200], 'Long diagonal', 'GL L at GL 4 to the truss', { dx: -8, dy: 6, c: '#b98a00' })
+    .lab(1, [8200, -92, 5080], 'Triangle at GL 2', '', { dx: 7, dy: -6, c: '#b98a00' })
+    .lab(1, [6000, -230, 3050], 'Service on the line?', 'duct · sprinkler · conduit · bridging', { dx: 8, dy: 6, cls: 'hold' })
+    .lab(2, [340, -107, 400], 'Plate at the GL L beam', '', { dx: 6, dy: 6 })
+    .lab(2, [4600, -107, 6100], 'Plate at the truss', '', { dx: -7, dy: -6 })
+    .lab(2, [8100, -87, 6150], 'Plates for the triangle', 'at the truss and two joists', { dx: 9, dy: -5 })
+    .lab(3, [2400, -112, 3220], 'L102x102x6.4 · 8040', 'past two joists · Af = 60 kN', { dx: 9, dy: 4 })
+    .lab(4, [8200, -92, 5080], '1824', 'joist to joist', { dx: 0, dy: -6 })
+    .lab(4, [7700, -92, 5740], '1629', '', { dx: -6, dy: 3 })
+    .lab(4, [8610, -92, 5740], '1751', '', { dx: 6, dy: 3 })
+    .lab(4, [8100, -127, ZK], 'Truss T1 at GL 2', '', { dx: 0, dy: 6, c: '#59656f' })
+    .lab(5, [2400, -112, 3220], 'L102x102x6.4 · 8040', '', { dx: 8, dy: 4 })
+    .lab(5, [8200, -92, 5080], 'Triangle · 1824, 1751, 1629', '', { dx: 3, dy: -6 });
+  return S;
+})());
+
+// ============ WO-08: HSS spacers on the GL L beam (RFI 200). x east from GL 4, z south, y = 0 at the underside of deck
+SCENES.push((() => {
+  const S = Scene({
+    no: '08', chip: 'GL L spacers (RFI 200)', title: 'Gridline L: HSS spacers and deck pins (RFI 200)',
+    where: 'Level 3 roof · GL L · east of GL 4', tag: ['WO-08 · HSS152x102x6.4 spacers', 'Level 3 · RFI 200 · roof deck drawn clear'], north: [0, -1],
+    lead: 'Three HSS spacers between the joist shoes on the GL L beam pass roof diaphragm shear from the deck into the beam. They come from RFI 200.',
+    facts: [
+      ['Where', 'Level 3 roof, GL L, on the beam top flange between joist shoes, east of GL 4. Three spacers on the RFI 200 markup.'],
+      ['Drawings', 'RJC S203A and B/S203A. RJC markups for RFI 200.'],
+      ['Material', 'HSS152x102x6.4, long side horizontal, equally spaced between joists. Extra Hilti deck pins.'],
+      ['Fastening', 'Spacer to beam flange: the field weld detail reads 7 mm, 38 long at 450, both sides. Deck to spacer for Vf = 90 kN (16.5 kN/m); the spacer count assumes 3.63 kN per Hilti pin at 125 mm minimum spacing.']
+    ],
+    settle: [
+      'Confirm from below whether the three spacers are already in and welded.',
+      'Confirm the deck is pinned to them. If not, the deck over GL L has to be reached from the roof: agree it with Triumph before the base course covers that strip.',
+      'Spacer length and which joist spaces they sit in are scaled from the RFI 200 markup. Take both from the markup on site.'
+    ]
+  });
+  const sp = 1825, xc = [2737.5, 6387.5, 10037.5], hl = 760;
+  W(S, SEC.SIN610, [700, -407, 0], [12100, -407, 0], Z, 'steel');
+  for (let k = 1; k <= 6; k++) { joist(S, sp * k, 70, 2000, 0, 600); joist(S, sp * k, -70, -2000, 0, 350); }
+  S.box(700, 0, -2000, 12100, 76, 2000, 'glass');
+  xc.forEach((x, i) => {
+    S.box(x - hl, -102, -76, x + hl, 0, 76, 'ghost', { out: 1, wout: [.05, .3], hl: [0] });
+    S.box(x - hl, -101, -76, x + hl, -1, 76, 'new', { in: 1, from: [0, 0, 900], win: seqWin(i, 3, .3, .85) });
+    for (const sz of [-1, 1]) stitch(S, [x - hl, -96, sz * 83], 0, 2 * hl, { in: 2, len: 38, pitch: 450, w: 13, d0: .2 + .15 * i, d1: .55 + .15 * i });
+    for (let j = 0; j < 9; j++) {
+      const px = x - 660 + j * 165, w = seqWin(i * 9 + j, 27, .2, .88, 3);
+      S.cyl([px, -26, 0], [px, 92, 0], 18, 'bolt', { in: 3, from: [0, 320, 0], win: w });
+      S.cyl([px, 84, 0], [px, 92, 0], 46, 'bolt', { in: 3, from: [0, 320, 0], win: w });
+    }
+  });
+  const wide = { t: [6400, -260, 0], yaw: 14, pitch: -9, d: 14500 }, one = { t: [2737, -90, 0], yaw: 22, pitch: -9, d: 4600 };
+  S.steps = [
+    { t: 'Confirm from below what is in', who: 'MCL + Steelcon', c: WHO.chk, cam: wide, dwell: 3.2,
+      li: ['Three HSS spacers belong on the GL L beam, each between two joist shoes, east of GL 4.', 'Look from below: is each one in, and is it welded? Only what is outstanding gets done.'],
+      hold: 'Confirm whether the deck is already pinned to them. If not, the deck has to be reached from the roof.', ref: 'RJC markup for RFI 200 · B/S203A' },
+    { t: 'Set the spacers', who: 'Steelcon', c: WHO.stl, cam: one, dur: 4.4,
+      li: ['HSS152x102x6.4 on the beam top flange, midway between joist shoes.', 'Long side horizontal, tight under the deck.'], ref: 'Steelcon field weld detail: "eq. placed b/w joist"' },
+    { t: 'Weld to the beam flange', who: 'Steelcon', c: WHO.stl, cam: { t: [2737, -90, 0], yaw: 20, pitch: -8, d: 3700 },
+      li: ['To the field weld detail: 7 mm, 38 long at 450 centres, both sides.'], ref: 'Steelcon field weld detail, shear transfer to SIN beam' },
+    { t: 'Pin the deck from the roof', who: 'Steelcon', c: WHO.hold, cam: { t: [2737, 30, 0], yaw: 26, pitch: 34, d: 4800 }, dur: 5,
+      li: ['From the roof, pin the deck to each spacer at the spacing on the deck fastening drawings.', 'Vf = 90 kN along GL L (16.5 kN/m). The count assumes 3.63 kN per Hilti pin at 125 mm minimum spacing.'],
+      hold: 'Agree roof access with Triumph before the base course covers this strip.', ref: 'RJC markup for RFI 200: "extra pins for fastening"' },
+    { t: 'Prime and sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: wide,
+      li: ['Touch up the primer.', 'RJC reviews on site. MCL accepts and hands the area back.'] }
+  ];
+  S.lab(0, [xc[0], -51, 76], 'Spacer here?', 'in and welded', { dx: -4, dy: 7, cls: 'hold' })
+    .lab(0, [xc[1], -51, 76], 'Spacer here?', '', { dx: 0, dy: 7, cls: 'hold' })
+    .lab(0, [xc[2], -51, 76], 'Spacer here?', '', { dx: 4, dy: 7, cls: 'hold' })
+    .lab(0, [8200, -712, 0], 'GL L beam', 'SIN beam on the field weld detail', { dx: 0, dy: 6, c: '#59656f' })
+    .lab(1, [xc[0], -51, 76], 'HSS152x102x6.4', 'long side horizontal', { dx: 2, dy: 8 })
+    .lab(1, [sp, -90, 150], 'Joist shoe', '', { dx: -6, dy: 6, c: '#59656f', cls: 'minor' })
+    .lab(2, [xc[0] - 200, -96, 83], '7 mm · 38 at 450', 'both sides', { dx: 2, dy: 8, c: '#c3322c' })
+    .lab(3, [xc[0], 92, 0], 'Hilti deck pins', '3.63 kN each · 125 minimum spacing', { dx: 8, dy: -6 })
+    .lab(3, [xc[0] + 500, 76, 900], 'Roof deck', 'drawn clear', { dx: 8, dy: 4, c: '#59656f', cls: 'minor' })
+    .lab(4, [xc[1], -51, 76], 'Three spacers, welded and pinned', 'Vf = 90 kN into the GL L beam', { dx: 0, dy: 8 });
+  return S;
+})());
+
+// ============ WO-09: spacer check on GL 16, 14, 9 and 8 (lines drawn side by side; x north along each line, z east)
+SCENES.push((() => {
+  const S = Scene({
+    no: '09', chip: 'Spacer check, 4 lines', title: 'Vehicle bay roof: spacer check on GL 16, 14, 9 and 8',
+    where: 'Level 3 vehicle bay roof · GL 16, 14, 9, 8', tag: ['WO-09 · HSS203x102x6.4 spacers', 'a check · lines drawn side by side, not to their real spacing'],
+    lead: 'A check, not new work, if the markup holds: it shows these 25 spacers shop welded to the beams and joist girders, so they should have gone up with the steel.',
+    facts: [
+      ['Where', 'Level 3 vehicle bay roof, along the main collector beams and trusses on GL 16, 14, 9 and 8.'],
+      ['Drawings', 'RJC S203B and B/S203B. RJC markups for RFI 200.'],
+      ['Material', 'HSS203x102x6.4, long side horizontal, between joist shoes. 25 in all: 8, 6, 5 and 6.'],
+      ['Also', 'S203A and S203B note 3: connect every OWSJ shoe for at least 8 kN rollover force.']
+    ],
+    settle: [
+      'What is already built here is one of the open questions on the package: walk it before anything is booked.',
+      'Steelcon confirms in writing that the deck is pinned to every spacer to the deck fastening drawings.',
+      'Steelcon confirms the joist shoe connections meet the 8 kN rollover note.',
+      'The joist spacing and the lengths of the four lines are drawn schematically.'
+    ]
+  });
+  const lines = [['GL 16', 8, 19100, 480, '25.1'], ['GL 14', 6, 14300, 380, '26.5'], ['GL 9', 5, 11900, 280, '23.5'], ['GL 8', 6, 14300, 390, '27.2']], dz = 4300;
+  lines.forEach((ln, i) => {
+    const z = i * dz, n = ln[1], L = ln[2], sp = L / n, st = i + 1;
+    if (i === 1) { S.box(-200, -122, z - 90, L + 200, -102, z + 90, 'steel'); S.box(-200, -260, z - 9, L + 200, -122, z + 9, 'steel'); }
+    else W(S, SEC.W410x54, [-200, -102 - 201.5, z], [L + 200, -303.5, z], Z, 'steel');
+    for (let j = 0; j <= n; j++) {
+      S.box(j * sp - 55, -80, z - 1150, j * sp + 55, 0, z + 1150, 'joist');
+      S.box(j * sp - 65, -102, z - 150, j * sp + 65, -80, z + 150, 'joist', { hl: [6] });
+    }
+    for (let j = 0; j < n; j++) {
+      const a = j * sp + 260, b = (j + 1) * sp - 260;
+      S.box(a, -102, z - 101.5, b, 0, z + 101.5, 'ghost', { out: st, wout: [.05 + .5 * j / n, .25 + .5 * j / n] });
+      S.box(a, -101, z - 101.5, b, -1, z + 101.5, 'ok', { in: st, win: [.2 + .5 * j / n, .4 + .5 * j / n] });
+      for (const f of [.25, .5, .75]) S.cyl([lerp(a, b, f), -20, z], [lerp(a, b, f), 60, z], 60, 'mark', { in: 5, from: [0, 300, 0], win: [.2 + .12 * i, .6 + .12 * i] });
+    }
+    S.lab([0, 99], [-900, 0, z], ln[0], '', { cls: 'grid', dx: 0, dy: 0 });
+    S.lab(st, [L * .5, 0, z], ln[1] + ' spacers', 'Vf = ' + ln[3] + ' kN · ' + ln[4] + ' kN/m', { dx: 9, dy: -5, c: '#0d7a6f' });
+    S.lab(6, [L * .82, 0, z], ln[1] + ' spacers', '', { dx: 7, dy: -4, c: '#0d7a6f', cls: 'minor' });
+  });
+  const wide = { t: [8800, -100, dz * 1.5], yaw: -28, pitch: 36, d: 30500 };
+  const near = i => ({ t: [lines[i][2] * .5, -60, i * dz], yaw: -24, pitch: 30, d: lines[i][2] * 1.02 + 5200 });
+  const chk = (i) => ({ t: 'Check ' + lines[i][0] + ': ' + lines[i][1] + ' spacers', who: 'MCL + Steelcon', c: WHO.chk, cam: near(i), dur: 4.2,
+    li: [lines[i][0] + ': ' + lines[i][1] + ' spacers in place, one between each pair of joist shoes.', 'Deck to spacer for Vf = ' + lines[i][3] + ' kN (' + lines[i][4] + ' kN/m).'], ref: 'RJC S203B spacer note for ' + lines[i][0] + (i === 1 ? ' · B/S203B' : '') });
+  S.steps = [
+    { t: 'A check, not new work', who: 'MCL + Steelcon', c: WHO.chk, cam: wide, dwell: 3.2,
+      li: ['HSS203x102x6.4 spacers sit between the joist shoes along four lines of the vehicle bay roof: 25 in all.', 'The RFI 200 markup shows them shop welded, so they should have gone up with the steel.', 'The four lines are drawn side by side here; on the roof they are bays apart.'],
+      hold: 'Walk each line and tick the count before any labour is booked against this work order.', ref: 'RJC S203B, B/S203B · RFI 200 markups' },
+    chk(0), chk(1), chk(2), chk(3),
+    { t: 'Deck pinned to every spacer', who: 'Steelcon', c: WHO.hold, cam: wide,
+      li: ['The spacers only work if the deck is fastened to them.'], hold: 'Steelcon confirms in writing that the deck is pinned to every spacer to the deck fastening drawings.', ref: 'RJC B/S203B: "connect metal deck to HSS spacer for shear force indicated on plan"' },
+    { t: 'Joist shoes: 8 kN rollover', who: 'Steelcon · RJC · MCL', c: WHO.chk,
+      li: ['S203A and S203B note 3: connect every OWSJ shoe for at least 8 kN rollover force.', 'Steelcon confirms the shoe connections meet it. Then RJC reviews and MCL signs the checklist.'], ref: 'RJC S203A and S203B, note 3' }
+  ];
+  S.lab(0, [lines[0][2] * .55, -51, 0], 'HSS203x102x6.4 spacer?', 'between each pair of joist shoes', { dx: 8, dy: -7, cls: 'hold' })
+    .lab(0, [lines[1][2] * .8, -150, dz], 'GL 14 is a truss', 'spacer on its top chord', { dx: 10, dy: 2, c: '#59656f', cls: 'minor' })
+    .lab(5, [lines[2][2] * .5, 60, dz * 2], 'Deck pins into every spacer', '', { dx: 10, dy: -4, c: '#b98a00' })
+    .lab(6, [lines[0][2] / 8 * 3, -91, 150], 'Every OWSJ shoe', '8 kN rollover minimum', { dx: 9, dy: 6, cls: 'hold' });
+  S.north = [1, 0];
+  return S;
+})());
+
+// ============ WO-10 and WO-14: top of stairwell B. x east across the shaft, z south, y = 0 at the top of the Level 3 slab
+function stairTop(S, o) {
+  const W0 = 3184, zN = -2300, zS = 3300, yB = -3700, yL = -3015;
+  S.box(-200, yB, zN - 200, 0, -200, zS, 'wall'); S.box(0, yB, zN - 200, W0, -200, zN, 'wall');
+  S.box(W0, yB, zN - 200, W0 + 200, -200, zS, 'glass');
+  // mid-landing at the north end and the flight up to Level 3 (east half), flight down (west half)
+  S.box(0, yL - 250, zN, W0, yL, -900, 'concS');
+  for (let i = 0; i < 15; i++) S.box(44, yL + i * 178, -900 + i * 280, 1500, yL + (i + 1) * 178, -900 + (i + 1) * 280 + 20, 'concS', { e: .5 });
+  S.obox([1520, yL - 150, -900], [1520, yL - 150 + 15 * 178, -900 + 15 * 280], 300, 40, 'col');
+  // deck strip south of the channel line
+  if (o.strip) { deck(S, 0, W0, 52, 700, -140, 'z', o.strip); S.box(0, -64, 52, W0, 0, 700, 'concS', o.strip); }
+  // wall plates the channel lands on
+  for (const x of [0, W0]) S.box(x - 12, -330, -110, x + 12, -110, 160, 'steel');
+  return { W0, zN, zS, yL };
+}
+// the C150x12.2 across the shaft, web to the north
+function c150(S, W0, m, o) {
+  S.box(10, -292, 0, W0 - 10, -140, 5.1, m, o); S.box(10, -148.7, 0, W0 - 10, -140, 48, m, o); S.box(10, -292, 0, W0 - 10, -283.3, 48, m, o);
+  for (const x of [10, W0 - 22]) S.box(x, -300, -60, x + 12, -132, 110, m, o);
+}
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '10', chip: 'Stair B: C150', title: 'Top of stairwell B: C150x12 edge beam',
+    where: 'Level 3 · top of stairwell B · west of GL 8', tag: ['WO-10 · C150x12.2 x 3184', 'Level 3 · east stair wall drawn clear'], north: [0, -1],
+    lead: 'RJC changed the edge-of-deck beam at the top of stairwell B to a C150x12 to gain headroom. Steelcon marks it as newly added.',
+    facts: [
+      ['Where', 'Level 3, top of stairwell B, just west of GL 8 between GL K and GL I. One channel across the stair, between the stair walls.'],
+      ['Drawings', 'RJC S203B (clouded C150x12) and S502.'],
+      ['Material', '1 x C150x12.2 x 3184, prime painted, with end connection plates.'],
+      ['Goes with', 'WO-14, the 200 mm slab on the stair walls.']
+    ],
+    settle: [
+      'Confirm what is at the top of stairwell B today. If the original edge beam was erected, it comes out first.',
+      'Headroom line from the architect\'s stair section marked on the wall.',
+      'WO-14 not yet poured, or its edge detail agreed with this beam.',
+      'The stair, the landing and the levels here are drawn only to show the idea: take the channel elevation from Steelcon\'s drawing and the headroom from the architect\'s stair section.'
+    ]
+  });
+  const g = stairTop(S, { strip: {} }), W0 = g.W0;
+  // the slab of WO-14, shown as an outline
+  S.box(-200, -200, g.zN - 200, W0 + 200, 0, 0, 'glass');
+  // the member there today, if any, and the temporary support for the deck edge
+  W(S, { d: 260, bf: 102, tf: 10, tw: 6.4 }, [10, -270, 30], [W0 - 10, -270, 30], Z, 'steel', { out: 1, to: [0, -700, 500], hl: [0], wout: [.45, .9] });
+  S.box(0, -232, 520, W0, -142, 610, 'temp', { in: 1, out: 4, from: [0, -500, 0], to: [0, -600, 0], win: [.2, .45], wout: [.3, .7] });
+  c150(S, W0, 'new', { in: 2, from: [0, -900, 600], win: [.25, .7] });
+  for (const x of [22, W0 - 22]) for (const yy of [-180, -250]) S.cyl([x - 26, yy, 70], [x + 26, yy, 70], 24, 'bolt', { in: 2, win: [.75, .9] });
+  for (let i = 0; i < 9; i++) S.cyl([250 + i * 335, -160, 24], [250 + i * 335, -118, 24], 16, 'bolt', { in: 3, from: [0, 200, 0], win: seqWin(i, 9, .25, .7) });
+  const up = { t: [1750, -380, 150], yaw: 34, pitch: -17, d: 6200 }, side = { t: [1600, -1650, 500], yaw: 78, pitch: 2, d: 9800 };
+  S.steps = [
+    { t: 'Confirm what is there today', who: 'MCL + Steelcon', c: WHO.chk, cam: { t: [1700, -1000, 300], yaw: 40, pitch: -6, d: 9800 }, dwell: 3.2,
+      li: ['One channel spans the stair between the stair walls, at the edge of the Level 3 deck.', 'If the original edge beam was erected here, it comes out first.', 'Mark the headroom line from the architect\'s stair section on the wall.'],
+      hold: 'WO-14, the 200 slab beside it, is not poured yet, or its edge detail is agreed with this beam.', ref: 'RJC S203B (clouded C150x12), S502' },
+    { t: 'Support the deck, remove the old member', who: 'Steelcon', c: WHO.stl, cam: up, dur: 4.4,
+      li: ['Support the deck edge.', 'Remove the existing member, if there is one.'] },
+    { t: 'Set the C150 and connect each end', who: 'Steelcon', c: WHO.stl, dur: 4.4,
+      li: ['C150x12.2 x 3184, set to the elevation on Steelcon\'s drawing.', 'Connect each end to the stair walls with its end connection plates.'], ref: 'RJC S203B · Steelcon drawing for elevation and end plates' },
+    { t: 'Fasten the deck edge', who: 'Steelcon', c: WHO.stl, li: ['Fasten the deck edge to the channel.', 'Then the temporary support can come out.'] },
+    { t: 'Check headroom, prime, sign off', who: 'Steelcon · RJC · MCL', c: WHO.chk, cam: side, dur: 4.6,
+      li: ['Check headroom from the stair nosing line to the underside of the channel.', 'Touch up the primer.', 'RJC reviews on site. MCL accepts. The 200 slab of WO-14 can follow.'] }
+  ];
+  S.lab(0, [1600, -270, 30], 'Edge beam here today?', 'if so, it comes out first', { dx: -9, dy: 7, cls: 'hold' })
+    .lab(0, [1600, -100, -1200], 'WO-14 slab, 200', 'on the stair walls', { dx: -8, dy: -6, c: '#59656f' })
+    .lab(0, [800, g.yL + 6 * 178, 780], 'Stair up to Level 3', '', { dx: 9, dy: 7, c: '#59656f', cls: 'minor' })
+    .lab(0, [1600, -32, 600], 'Level 3 deck edge', '', { dx: 9, dy: -5, c: '#59656f', cls: 'minor' })
+    .lab(1, [1900, -232, 565], 'Temporary support', 'under the deck edge', { dx: 9, dy: 7, c: '#b98a00' })
+    .lab(2, [1300, -292, 24], 'C150x12.2 x 3184', 'wall to wall', { dx: -6, dy: 8 })
+    .lab(2, [W0 - 16, -216, 70], 'End connection plate', 'each end', { dx: 6, dy: 9 })
+    .lab(3, [1600, -140, 24], 'Deck fastened to the channel', '', { dx: -6, dy: 9 })
+    .lab(4, [800, -292, 24], 'C150x12', 'underside', { dx: 9, dy: -2 })
+    .lab(4, [800, g.yL + 5 * 178, 500], 'Stair nosing line', '', { dx: 10, dy: 6, c: '#59656f' });
+  S.dim(4, [800, -292, 24], [800, g.yL + 3.3 * 178, 24], 'headroom: check', { dx: -6 });
+  return S;
+})());
+
+// ---------------- scenes4.js
+// ============ WO-11: HSS post on a slab thickening. y = 0 at the top of the structural slab; the ground is cut at z = 140
+SCENES.push((() => {
+  const S = Scene({
+    no: '11', chip: 'HSS post base', title: 'HSS203x152 post: thickening, anchors and base plate',
+    where: 'Ground floor · north of GL N · east of GL 3.1', tag: ['WO-11 · HSS203x152x6.4 post', 'ground cut away in front · Level 1 = 253150'],
+    lead: 'One HSS post stands on a thickened piece of slab north of gridline N; its base plate sits on the structural slab, inside the topping.',
+    facts: [
+      ['Where', 'Ground floor, on the wall line north of GL N just east of GL 3.1, beside the metal stair. Marked "HSS203x152x6.4 POST ABOVE" and 14/S601 on S201A.'],
+      ['Drawings', 'RJC S201A and 14/S601. Steelcon anchor bolt layout.'],
+      ['Steel', '1 x HSS203.2x152.4x6.4 x 4642, prime painted, with base plate BP8 and 4 anchor rods AR1.'],
+      ['Concrete', 'Slab thickening 325 deep, 500 wide at the bottom, sides at 1:1. Anchor rods embedded at least 200. 30 mm grout under the base plate. Level 1 is 253150 at the top of the topping.']
+    ],
+    settle: [
+      'Confirm whether a post already stands here. Steelcon\'s PC-035 list carries this one at 4642 long; if an earlier post went up to the old slab level, ask whether this replaces it.',
+      'Confirm the slab at this spot is not yet poured. If it is, cast-in rods are no longer possible: get a post-installed anchor from RJC before anyone drills.',
+      'Post location and top of structural slab set out by F2C.',
+      'Slab thickness, slab steel and the layers under the slab are drawn here only to show the idea: take them from the slab-on-grade schedule for this area.'
+    ]
+  });
+  const ZF = 140, ZB = -1400, XW = 1500, o1 = { out: 1, to: [0, 520, 0], wout: [.25, .8] };
+  // ground: granular with the pocket for the thickening
+  S.box(-XW, -900, ZB, -400, -175, ZF, 'gran'); S.box(400, -900, ZB, XW, -175, ZF, 'gran');
+  S.box(-400, -900, ZB, 400, -175, -400, 'gran'); S.box(-400, -900, -400, 400, -325, ZF, 'gran');
+  S.wedge(-400, -325, -400, -250, -175, ZF, 1, 1, 'gran'); S.wedge(250, -325, -400, 400, -175, ZF, -1, 1, 'gran');
+  S.wedgeR([0, -250, -325], [150, 150, 800], [0, 0, 1, 0, 1, 0, 1, 0, 0], 'gran');
+  S.box(-400, -325, -400, 400, -175, ZF, 'gran', o1);
+  // slab steel (schematic) and the four anchor rods on a template
+  barGrid(S, -XW + 50, XW - 50, ZB + 50, ZF - 20, -95, 300, 18, 'rebar', { in: 2, from: [0, 420, 0], win: [.2, .5] });
+  const rods = [[-75, -55], [75, -55], [-75, 55], [75, 55]];
+  rods.forEach((r, i) => {
+    const w = seqWin(i, 4, .5, .85);
+    S.cyl([r[0], -235, r[1]], [r[0], 105, r[1]], 24, 'bolt', { in: 2, from: [0, 520, 0], win: w });
+    S.cyl([r[0], -235, r[1]], [r[0], -215, r[1]], 56, 'bolt', { in: 2, from: [0, 520, 0], win: w });
+    S.cyl([r[0], 8, r[1]], [r[0], 30, r[1]], 50, 'bolt', { in: 5, win: [.2, .35] });
+    S.cyl([r[0], 49, r[1]], [r[0], 74, r[1]], 50, 'bolt', { in: 6, from: [0, 220, 0], win: [.62, .85] });
+  });
+  S.box(-180, 36, -130, 180, 50, 130, 'temp', { in: 2, out: 5, from: [0, 520, 0], to: [0, 700, 0], win: [.4, .6], wout: [.05, .3] });
+  // concrete: slab and thickening poured together
+  const pour = { in: 4, grow: 1, win: [.25, .85] };
+  S.box(-XW, -175, ZB, XW, 0, ZF, 'conc', pour); S.box(-250, -325, -250, 250, -175, ZF, 'conc', pour);
+  S.wedge(-400, -325, -250, -250, -175, ZF, -1, -1, 'conc', { in: 4, win: [.25, .6] }); S.wedge(250, -325, -250, 400, -175, ZF, 1, -1, 'conc', { in: 4, win: [.25, .6] });
+  S.wedgeR([0, -250, -325], [150, 150, 500], [0, 0, -1, 0, -1, 0, 1, 0, 0], 'conc', { in: 4, win: [.25, .6] });
+  // post with its base plate, lowered onto the rods; Level 2 framing above
+  W(S, SEC.W360x33, [-1500, 4700 + 174.5, 0], [1500, 4874.5, 0], Z, 'steel');
+  const up = { in: 5, from: [0, 1700, 0], win: [.3, .8] };
+  S.box(-101.6, 49, -76.2, 101.6, 4691, 76.2, 'new', up); S.box(-175, 30, -125, 175, 49, 125, 'new', up); S.box(-140, 4691, -100, 140, 4700, 100, 'new', up);
+  S.box(-195, 0, -138, 195, 30, 138, 'grout', { in: 6, grow: 1, win: [.2, .5] });
+  S.box(-XW, 0, ZB, XW, 150, ZF, 'conc', { in: 7, grow: 1, win: [.25, .85] });
+  const base = { t: [0, -200, -200], yaw: 20, pitch: 15, d: 5600 }, close = { t: [0, -60, 0], yaw: 24, pitch: 14, d: 2700 };
+  S.steps = [
+    { t: 'Confirm the spot is still open', who: 'MCL', c: WHO.chk, cam: base, dwell: 3.2,
+      li: ['The post stands on the wall line north of GL N, just east of GL 3.1, beside the metal stair.', 'F2C sets out the post location and the top of the structural slab.'],
+      hold: 'Confirm no post already stands here and the slab is not yet poured. If it is poured, get a post-installed anchor from RJC before anyone drills.', ref: 'RJC S201A, 14/S601' },
+    { t: 'Form the thickening', who: 'MCL', c: WHO.mcl, li: ['To 14/S601: 325 from the top of slab to the underside.', '500 wide at the bottom, sides at 1:1.'], ref: 'RJC 14/S601' },
+    { t: 'Set the anchor rods on a template', who: 'MCL + Steelcon', c: WHO.stl, cam: close, dur: 4.6,
+      li: ['Four AR1 rods on a template, to Steelcon\'s anchor bolt layout.', '200 minimum embedment.', 'Leave enough projection for the 30 mm grout, the base plate BP8 and the nuts.'], ref: 'RJC 14/S601 · Steelcon anchor bolt layout' },
+    { t: 'Hold the pour for the check', who: 'MCL + RJC', c: WHO.hold, li: ['Rod position, embedment and projection checked against the layout.', 'Slab steel checked.'], hold: 'No concrete until rod position, embedment and slab steel are checked and signed.' },
+    { t: 'Pour the thickening with the slab', who: 'MCL', c: WHO.mcl, cam: base, dur: 4.4, li: ['The thickening and the slab go in as one pour.', 'Keep the rods plumb and the template in place while it sets.'] },
+    { t: 'Stand the post', who: 'Steelcon', c: WHO.stl, cam: { t: [0, 2300, 0], yaw: 26, pitch: 5, d: 12500 }, dur: 5,
+      li: ['HSS203.2x152.4x6.4 x 4642 with base plate BP8.', 'Plumb it on levelling nuts or shims.', 'Connect the top to the Level 2 framing.'], ref: 'RJC S201A: "HSS203x152x6.4 post above"' },
+    { t: 'Grout, then tighten', who: 'Steelcon', c: WHO.stl, cam: { t: [0, 40, 0], yaw: 26, pitch: 12, d: 2300 }, li: ['Grout 30 mm under the base plate.', 'Then tighten the nuts.'], ref: 'RJC 14/S601' },
+    { t: 'Sign off, then pour the topping', who: 'RJC · MCL', c: WHO.chk, cam: { t: [0, -60, -200], yaw: 20, pitch: 16, d: 5200 }, dur: 4.4,
+      li: ['RJC reviews the post and its base. MCL signs off.', 'Then the topping goes in round the base: the base plate ends up inside it.', 'Level 1, 253150, is the top of the topping.'], ref: 'RJC 14/S601' }
+  ];
+  S.lab(0, [0, -175, -150], 'Post goes here', 'thickening under it', { dx: 8, dy: -7, cls: 'hold' })
+    .lab(0, [-1000, -540, ZF], 'Ground under the slab', '', { dx: -2, dy: 5, c: '#59656f', cls: 'minor' })
+    .lab(1, [330, -250, ZF], 'Sides at 1:1', '', { dx: 9, dy: 4, c: '#8a4f1d' })
+    .lab(2, [75, 105, 55], '4 anchor rods AR1', 'on a template', { dx: 9, dy: -5 })
+    .lab(2, [-75, -225, 55], '200 minimum embedment', '', { dx: -11, dy: 4 })
+    .lab(2, [-900, -95, 0], 'Slab steel', 'per the slab schedule', { dx: -4, dy: -7, c: '#1f56c6', cls: 'minor' })
+    .lab(3, [75, 105, 55], 'Check before the pour', 'position · embedment · projection', { dx: 10, dy: -5, cls: 'hold' })
+    .lab(4, [-900, 0, -600], 'Slab and thickening', 'one pour', { dx: -3, dy: -7, c: '#8a4f1d' })
+    .lab(5, [102, 2300, 76], 'HSS203.2x152.4x6.4 x 4642', '', { dx: 10, dy: 0 })
+    .lab(5, [0, 4700, 100], 'Connect to Level 2 framing', '', { dx: 10, dy: 4 })
+    .lab(5, [175, 40, 125], 'Base plate BP8', 'on levelling nuts or shims', { dx: 10, dy: 3 })
+    .lab(6, [195, 15, 138], '30 mm grout', '', { dx: 9, dy: 4 })
+    .lab(6, [75, 74, 55], 'Nuts tightened after grouting', '', { dx: 10, dy: -5 })
+    .lab(7, [900, 150, -500], 'Topping', 'Level 1 = 253150', { dx: 6, dy: -7, c: '#8a4f1d' })
+    .lab(7, [-175, 40, 125], 'Base plate inside the topping', '', { dx: -10, dy: 6 });
+  S.dim(1, [-560, 0, ZF], [-560, -325, ZF], '325', { dx: -2.4 }).dim(1, [-250, -372, ZF], [250, -372, ZF], '500', { dy: 1.3 });
+  return S;
+})());
+
+// ============ WO-12 and WO-13: slab on grade under a topping. A sample corner of the room; y = 0 at the finished floor (Level 1)
+function slabScene(S, P) {
+  const LX = 6000, LZ = 4200, xs = [6000, 5500, 5300, 4800, 3900];   // east end of granular, insulation, vapour barrier, slab, topping
+  S.box(-200, -1250, -200, LX, 1150, 0, 'wall'); S.box(-200, -1250, 0, 0, 1150, LZ, 'wall');
+  S.box(0, -1250, 0, LX, -675, LZ, 'soil');
+  S.box(0, -675, 0, LX, -550, LZ, 'soil', { out: 1, to: [1500, 700, 600], wout: [.25, .8] });
+  const lay = (x1, y0, y1, m, w) => S.box(0, y0, 0, x1, y1, LZ, m, { in: 2, from: [0, 500, 0], win: w });
+  lay(xs[0], -675, -475, 'gran', [.2, .45]); lay(xs[1], -475, -325, 'insul', [.42, .67]); lay(xs[2], -325, -317, 'vb', [.64, .88]);
+  // slab mat, slab, saw cuts
+  barGrid(S, 60, xs[3] - 60, 60, LZ - 60, -245, P.sp, 22, 'rebar', { in: 3, from: [0, 450, 0], win: [.25, .7] });
+  S.box(0, -317, 0, xs[3], -150, LZ, 'conc', { in: 4, grow: 1, win: [.2, .65] });
+  S.box(2397, -195, 0, 2403, -148, LZ, 'vb', { in: 4, grow: 2, win: [.7, .92] }); S.box(0, -195, 2097, xs[3], -148, 2103, 'vb', { in: 4, grow: 0, win: [.7, .92] });
+  // topping mat, radiant tubing
+  barGrid(S, 60, xs[4] - 60, 60, LZ - 60, -80, 300, 20, 'rebar', { in: 5, from: [0, 400, 0], win: [.18, .5] });
+  for (let i = 0; i < 17; i++) {
+    const z = 180 + i * 240, w = [.45 + .3 * i / 17, .6 + .3 * i / 17];
+    S.box(170, -52, z - 10, xs[4] - 170, -32, z + 10, 'tube', { in: 5, grow: 0, gdir: i % 2 ? -1 : 1, win: w });
+    if (i < 16) { const x = i % 2 ? 170 : xs[4] - 170; S.box(x - 10, -52, z, x + 10, -32, z + 240, 'tube', { in: 5, win: [w[1], w[1] + .03] }); }
+  }
+  // expansion joint foam, bulkhead, topping, tooled joints
+  S.box(0, -150, 0, xs[4], 0, 14, 'grout', { in: 6, win: [.12, .3] }); S.box(0, -150, 0, 14, 0, LZ, 'grout', { in: 6, win: [.12, .3] });
+  S.box(xs[4], -150, 0, xs[4] + 38, 20, LZ, 'wood', { in: 6, from: [500, 0, 0], win: [.2, .4] });
+  S.box(14, -150, 14, xs[4], 0, LZ, 'conc', { in: 6, grow: 1, win: [.4, .78] });
+  for (const x of P.jx) S.box(x - 4, -P.jd, 14, x + 4, 2, LZ, 'vb', { in: 6, grow: 2, win: [.8, .95] });
+  for (const z of P.jz) S.box(14, -P.jd, z - 4, xs[4], 2, z + 4, 'vb', { in: 6, grow: 0, win: [.8, .95] });
+  const cam = { t: [3000, -420, 2200], yaw: 40, pitch: 27, d: 11800 }, near = { t: [4300, -350, 2700], yaw: 42, pitch: 30, d: 7200 };
+  S.lab(0, [5700, -550, 2100], 'Subgrade as it was', 'the old design was one 200 slab', { dx: -4, dy: -7, c: '#59656f' })
+    .lab(1, [5700, -675, 2100], 'New subgrade', '125 lower', { dx: -4, dy: -7, c: '#a85d00' })
+    .lab(2, [5750, -475, 3400], '200 granular', '', { dx: 7, dy: 5, c: '#8a4f1d' })
+    .lab(2, [5400, -325, 3000], '150 rigid insulation', '', { dx: 8, dy: -2, c: '#8a4f1d' })
+    .lab(2, [5000, -317, 1500], 'Vapour barrier', '', { dx: 6, dy: -7, c: '#8a4f1d' })
+    .lab(3, [3000, -245, 2800], 'Slab mat · ' + P.mat, 'each way', { dx: 5, dy: -8, c: '#1f56c6' })
+    .lab(4, [4500, -150, 3300], '175 slab', '', { dx: 8, dy: 2, c: '#8a4f1d' })
+    .lab(4, [2400, -150, 900], 'Saw cut 45 deep', '4200 maximum spacing', { dx: 2, dy: -8, c: '#8a4f1d' })
+    .lab(5, [1800, -80, 3300], 'Topping mat · 10M at 300', 'each way', { dx: -9, dy: 7, c: '#1f56c6' })
+    .lab(5, [3000, -42, 1380], 'Radiant tubing', 'pressure tested before the pour', { dx: 5, dy: -8, c: '#6d3fc0' })
+    .lab(6, [1500, 0, 3200], '150 topping', 'Level 1 = 253150', { dx: -9, dy: 7, c: '#8a4f1d' })
+    .lab(6, [P.jx[P.jx.length - 1], 0, 1000], 'Tooled joint ' + P.jd + ' deep', P.jmax + ' maximum, over the slab joints', { dx: 4, dy: -8, c: '#8a4f1d' })
+    .lab(6, [2000, -75, 7], 'Foam expansion joint', '', { dx: -6, dy: -8, c: '#8a4f1d', cls: 'minor' })
+    .lab(6, [xs[4] + 20, -60, 3600], 'Bulkhead', '', { dx: 8, dy: 3, c: '#8a4f1d', cls: 'minor' });
+  S.dim(1, [6000, -550, LZ], [6000, -675, LZ], '125', { dx: 2.6 });
+  return { cam, near };
+}
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '12', chip: 'Wash bay slab', title: 'Wash bay: SOG 1 slab and topping',
+    where: 'Ground floor · wash bay · near GL I and GL 7', tag: ['WO-12 · SOG 1: 150 topping on 175 slab', 'sample corner of the room · Level 1 = 253150'],
+    lead: 'The wash bay now takes the vehicle bay build-up: a 175 mm slab under a 150 mm topping.',
+    facts: [
+      ['Where', 'Ground floor wash bay, clouded "SOG 1" on S201B near GL I and GL 7. Alocon\'s take-off puts the topping at about 2,800 sq ft.'],
+      ['Slab', '175 mm, 10M at 300 each way. Saw cuts 45 deep at 4200 maximum.'],
+      ['Topping', '150 mm non-structural, 10M at 300 each way. Tooled joints 35 deep at 3000 maximum.'],
+      ['Drawings and load', 'RJC S201 (slab-on-grade schedule), S201B and S601. SDL 3.0 kPa, LL 10.0 kPa. The vehicle bay slab sequence, SK-VB-01, shows the same build-up.']
+    ],
+    settle: [
+      'Confirm what is already placed. Forming and rebar were under way in the car wash area on November 24 and 25, and Englobe inspected rebar there on November 25.',
+      'Subgrade cut to the new level and checked by F2C.',
+      'Radiant layout for the wash bay reviewed, so the tubing fits in the 150 topping.',
+      'Who does what, to confirm before the pour: Coreydale excavates and grades for the new slab design, exports and fine grades. Alocon places the topping, with the foam expansion joint, the bulkheads and the pump. Confirm who supplies the concrete, mesh, granular, insulation and poly.'
+    ]
+  });
+  const g = slabScene(S, { sp: 300, mat: '10M at 300', jd: 35, jmax: '3000', jx: [2400], jz: [2100] });
+  S.steps = [
+    { t: 'Confirm what is already placed', who: 'MCL', c: WHO.chk, cam: g.cam, dwell: 3.2,
+      li: ['The wash bay was one 200 slab with no topping. It is now a 175 slab under a 150 topping, with the floor still at Level 1.', 'So the subgrade drops 125 mm.'],
+      hold: 'Forming and rebar were under way here on November 24 and 25. Confirm what is placed, and at which level, before anything else goes in.', ref: 'RJC S201 slab schedule, S201B' },
+    { t: 'Cut to the new subgrade', who: 'Coreydale', c: WHO.cor, li: ['Coreydale cuts to the new subgrade and fine grades it.', 'F2C checks the level.'] },
+    { t: 'Granular, insulation, vapour barrier', who: 'MCL', c: WHO.mcl, dur: 4.6, li: ['The vehicle bay build-up: 200 granular, 150 rigid insulation, then the vapour barrier.'], ref: 'SK-VB-01 shows the same build-up' },
+    { t: 'Slab mat, then rebar inspection', who: 'AGF', c: WHO.agf, cam: g.near, li: ['AGF places the slab mat: 10M at 300 each way.'], hold: 'No pour until the rebar inspection is done.', ref: 'RJC S201: SOG 1' },
+    { t: 'Pour the 175 slab and saw cut it', who: 'MCL', c: WHO.mcl, dur: 4.6, li: ['Pour the 175 mm slab.', 'Saw cut 45 deep at 4200 maximum spacing.'], ref: 'RJC S201: SOG 1' },
+    { t: 'Topping mat and radiant tubing', who: 'AGF · Kolostat', c: WHO.kol, cam: { t: [2600, -200, 2500], yaw: 38, pitch: 34, d: 7000 }, dur: 5.4,
+      li: ['AGF places the topping mat: 10M at 300 each way.', 'Kolostat lays the radiant tubing and pressure tests it.'], hold: 'No topping until the pressure test and the bar and tube cover check are done.' },
+    { t: 'Place the 150 topping', who: 'Alocon', c: WHO.mcl, cam: g.cam, dur: 5.4,
+      li: ['Alocon sets the foam expansion joint and the bulkheads.', 'Place and finish the 150 mm topping.', 'Tool joints 35 deep at 3000 maximum, over the slab joints.'], ref: 'RJC S201: SOG 1 topping' }
+  ];
+  return S;
+})());
+
+SCENES.push((() => {
+  const S = Scene({
+    no: '13', chip: 'Make-ready slab', title: 'Make-ready room: SOG 3 slab and topping',
+    where: 'Ground floor · make-ready room · GL N to GL M, east of GL 2', tag: ['WO-13 · SOG 3: 150 topping on 175 slab', 'sample corner of the room · Level 1 = 253150'],
+    lead: 'The make-ready room gets the same thicknesses with heavier slab steel: 175 mm with 15M at 200, under a 150 mm topping.',
+    facts: [
+      ['Where', 'Ground floor, the room clouded "SOG 3" on S201A between GL N and GL M, east of GL 2.'],
+      ['Slab', '175 mm, 15M at 200 each way. Saw cuts 45 deep at 4200 maximum.'],
+      ['Topping', '150 mm non-structural, 10M at 300 each way. Tooled joints 20 deep at 1800 maximum.'],
+      ['Drawings and load', 'RJC S201 (slab-on-grade schedule), S201A and S601. SDL 1.8 kPa, LL 4.8 kPa.']
+    ],
+    settle: [
+      'Confirm who places this topping. So far only the wash bay topping is assigned.',
+      'Confirm what is already placed in this room.',
+      'Radiant layout for the room reviewed against the 150 topping.',
+      'The layers under the slab are drawn as in the wash bay. This room was a 125 slab under a 75 topping, so its subgrade also drops 125 mm: confirm the build-up below the slab.'
+    ]
+  });
+  const g = slabScene(S, { sp: 200, mat: '15M at 200', jd: 20, jmax: '1800', jx: [600, 2400], jz: [300, 2100, 3900] });
+  S.labs[0].sub = 'the old design was 75 topping on a 125 slab';
+  S.steps = [
+    { t: 'Confirm who and what', who: 'MCL', c: WHO.chk, cam: g.cam, dwell: 3.2,
+      li: ['Same thicknesses as the wash bay, with heavier slab steel and closer topping joints.', 'The floor stays at Level 1, so the subgrade drops 125 mm here too.'],
+      hold: 'Confirm who places this topping (so far only the wash bay topping is assigned), and what is already placed in the room.', ref: 'RJC S201 slab schedule, S201A' },
+    { t: 'Cut and grade the subgrade', who: 'MCL', c: WHO.cor, li: ['Cut and grade the subgrade to the new level.'] },
+    { t: 'Granular, insulation, vapour barrier', who: 'MCL', c: WHO.mcl, dur: 4.6, li: ['Then granular, insulation and vapour barrier.'] },
+    { t: 'Slab mat, then rebar inspection', who: 'Rebar placer', c: WHO.agf, cam: g.near, li: ['Place the slab mat: 15M at 200 each way.'], hold: 'No pour until the rebar inspection is done.', ref: 'RJC S201: SOG 3' },
+    { t: 'Pour the 175 slab and saw cut it', who: 'MCL', c: WHO.mcl, dur: 4.6, li: ['Pour the 175 mm slab.', 'Saw cut 45 deep at 4200 maximum spacing.'], ref: 'RJC S201: SOG 3' },
+    { t: 'Topping mat and radiant tubing', who: 'Rebar · Kolostat', c: WHO.kol, cam: { t: [2600, -200, 2500], yaw: 38, pitch: 34, d: 7000 }, dur: 5.4,
+      li: ['Place the topping mat: 10M at 300 each way.', 'Then the radiant tubing and its pressure test.'], hold: 'No topping until the pressure test is done.' },
+    { t: 'Place the 150 topping', who: 'MCL', c: WHO.mcl, cam: g.cam, dur: 5.4,
+      li: ['Place and finish the 150 mm topping.', 'Tooled joints 20 deep at 1800 maximum.'], ref: 'RJC S201: SOG 3 topping' }
+  ];
+  return S;
+})());
+
+// ============ WO-14: 200 slab on the stairwell B walls (same shell as WO-10)
+SCENES.push((() => {
+  const S = Scene({
+    no: '14', chip: 'Stair B: 200 slab', title: 'Top of stairwell B: 200 mm slab on the walls',
+    where: 'Level 3 · top of stairwell B', tag: ['WO-14 · 200 slab, 15M at 250 T&B EW', 'Level 3 · east stair wall drawn clear'], north: [0, -1],
+    lead: 'The slab on top of the stairwell B walls is now 200 mm thick, revised with the WO-10 beam for headroom and tolerance.',
+    facts: [
+      ['Where', 'Level 3, on top of the stairwell B concrete walls. Plan on S203B; wall elevations 2 and 3 on S502.'],
+      ['Drawings', 'RJC S203B and S502.'],
+      ['Slab', '200 mm concrete, 15M at 250 top and bottom, each way.'],
+      ['Goes with', 'WO-10, the C150x12 that carries the slab edge side of the opening.']
+    ],
+    settle: [
+      'Confirm whether this slab is already poured, and at what thickness. If it went in before the change, tell RJC.',
+      'WO-10 beam installed, so the slab edge has its support.',
+      'Headroom under the soffit checked against the architect\'s stair section.',
+      'S502 shows how the slab sits on the walls. The shores, the forms and the stair here are drawn only to show the idea.'
+    ]
+  });
+  const g = stairTop(S, { strip: {} }), W0 = g.W0, zN = g.zN;
+  c150(S, W0, 'new', { hl: [1] });
+  // formwork: soffit ply on the inside of the walls, shores down to the mid-landing
+  const fm = { in: 2, out: 5, from: [0, -500, 0], to: [0, -700, 0], win: [.2, .6], wout: [.64, .96] };
+  S.box(0, -219, zN, W0, -200, -4, 'wood', fm);
+  for (const x of [500, 1600, 2700]) for (const z of [-2000, -1150]) S.cyl([x, g.yL, z], [x, -219, z], 70, 'temp', fm);
+  for (const z of [-2000, -1150]) S.box(200, -310, z - 45, W0 - 200, -219, z + 45, 'wood', fm);
+  S.box(-200, -200, -4, W0 + 200, 0, 15, 'wood', Object.assign({}, fm, { from: [0, 0, 500], to: [0, 0, 600] }));
+  S.box(-219, -200, zN - 219, -200, 0, 0, 'wood', fm); S.box(W0 + 200, -200, zN - 219, W0 + 219, 0, 0, 'wood', fm); S.box(-219, -200, zN - 219, W0 + 219, 0, zN - 200, 'wood', fm);
+  // two mats, 15M at 250, then the concrete
+  barGrid(S, -150, W0 + 150, zN - 150, -50, -160, 250, 20, 'rebar', { in: 3, from: [0, 420, 0], win: [.2, .55] });
+  barGrid(S, -150, W0 + 150, zN - 150, -50, -62, 250, 20, 'rebar', { in: 3, from: [0, 420, 0], win: [.5, .85] });
+  S.box(-200, -200, zN - 200, W0 + 200, 0, -4, 'conc', { in: 5, grow: 1, win: [.1, .5] });
+  const top = { t: [1600, -260, -1000], yaw: 33, pitch: 36, d: 8400 };
+  S.steps = [
+    { t: 'Confirm what is poured', who: 'MCL', c: WHO.chk, cam: { t: [1600, -700, -400], yaw: 36, pitch: 22, d: 10500 }, dwell: 3.2,
+      li: ['The slab sits on top of the stairwell B walls at Level 3, north of the WO-10 channel.', 'It is now 200 mm thick.'],
+      hold: 'Confirm whether this slab is already poured, and at what thickness. If it went in before the change, tell RJC.', ref: 'RJC S203B (clouded 200 conc slab), S502' },
+    { t: 'WO-10 beam first, then headroom', who: 'MCL + Steelcon', c: WHO.chk, cam: { t: [1700, -420, 100], yaw: 36, pitch: -14, d: 6400 },
+      li: ['The C150x12 of WO-10 is in, so the slab edge has its support.', 'Check headroom under the soffit against the architect\'s stair section before forming.'] },
+    { t: 'Form the slab on the walls', who: 'MCL', c: WHO.mcl, cam: top, dur: 4.6, li: ['Form the slab on the walls at 200 thick.', 'S502 shows how the slab sits on the walls.'], ref: 'RJC S502, wall elevations 2 and 3' },
+    { t: 'Place 15M at 250, top and bottom', who: 'Rebar placer', c: WHO.agf, dur: 4.8, li: ['15M at 250 top and bottom, each way.'], ref: 'RJC S203B' },
+    { t: 'Hold for the rebar inspection', who: 'MCL + inspector', c: WHO.hold, li: ['Bar size, spacing, cover and laps checked top and bottom.'], hold: 'No pour until the rebar inspection is done.' },
+    { t: 'Pour, cure and strip', who: 'MCL', c: WHO.mcl, dur: 5.4, li: ['Pour the 200 mm slab and cure it.', 'Strip the forms and shores when the concrete has its strength.', 'RJC reviews. MCL signs off.'] }
+  ];
+  S.lab(0, [1600, -200, -1200], '200 slab goes here', 'on the stair walls', { dx: -8, dy: -7, cls: 'hold' })
+    .lab(0, [800, g.yL + 6 * 178, 780], 'Stair up to Level 3', '', { dx: -9, dy: 7, c: '#59656f', cls: 'minor' })
+    .lab(1, [1900, -292, 24], 'C150x12 (WO-10)', 'in before the slab', { dx: 8, dy: 8 })
+    .lab(2, [1600, -200, -1300], 'Soffit form at 200', 'shored off the landing', { dx: -9, dy: -6, c: '#8a4f1d' })
+    .lab(3, [1900, -62, -900], 'Top mat · 15M at 250', 'each way', { dx: 9, dy: -6, c: '#1f56c6' })
+    .lab(3, [1000, -160, -200], 'Bottom mat · 15M at 250', 'each way', { dx: -9, dy: 8, c: '#1f56c6' })
+    .lab(4, [1600, -62, -1100], 'Rebar inspection', 'before the pour', { dx: 9, dy: -6, cls: 'hold' })
+    .lab(5, [1600, 0, -1200], '200 slab', '15M at 250 top and bottom', { dx: -8, dy: -7, c: '#8a4f1d' });
+  return S;
+})());
+
+// ---------------- ui.js
+// ======================= GL
+const cv = $('gl'), stage = $('stage');
+let gl = cv.getContext('webgl2', { antialias: true, alpha: false });
+const VS = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
+layout(location=2) in vec4 i0; layout(location=3) in vec4 i1; layout(location=4) in vec4 i2; layout(location=5) in vec4 i3;
+layout(location=6) in vec4 iC; layout(location=7) in vec4 iS;
+uniform mat4 uVP;
+out vec3 vN; flat out vec3 vNl; out vec3 vL; flat out vec3 vS; flat out vec4 vC; flat out float vE; out vec3 vW;
+void main(){ mat4 M=mat4(i0,i1,i2,i3); vec4 w=M*vec4(aP*iS.xyz,1.0); vN=mat3(M)*(aN/max(iS.xyz,vec3(0.001))); vNl=aN; vL=aP; vS=iS.xyz; vC=iC; vE=iS.w; vW=w.xyz; gl_Position=uVP*w; }`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 vN; flat in vec3 vNl; in vec3 vL; flat in vec3 vS; flat in vec4 vC; flat in float vE; in vec3 vW;
+uniform vec3 uL; uniform vec3 uL2; uniform vec3 uEye;
+out vec4 o;
+void main(){ vec3 n=normalize(vN);
+  if(vC.a<0.98 && dot(n,uEye-vW)<0.0) discard;
+  float d=max(dot(n,uL),0.0)*0.60+max(dot(n,uL2),0.0)*0.20; vec3 c=vC.rgb*(0.44+d);
+  if(vE>0.0){ vec3 p=(vL+0.5)*vS; vec3 q=min(p,vS-p); vec3 m=abs(vNl);
+    float e=min(m.x>0.5?1e9:q.x, min(m.y>0.5?1e9:q.y, m.z>0.5?1e9:q.z));
+    float w=fwidth(e); float k=1.0-smoothstep(w*0.6,w*1.6,e); c=mix(c,vC.rgb*0.30,k*vE); }
+  o=vec4(c,vC.a); }`;
+let prog = null, uVP, uL, uL2, uEye, VAO = [];
+function cubeGeo() {
+  const P = [], N = [], I = [];
+  const F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
+  for (const [n, u, v] of F) {
+    const b = P.length / 3;
+    for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push((n[0] + a * u[0] + c * v[0]) / 2, (n[1] + a * u[1] + c * v[1]) / 2, (n[2] + a * u[2] + c * v[2]) / 2); N.push(n[0], n[1], n[2]); }
+    I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  return { P, N, I };
+}
+function cylGeo(n) {
+  const P = [], N = [], I = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); P.push(c * .5, -.5, s * .5, c * .5, .5, s * .5); N.push(c, 0, s, c, 0, s); }
+  for (let i = 0; i < n; i++) I.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+  for (const sg of [-1, 1]) {
+    const b = P.length / 3; P.push(0, sg * .5, 0); N.push(0, sg, 0);
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; P.push(Math.cos(a) * .5, sg * .5, Math.sin(a) * .5); N.push(0, sg, 0); }
+    for (let i = 0; i < n; i++) I.push(b, b + 1 + i, b + 2 + i);
+  }
+  return { P, N, I };
+}
+function wedgeGeo() {
+  const P = [], N = [], I = [];
+  const quad = (a, b, c, d, n) => { const k = P.length / 3; for (const p of [a, b, c, d]) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const tri = (a, b, c, n) => { const k = P.length / 3; for (const p of [a, b, c]) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); } I.push(k, k + 1, k + 2); };
+  const A0 = [-.5, -.5, -.5], B0 = [.5, -.5, -.5], C0 = [-.5, .5, -.5], A1 = [-.5, -.5, .5], B1 = [.5, -.5, .5], C1 = [-.5, .5, .5];
+  quad(A0, B0, B1, A1, [0, -1, 0]); quad(A0, A1, C1, C0, [-1, 0, 0]); quad(B0, C0, C1, B1, [1, 1, 0]); tri(A0, B0, C0, [0, 0, -1]); tri(A1, B1, C1, [0, 0, 1]);
+  return { P, N, I };
+}
+function mkVAO(g) {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.P), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.N), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.I), gl.STATIC_DRAW);
+  const inst = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+  for (let i = 0; i < 6; i++) { gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 96, i * 16); gl.vertexAttribDivisor(2 + i, 1); }
+  gl.bindVertexArray(null);
+  return { vao, inst, n: g.I.length };
+}
+function initGL() {
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  uVP = gl.getUniformLocation(prog, 'uVP'); uL = gl.getUniformLocation(prog, 'uL'); uL2 = gl.getUniformLocation(prog, 'uL2'); uEye = gl.getUniformLocation(prog, 'uEye');
+  VAO = [mkVAO(cubeGeo()), mkVAO(cylGeo(14)), mkVAO(wedgeGeo())];
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function persp(fovy, asp, n, f, shift) { const t = 1 / Math.tan(fovy / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, -shift, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+function mmul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+function proj(m, p) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, w]; }
+
+// ======================= state
+let cur = null, wo = 0, step = 0, tau = 1, playing = false, single = false, speed = 1, stopEach = false, dwell = 0, last = 0, raf = 0;
+let uyaw = 0, upitch = 0, uzoom = 1, started = false, shown = -1;
+let VPm = null, SW = 0, SH = 0, lf = 0, capH = 0, camYaw = 0, narrow = false, capBelow = false, keep = [];
+const SPEEDS = [1, 1.5, 2, .5];
+const mixCam = (a, b, k) => ({ t: v3.lerp(a.t, b.t, k), yaw: lerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), d: Math.exp(lerp(Math.log(a.d), Math.log(b.d), k)) });
+
+function objState(ob, s, t) {
+  if (ob.in > s || ob.out < s) return null;
+  const M = MAT[ob.m]; let c = ob.c, sz = ob.s, a = ob.a != null ? ob.a : M[3], r = M[0], g = M[1], b = M[2];
+  if (ob.in === s) {
+    const w = ob.win || [.25, .8], q = ease(clamp((t - w[0]) / (w[1] - w[0]), 0, 1));
+    if (q <= 0) return null;
+    if (ob.from) c = v3.add(c, v3.mul(ob.from, 1 - q));
+    if (ob.grow != null) { const ax = ob.R ? [ob.R[ob.grow * 3], ob.R[ob.grow * 3 + 1], ob.R[ob.grow * 3 + 2]] : [X, Y, Z][ob.grow]; sz = sz.slice(); const full = sz[ob.grow]; sz[ob.grow] = full * q; c = v3.add(c, v3.mul(ax, -full * (1 - q) / 2 * (ob.gdir || 1))); }
+    a *= Math.min(1, q * 1.7);
+    const f = (1 - q) * .5; r = lerp(r, 1, f); g = lerp(g, 1, f); b = lerp(b, .85, f);
+  }
+  if (ob.out === s) {
+    const w = ob.wout || [.3, .8], q = ease(clamp((t - w[0]) / (w[1] - w[0]), 0, 1));
+    if (q >= 1) return null;
+    const G = MAT.gone, k = clamp((t - w[0] + .16) / .16, 0, 1);
+    r = lerp(r, G[0], k); g = lerp(g, G[1], k); b = lerp(b, G[2], k);
+    if (ob.to) c = v3.add(c, v3.mul(ob.to, q));
+    a *= 1 - q;
+  }
+  if (ob.hl && ob.hl.indexOf(s) >= 0) { const p = t < 1 ? .5 + .5 * Math.sin(t * Math.PI * 7 - Math.PI / 2) : .28; r = lerp(r, 1, .55 * p); g = lerp(g, .85, .55 * p); b = lerp(b, .12, .55 * p); }
+  return { k: ob.k, c, s: sz, R: ob.R, r, g, b, a, e: ob.k === 0 ? (ob.e != null ? ob.e : M[4]) : 0 };
+}
+const bufs = [new Float32Array(24 * 1024), new Float32Array(24 * 256), new Float32Array(24 * 64)];
+function put(arr, i, st) {
+  const o = i * 24, R = st.R;
+  if (R) { arr[o] = R[0]; arr[o + 1] = R[1]; arr[o + 2] = R[2]; arr[o + 4] = R[3]; arr[o + 5] = R[4]; arr[o + 6] = R[5]; arr[o + 8] = R[6]; arr[o + 9] = R[7]; arr[o + 10] = R[8]; }
+  else { arr[o] = 1; arr[o + 1] = 0; arr[o + 2] = 0; arr[o + 4] = 0; arr[o + 5] = 1; arr[o + 6] = 0; arr[o + 8] = 0; arr[o + 9] = 0; arr[o + 10] = 1; }
+  arr[o + 3] = 0; arr[o + 7] = 0; arr[o + 11] = 0;
+  arr[o + 12] = st.c[0]; arr[o + 13] = st.c[1]; arr[o + 14] = st.c[2]; arr[o + 15] = 1;
+  arr[o + 16] = st.r; arr[o + 17] = st.g; arr[o + 18] = st.b; arr[o + 19] = st.a;
+  arr[o + 20] = st.s[0]; arr[o + 21] = st.s[1]; arr[o + 22] = st.s[2]; arr[o + 23] = st.e;
+}
+function need(k, n) { if (bufs[k].length < n * 24) { const nb = new Float32Array(n * 24 * 2); nb.set(bufs[k]); bufs[k] = nb; } return bufs[k]; }
+function drawRun(k, n) { if (!n) return; const v = VAO[k]; gl.bindVertexArray(v.vao); gl.bindBuffer(gl.ARRAY_BUFFER, v.inst); gl.bufferData(gl.ARRAY_BUFFER, bufs[k].subarray(0, n * 24), gl.DYNAMIC_DRAW); gl.drawElementsInstanced(gl.TRIANGLES, v.n, gl.UNSIGNED_SHORT, 0, n); }
+
+function resize() {
+  const r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  SW = Math.max(2, r.width); SH = Math.max(2, r.height);
+  const w = Math.max(2, Math.round(SW * dpr)), h = Math.max(2, Math.round(SH * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const nlf = clamp(SW / 62, 10.5, 15);
+  if (nlf !== lf) {
+    lf = nlf;
+    stage.style.setProperty('--lf', lf + 'px'); stage.style.setProperty('--tf', clamp(SW / 44, 14, 22) + 'px');
+    $('stageWrap').style.setProperty('--cf', clamp(SW / 70, 12, 14.5) + 'px');
+  }
+  const nn = SW < 620;
+  if (nn !== narrow) { narrow = nn; document.body.classList.toggle('narrow', narrow); }
+  const cb = SW < 900;
+  if (cb !== capBelow) { capBelow = cb; document.body.classList.toggle('capbelow', cb); shown = -1; }
+}
+function camNow() {
+  const st = cur.steps[step], cB = st.cam, cA = cur.steps[Math.max(0, step - 1)].cam;
+  const c = step > 0 ? mixCam(cA, cB, ease(clamp(tau / .42, 0, 1))) : cB;
+  return { t: c.t, yaw: c.yaw + uyaw, pitch: clamp(c.pitch + upitch, -88, 88), d: c.d * uzoom * (narrow ? 1.18 : 1) };
+}
+function draw() {
+  resize();
+  const c = camNow(), yw = c.yaw * Math.PI / 180, pt = c.pitch * Math.PI / 180;
+  const back = [Math.cos(pt) * Math.sin(yw), Math.sin(pt), Math.cos(pt) * Math.cos(yw)];
+  const eye = v3.add(c.t, v3.mul(back, c.d)), right = v3.norm(v3.cross(Y, back)), up = v3.cross(back, right);
+  const view = [right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, -v3.dot(right, eye), -v3.dot(up, eye), -v3.dot(back, eye), 1];
+  camYaw = yw;
+  VPm = mmul(persp(26 * Math.PI / 180, SW / SH, c.d * .05, c.d * 6, narrow ? 0 : capBelow ? .05 : .16), view);
+  if (!prog) return;
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(.906, .918, .925, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(prog); gl.uniformMatrix4fv(uVP, false, new Float32Array(VPm));
+  const L1 = v3.norm(v3.add(v3.add(v3.mul(right, .42), v3.mul(up, .72)), v3.mul(back, .55))), L2 = v3.norm(v3.add(v3.add(v3.mul(right, -.7), v3.mul(up, -.15)), v3.mul(back, .5)));
+  gl.uniform3f(uL, L1[0], L1[1], L1[2]); gl.uniform3f(uL2, L2[0], L2[1], L2[2]); gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
+  const cnt = [0, 0, 0], tr = [];
+  for (const ob of cur.objs) {
+    const st = objState(ob, step, tau); if (!st) continue;
+    if (st.a < .985) { st.z = v3.dot(v3.sub(st.c, eye), back); tr.push(st); continue; }
+    put(need(st.k, cnt[st.k] + 1), cnt[st.k]++, st);
+  }
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  for (let k = 0; k < 3; k++) drawRun(k, cnt[k]);
+  if (tr.length) {
+    tr.sort((a, b) => a.z - b.z);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    let i = 0;
+    while (i < tr.length) { const k = tr[i].k; let n = 0; while (i < tr.length && tr[i].k === k) put(need(k, n + 1), n++, tr[i++]); drawRun(k, n); }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  gl.bindVertexArray(null);
+}
+const scr = p => { const q = proj(VPm, p); return [(q[0] * .5 + .5) * SW, (1 - (q[1] * .5 + .5)) * SH, q[2]]; };
+const inStep = s => Array.isArray(s) ? (step >= s[0] && step <= s[1]) : step === s;
+const f1 = x => x.toFixed(1);
+function overlay() {
+  let svg = '';
+  const bot = SH - 6 - (capBelow ? 0 : capH + 8);
+  for (const l of cur.labs) {
+    const first = Array.isArray(l.s) ? l.s[0] : l.s, t0 = l.t0 != null ? l.t0 : .55;
+    const o = !inStep(l.s) ? 0 : step > first ? 1 : clamp((tau - t0) / .14, 0, 1), p = o > 0 ? scr(l.at) : null;
+    if (!p || p[2] <= 0) { l.el.style.opacity = 0; continue; }
+    if (l.mf !== lf) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; l.mf = lf; }
+    const grid = l.cls === 'grid';
+    if (grid && (p[0] < 20 || p[0] > SW - 20 || p[1] < 14 || p[1] > bot - 8)) { l.el.style.opacity = 0; continue; }
+    const lx = clamp(p[0] + l.dx * lf, l.w / 2 + 6, Math.max(l.w / 2 + 6, SW - l.w / 2 - 6));
+    let ly = clamp(p[1] + l.dy * lf, l.h / 2 + 6, Math.max(l.h / 2 + 6, bot - l.h / 2)), hit = false;
+    for (const r of keep) if (lx - l.w / 2 < r[2] + 6 && lx + l.w / 2 > r[0] - 6 && ly - l.h / 2 < r[3] + 6 && ly + l.h / 2 > r[1] - 6) { hit = true; ly = ly < (r[1] + r[3]) / 2 ? r[1] - 7 - l.h / 2 : r[3] + 7 + l.h / 2; }
+    if (grid && hit) { l.el.style.opacity = 0; continue; }
+    ly = clamp(ly, l.h / 2 + 6, Math.max(l.h / 2 + 6, bot - l.h / 2));
+    l.el.style.opacity = o; l.el.style.transform = `translate(${f1(lx - l.w / 2)}px,${f1(ly - l.h / 2)}px)`;
+    if (Math.abs(lx - p[0]) > l.w / 2 || Math.abs(ly - p[1]) > l.h / 2)
+      svg += `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(lx)}" y2="${f1(ly)}" stroke="#13202b" stroke-width="1.3" opacity="${o}"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.2" fill="#13202b" stroke="#fff" stroke-width="1" opacity="${o}"/>`;
+  }
+  for (const d of cur.dims) {
+    const first = Array.isArray(d.s) ? d.s[0] : d.s, o = !inStep(d.s) ? 0 : step > first ? 1 : clamp((tau - .55) / .14, 0, 1);
+    const a = o > 0 ? scr(d.a) : null, b = o > 0 ? scr(d.b) : null;
+    if (!a || a[2] <= 0 || b[2] <= 0) { d.el.style.opacity = 0; continue; }
+    const nx = b[1] - a[1], ny = a[0] - b[0], nl = Math.hypot(nx, ny) || 1, ux = nx / nl * 6, uy = ny / nl * 6;
+    if (d.mf !== lf) { d.w = d.el.offsetWidth; d.h = d.el.offsetHeight; d.mf = lf; }
+    const mx = (a[0] + b[0]) / 2 + (d.dx || 0) * lf, my = (a[1] + b[1]) / 2 + (d.dy || 0) * lf;
+    d.el.style.opacity = o; d.el.style.transform = `translate(${f1(mx - d.w / 2)}px,${f1(my - d.h / 2)}px)`;
+    svg += `<g stroke="#13202b" stroke-width="1.5" opacity="${o}"><line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/><line x1="${f1(a[0] - ux)}" y1="${f1(a[1] - uy)}" x2="${f1(a[0] + ux)}" y2="${f1(a[1] + uy)}"/><line x1="${f1(b[0] - ux)}" y1="${f1(b[1] - uy)}" x2="${f1(b[0] + ux)}" y2="${f1(b[1] + uy)}"/></g>`;
+  }
+  $('ovsvg').innerHTML = svg;
+  if (cur.north) {
+    const nx = cur.north[0], nz = cur.north[1], r = nx * Math.cos(camYaw) - nz * Math.sin(camYaw), f = -(nx * Math.sin(camYaw) + nz * Math.cos(camYaw));
+    $('cneedle').setAttribute('transform', `rotate(${f1(Math.atan2(r, f) * 180 / Math.PI)})`);
+  }
+}
+
+// ======================= UI
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function stepHTML(st, short) {
+  let h = '<ul>' + st.li.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  if (st.hold) h += `<p class="hold"><b>Hold</b>${esc(st.hold)}</p>`;
+  if (st.ref && !short) h += `<p class="ref">${esc(st.ref)}</p>`;
+  return h;
+}
+function mount(i) {
+  wo = i; cur = SCENES[i]; uyaw = 0; upitch = 0; uzoom = 1; playing = false; single = false; started = false; cancelAnimationFrame(raf);
+  step = cur.steps.length - 1; tau = 1; dwell = 0;
+  $('skNo').textContent = 'SK-PC35-' + cur.no; $('skWhere').textContent = cur.where;
+  $('woTitle').textContent = 'WO-' + cur.no + ' · ' + cur.title; $('woLead').textContent = cur.lead;
+  $('tag').innerHTML = esc(cur.tag[0]) + '<br>' + esc(cur.tag[1]);
+  $('compass').style.display = cur.north ? '' : 'none';
+  cv.setAttribute('aria-label', '3D model of work order ' + cur.no + ', ' + cur.title + ', built step by step');
+  document.querySelectorAll('.wo-chip').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  const act = document.querySelector('.wo-chip[aria-current="true"]'), nav = $('woNav');
+  if (act) nav.scrollLeft = Math.max(0, act.offsetLeft - nav.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2);
+  $('facts').innerHTML = cur.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('');
+  $('settleList').innerHTML = cur.settle.map(s => `<li>${esc(s)}</li>`).join(''); $('settle').hidden = !cur.settle.length;
+  $('ovl').innerHTML = '';
+  for (const l of cur.labs) { const d = document.createElement('div'); d.className = 'lbl' + (l.cls ? ' ' + l.cls : ''); d.style.setProperty('--c', l.c || 'var(--stl)'); d.style.opacity = 0; d.innerHTML = esc(l.t) + (l.sub ? `<small>${esc(l.sub)}</small>` : ''); $('ovl').appendChild(d); l.el = d; l.mf = 0; }
+  for (const m of cur.dims) { const d = document.createElement('div'); d.className = 'dimt'; d.style.opacity = 0; d.textContent = m.t; $('ovl').appendChild(d); m.el = d; m.mf = 0; }
+  $('segs').innerHTML = cur.steps.map((st, k) => `<button class="seg" type="button" style="--g:1;--c:${st.c}" data-i="${k}" aria-label="Step ${k + 1}: ${esc(st.t)}"><i></i><span>${k + 1}</span></button>`).join('');
+  $('steps').innerHTML = cur.steps.map((st, k) => `<li class="step" style="--c:${st.c}" data-i="${k}"><button class="step-head" type="button" data-i="${k}"><span class="n">${k + 1}</span><span class="t">${esc(st.t)}</span><span class="w">${esc(st.who)}</span></button><div class="step-body">${stepHTML(st)}</div></li>`).join('');
+  $('bigPlay').hidden = false; $('nextWo').hidden = true; shown = -1;
+  $('woCount').textContent = 'Work order ' + (i + 1) + ' of ' + SCENES.length;
+  const nx = SCENES[(i + 1) % SCENES.length]; $('nextWoText').textContent = (i + 1 < SCENES.length ? 'Next: WO-' : 'Back to WO-') + nx.no + ' · ' + nx.chip;
+  render();
+}
+function updateUI() {
+  const st = cur.steps[step], n = cur.steps.length, done = !started && step === n - 1 && tau >= 1, key = step * 4 + (done ? 2 : 0) + (playing ? 1 : 0);
+  document.querySelectorAll('.seg').forEach((b, k) => { const f = k < step ? 1 : k === step ? tau : 0; b.firstChild.style.width = (f * 100).toFixed(1) + '%'; b.classList.toggle('lit', f > .5); });
+  const ended = started && !playing && step === n - 1 && tau >= 1;
+  if ($('nextWo').hidden === ended) { $('nextWo').hidden = !ended; shown = -1; }
+  if (key === shown) return; shown = key;
+  $('bNum').textContent = done ? '✓' : step + 1; $('bTitle').textContent = done ? 'The finished work' : st.t; $('bWho').textContent = done ? '' : st.who;
+  $('badge').style.setProperty('--c', done ? '#13202b' : st.c);
+  $('cap').style.setProperty('--c', st.c); $('cap').innerHTML = stepHTML(st, true); capH = $('cap').offsetHeight; stage.style.setProperty('--caph', (capBelow ? 0 : capH) + 'px');
+  const sr = stage.getBoundingClientRect(); keep = [];
+  for (const id of ['badge', 'tag', 'compass', 'bigPlay', 'nextWo']) { const e = $(id), r = e.getBoundingClientRect(); if (r.width && !e.hidden && getComputedStyle(e).display !== 'none') keep.push([r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top]); }
+  document.querySelectorAll('.step').forEach((li, k) => li.classList.toggle('active', k === step));
+  $('clock').textContent = 'Step ' + (step + 1) + ' of ' + n;
+  $('playText').textContent = playing ? 'Pause' : 'Play';
+  $('playIcon').innerHTML = playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+}
+function render() { resize(); updateUI(); draw(); overlay(); }
+function tick(ts) {
+  if (!playing) return;
+  const dt = Math.min(.05, Math.max(0, (ts - last) / 1000)); last = ts;
+  const st = cur.steps[step];
+  if (tau < 1) { tau = Math.min(1, tau + dt * speed / (st.dur || 3.8)); if (tau >= 1) dwell = 0; }
+  else {
+    dwell += dt * speed;
+    if (dwell >= (st.dwell || 2.6)) {
+      if (single || stopEach || step >= cur.steps.length - 1) { playing = false; single = false; }
+      else { step++; tau = 0; }
+    }
+  }
+  render();
+  if (playing) raf = requestAnimationFrame(tick);
+}
+function play() {
+  if (playing) return;
+  $('bigPlay').hidden = true; started = true;
+  if (tau >= 1) { step = step >= cur.steps.length - 1 ? 0 : step + 1; tau = 0; }
+  playing = true; single = false; last = performance.now(); raf = requestAnimationFrame(tick); render();
+}
+function pause() { playing = false; single = false; cancelAnimationFrame(raf); render(); }
+function goStep(i, anim) {
+  cancelAnimationFrame(raf); $('bigPlay').hidden = true; started = true;
+  step = clamp(i, 0, cur.steps.length - 1); tau = anim ? 0 : 1; dwell = 0; single = !!anim; playing = !!anim;
+  if (anim) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  render();
+}
+// the reader picked a work order: show it, and put its name in the address so the link can be shared
+function pick(i) {
+  i = (i + SCENES.length) % SCENES.length;
+  mount(i);
+  try { const h = '#wo-' + cur.no; if (location.hash !== h) location.hash = h; } catch (e) { }
+}
+function fromHash() { return SCENES.findIndex(s => '#wo-' + s.no === String(location.hash || '').toLowerCase()); }
+function boot() {
+  SCENES.sort((a, b) => a.no < b.no ? -1 : 1);   // scene files register out of order; everything below uses this order
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('woNav').innerHTML = SCENES.map((s, k) => `<button class="wo-chip" type="button" data-i="${k}" aria-current="false" title="WO-${s.no} · ${esc(s.title)}"><b>${s.no}</b><span>${esc(s.chip)}</span></button>`).join('');
+  $('woNav').addEventListener('click', e => { const b = e.target.closest('.wo-chip'); if (b) pick(+b.dataset.i); });
+  $('woPrev').addEventListener('click', () => pick(wo - 1));
+  $('woNext').addEventListener('click', () => pick(wo + 1));
+  $('nextWo').addEventListener('click', () => { pick(wo + 1); try { $('stageWrap').scrollIntoView({ block: 'nearest' }); } catch (e) { } });
+  $('segs').addEventListener('click', e => { const b = e.target.closest('.seg'); if (b) goStep(+b.dataset.i, !still); });
+  $('steps').addEventListener('click', e => { const b = e.target.closest('.step-head'); if (b) { goStep(+b.dataset.i, !still); try { $('stageWrap').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); } catch (e2) { } } });
+  $('bigPlay').addEventListener('click', () => { step = 0; tau = 0; dwell = 0; play(); });
+  $('play').addEventListener('click', () => playing ? pause() : play());
+  $('prev').addEventListener('click', () => goStep(tau < 1 || step === 0 ? step : step - 1, !still));
+  $('next').addEventListener('click', () => goStep(Math.min(cur.steps.length - 1, step + 1), !still));
+  $('stopEach').addEventListener('click', e => { stopEach = !stopEach; e.currentTarget.setAttribute('aria-pressed', stopEach); });
+  $('speed').addEventListener('click', e => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; e.currentTarget.textContent = speed + '×'; });
+  $('viewBtns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+    if (a === 'l') uyaw -= 20; if (a === 'r') uyaw += 20; if (a === 'u') upitch += 10; if (a === 'd') upitch -= 10;
+    if (a === 'in') uzoom = Math.max(.3, uzoom / 1.25); if (a === 'out') uzoom = Math.min(3, uzoom * 1.25); if (a === '0') { uyaw = 0; upitch = 0; uzoom = 1; }
+    if (!playing) render();
+  });
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' }; try { cv.setPointerCapture(e.pointerId); } catch (e2) { } });
+  cv.addEventListener('pointermove', e => { if (!drag) return; uyaw -= (e.clientX - drag.x) * .32; if (!drag.touch) upitch += (e.clientY - drag.y) * .25; drag.x = e.clientX; drag.y = e.clientY; if (!playing) render(); });
+  const end = () => { drag = null; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') $('next').click(); else if (e.key === 'ArrowLeft') $('prev').click(); });
+  window.addEventListener('resize', () => { if (!playing) render(); });
+  window.addEventListener('hashchange', () => { const k = fromHash(); if (k >= 0 && k !== wo) mount(k); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); prog = null; });
+  cv.addEventListener('webglcontextrestored', () => { try { initGL(); } catch (err) { } if (!playing) render(); });
+  for (const s of SCENES) { let c = null; for (const st of s.steps) { if (st.cam) c = st.cam; else st.cam = c; } }
+  if (gl) { try { initGL(); } catch (err) { prog = null; window.__glerr = String(err); } }
+  if (!prog) $('glFail').hidden = false;
+  const k = fromHash();
+  mount(k >= 0 ? k : 0);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!playing) render(); }).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const s of SCENES) { for (const l of s.labs) l.mf = 0; for (const d of s.dims) d.mf = 0; } shown = -1; if (!playing) render(); });
+}
+window.__seq = { pick, n: () => SCENES.length, steps: i => SCENES[i].steps.length, count: i => SCENES[i].objs.length, go: (i, s, t) => { if (wo !== i) mount(i); $('bigPlay').hidden = true; started = true; step = s; tau = t; shown = -1; render(); }, rest: i => mount(i), view: (y, p, z) => { uyaw = y; upitch = p; uzoom = z || 1; render(); } };
+boot();
+
+})();
+</script>
+</body>
+</html>
