@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dock Leveler Install Sequence · Docksteader</title>
+<meta name="description" content="Step-by-step 3D animation of the two Serco VSL 6780 vertical-storing dock levelers going into the Docksteader loading dock at OHD128A and OHD128B: layout, excavation and build-up, under-floor conduit, edge rebar, the cast-in back channels, curb angles, the pre-pour survey and pour, pit floor, levelers, controls, seals and restraints, and the first truck, each step tied to the Serco shop drawing, RJC SK-01, A154, A503, the Techno-Weld E1 angles and spec 11 13 00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a superintendent's install sheet: exact, plain, trade by trade, holds in red.
+   IDEA: construction-sequence sheet SK-DL-01 that plays, the same sheet as SK-CW-01 (car wash).
+   PICTURE: 16:9 WebGL model of the dock pit with an in-frame caption band, so the frame doubles as the video.
+   COLOUR and TYPE: concrete greys, trade colours (MCL brown, DSI blue, Techno-Weld teal, O'Connor orange, hold red); Barlow Condensed, IBM Plex Sans + Mono.
+   LAYOUT: sheet header, stage, transport, step cards, settle-first fold-out, legend, notes. */
+:root {
+  --bg: #e8ecee; --panel: #fbfcfc; --ink: #172027; --muted: #59656f; --line: #c9d1d7;
+  --mcl: #8a4f1d; --nor: #1f56c6; --ref: #0d7a6f; --ele: #a85d00; --hold: #c3322c; --hold-f: #fdeceb;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+    --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --hold: #ff7064; --hold-f: #3b1715;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+  --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --hold: #ff7064; --hold-f: #3b1715;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; padding: 20px max(16px, 3vw) 28px; overflow-x: clip; }
+.page { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { display: inline-block; margin: 0 0 10px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--nor); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.back:hover { opacity: .8; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+.sheet-no { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; line-height: 1.6; }
+.sheet-no b { color: var(--ink); font-weight: 600; }
+.bench { display: flex; flex-direction: column; gap: 18px; }
+.stage-col { display: flex; flex-direction: column; gap: 10px; }
+.stage-wrap { position: relative; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #e7eaec; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.stage.drag { cursor: grabbing; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-display); color: #13202b; }
+.ov #ovsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+  font-size: var(--lf, 14px); line-height: 1.15; padding: .28em .55em .3em .5em; background: rgba(255,255,255,.95); color: #13202b;
+  border-left: .32em solid var(--c, #1f56c6); border-radius: .25em; box-shadow: 0 .08em .3em rgba(0,0,0,.18); transition: opacity .25s; }
+.lbl small { display: block; font-size: .78em; font-weight: 500; color: #46525c; letter-spacing: .02em; }
+.lbl.hold { color: #b3261e; border-left-color: #c3322c; }
+.lbl.big { font-size: calc(var(--lf, 14px) * 1.75); font-family: var(--font-mono); letter-spacing: 0; border-left-color: #0d7a6f; }
+.lbl.big small { font-family: var(--font-display); font-size: .5em; letter-spacing: .04em; }
+.dimt { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-weight: 600; font-size: calc(var(--lf, 14px) * .92); color: #13202b; background: rgba(255,255,255,.9); padding: .1em .35em; border-radius: .2em; white-space: nowrap; transition: opacity .25s; }
+.badge { position: absolute; top: 2.2%; left: 1.6%; display: flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--tf, 22px); letter-spacing: .03em; text-transform: uppercase; background: rgba(255,255,255,.94); padding: .12em .6em .12em .14em; border-radius: .35em; color: #13202b; max-width: 70%; }
+.badge .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--c, #13202b); color: #fff; font-size: .9em; flex: none; }
+.badge .w { font-family: var(--font-mono); font-weight: 600; font-size: .5em; color: var(--c, #59656f); letter-spacing: .06em; }
+.tag { position: absolute; top: 2.4%; right: 1.6%; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .78); letter-spacing: .06em; text-transform: uppercase; color: #3d4a54; background: rgba(255,255,255,.88); padding: .25em .55em; border-radius: .25em; text-align: right; line-height: 1.45; }
+.compass { position: absolute; right: 1.8%; top: 14%; width: calc(var(--lf, 14px) * 3.6); height: calc(var(--lf, 14px) * 3.6); }
+.cap { position: absolute; left: 1.6%; right: 1.6%; bottom: 2.6%; display: grid; gap: .25em;
+  font-family: var(--font-body); font-size: var(--cf, 14px); line-height: 1.32; color: #13202b; background: rgba(255,255,255,.95);
+  border-left: .35em solid var(--c, #1f56c6); border-radius: .3em; padding: .6em .9em .65em; box-shadow: 0 .1em .5em rgba(0,0,0,.16); pointer-events: none; }
+.cap:empty { display: none; }
+.cap ul { margin: 0; padding: 0 0 0 1.05em; display: grid; gap: .12em; }
+.cap .ref { font-family: var(--font-mono); font-size: .74em; color: #4b5863; letter-spacing: .03em; }
+.cap .hold { color: #b3261e; font-weight: 600; }
+.cap .hold b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; margin-right: .35em; }
+.intro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; transition: opacity .3s; }
+.intro div { background: rgba(255,255,255,.93); padding: .7em 1.2em .8em; border-radius: .35em; font-family: var(--font-display); color: #13202b; box-shadow: 0 .2em 1em rgba(0,0,0,.15); }
+.intro h2 { margin: 0; font-size: calc(var(--tf, 22px) * 2.1); line-height: 1; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
+.intro p { margin: .35em 0 0; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * 1.05); letter-spacing: .05em; color: #3d4a54; text-transform: uppercase; }
+.big-play { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #172027;
+  padding: 10px 18px 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; }
+.big-play svg { width: 18px; height: 18px; fill: currentColor; }
+.narrow .stage { aspect-ratio: 4 / 3; }
+.narrow .cap { position: static; margin-top: 8px; font-size: 13.5px; }
+.narrow .tag, .narrow .compass { display: none; }
+.narrow .badge { font-size: 14px; }
+.narrow .lbl.minor { display: none; }
+.transport { display: flex; flex-direction: column; gap: 8px; }
+.segs { display: flex; gap: 3px; height: 26px; }
+.seg { flex: var(--g) 1 0; border: 0; padding: 0; cursor: pointer; background: var(--line); border-radius: 3px; position: relative; overflow: hidden; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink); }
+.seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+.seg span { position: relative; }
+.seg.lit span { color: var(--panel); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.tbtn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.tbtn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); min-width: 96px; justify-content: center; }
+.tbtn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.controls .spacer { flex: 1 1 auto; }
+.clock { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.big-play:focus-visible, .tbtn:focus-visible, .seg:focus-visible, .step-head:focus-visible, .back:focus-visible, .rfi summary:focus-visible { outline: 3px solid var(--nor); outline-offset: 2px; }
+.steps-col { display: flex; flex-direction: column; gap: 10px; }
+.intro-p { margin: 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 6px; align-items: start; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.step.active { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+.step-head { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
+.step-head .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--c); border: 2px solid var(--c); }
+.step.active .step-head .n { background: var(--c); color: var(--panel); }
+.step-head .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .02em; line-height: 1.1; }
+.step-head .w { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); text-align: right; }
+.step-body { padding: 0 14px 12px 48px; font-size: 14px; }
+.step-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.step-body p { margin: 8px 0 0; font-size: 13.5px; }
+.step-body .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.step-body .hold { background: var(--hold-f); border-left: 4px solid var(--hold); padding: 5px 8px; border-radius: 3px; }
+.step-body b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 14.5px; margin-right: 4px; }
+.step-body .hold b { color: var(--hold); }
+.rfi { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 18px; }
+.rfi summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: .02em; }
+.rfi ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; max-width: 92ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 18px; height: 11px; border-radius: 2px; background: var(--c); display: inline-block; }
+.notes { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
+@media (prefers-reduced-motion: reduce) { .lbl, .dimt, .intro { transition: none; } }
+/* video mode: stage only, full frame */
+body.video { padding: 0; background: #000; }
+body.video .page > :not(.bench), body.video .transport, body.video .steps-col, body.video .big-play { display: none !important; }
+body.video .page { max-width: none; gap: 0; }
+body.video .lbl, body.video .dimt, body.video .intro { transition: none; }
+body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="sheet-head">
+    <div>
+      <a class="back" href="/shop-drawings/#sequences">← Docksteader shop drawing portal</a>
+      <p class="eyebrow">Docksteader PRPS Reporting Station · MCL 2025-048</p>
+      <h1>Dock levelers, step by step</h1>
+      <p class="sub">Two Serco VSL 6780 vertical-storing levelers by Dock Systems Inc. at OHD128A and OHD128B, from the pit prep and the cast-in back channels to the first truck. Built from the Serco shop drawing, RJC SK-01, A154, A503, the Techno-Weld E1 angles and spec 11 13 00.</p>
+    </div>
+    <div class="sheet-no"><b>SK-DL-01</b> animation<br>from Serco 10535A R0 · Dec 2026</div>
+  </header>
+
+  <main class="bench">
+    <section class="stage-col" aria-label="3D animation">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="3D model of the loading dock pit, back channels and levelers being built step by step"></canvas>
+          <div class="ov" id="ov">
+            <svg id="ovsvg"></svg>
+            <div id="ovl"></div>
+            <div class="badge" id="badge"><span class="n" id="bNum">✓</span><span id="bTitle">Dock levelers installed</span><span class="w" id="bWho"></span></div>
+            <div class="tag">Loading Dock · OHD128A + OHD128B<br>Docksteader Paramedic Services</div>
+            <svg class="compass" id="compass" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill="rgba(255,255,255,.9)" stroke="#13202b" stroke-width="2.5"/><g id="cneedle"><path d="M0 -22 L10 16 L0 9 L-10 16 Z" fill="#c3322c"/><text x="0" y="-27" font-family="Barlow Condensed, Liberation Sans Narrow, Arial Narrow, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#13202b">N</text></g></svg>
+            <div class="intro" id="intro"><div><h2>Dock leveler install</h2><p>Serco VSL 6780 · OHD128A + OHD128B · 14 steps</p></div></div>
+            <div class="intro" id="outro" style="opacity:0"><div><h2>Loading dock ready</h2><p>Schematic from Serco 10535A R0 · not a substitute for the shop drawings</p></div></div>
+          </div>
+          <button class="big-play" id="bigPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play the install</span></button>
+        </div>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="transport">
+        <div class="segs" id="segs"></div>
+        <div class="controls">
+          <button class="tbtn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>Back</button>
+          <button class="tbtn primary" id="play" type="button"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playText">Play</span></button>
+          <button class="tbtn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+          <button class="tbtn" id="stopEach" type="button" aria-pressed="false" title="Pause at the end of every step">Stop at each step</button>
+          <button class="tbtn" id="speed" type="button" aria-label="Playback speed">1×</button>
+          <button class="tbtn" id="reset" type="button" title="Back to the step's camera">Reset view</button>
+          <span class="spacer"></span>
+          <span class="clock" id="clock">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-col" aria-label="Install steps">
+      <p class="intro-p">Press play to watch the dock go in, in order, or pick a step to play just that one. Drag the model to look around; pinch or Ctrl + scroll to zoom. Each step lists what the drawings and spec require and where it comes from. Colours show the trade.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </main>
+
+  <details class="rfi">
+    <summary>Settle before the channels go in</summary>
+    <ul>
+      <li><strong>Channel delivery.</strong> Channels and edge rebar are on hold (Nov 27 look-ahead). Lead time was about 4 weeks from the Oct 28 approval; Alvin asked DSI for a date on Nov 19. The slab edge can't be poured until the cast-in channels are set (Mario Lagana, Oct 8).</li>
+      <li><strong>Who sets them.</strong> MCL's note on the Serco sheet: DSI lays out and sets the embed channels before the pour, coordinating with the MCL site superintendent. Book DSI for the setting and the pre-pour survey.</li>
+      <li><strong>Opening hand + conduit.</strong> Serco Detail D puts two web openings 7″ [178] below the floor: 110 × 80 at 598 and 40 × 29 at 483 from the leveler centreline. With the control stanchion between the levelers, each channel's openings should face it. DSI to confirm both hands and the View E-E conduit list before the edge rebar closes up.</li>
+      <li><strong>Rear angle lengths.</strong> E1's 1159 / 1480 / 372 were drawn for 2140 channels. With the 2426 channels on the door centrelines they're about 1030 / 1184 / 225. E1's layout also puts channel A about 14 mm off the OHD128A centreline, and Serco allows 1/8″ [3]. Cut the angles to the channels as set.</li>
+      <li><strong>Angle anchors.</strong> Serco note 4 wants ½″ × 6″ anchors at 45°, welded at 12″ [305] centres. E1 shows Ø12 × 150 studs at 500 o.c. Confirm with DSI and RJC.</li>
+      <li><strong>Front angles.</strong> The look-ahead shows the loading dock curbs done (Nov 23–27) and "embedded angles" next. Make sure the front angles at the door slab edges are cast in with anchors per note 4 and set flush with the floor.</li>
+      <li><strong>Pit build-up.</strong> SK-01 shows a 100 pit slab (10M@250 EW at mid-depth) on HIGH LOAD 40. The A154 markup uses 150 slab on 150 INS-4 (900 total, bottom 251.864). Confirm before the pit floor is formed.</li>
+      <li><strong>Door height at the pit.</strong> Serco's Section B-B gives the door opening as 11′-3½″ [3442] from the pit floor. DSA's doors are 3000 high from the dock floor, about 3400 from the pit floor at the door. Confirm with the door supplier and DSI.</li>
+      <li><strong>Stanchion.</strong> 610 min. per RFI 51. Serco shows it "by TBD"; A503 has the control mast by the dock leveler contractor, serving as the guard at the pit edge between the levelers. Confirm the supplier, and keep its anchors clear of the channel anchorage.</li>
+      <li><strong>Submittals.</strong> Control panel shop drawings come under separate cover (11 13 00-1). Dock seals 11 13 00-9 is revise and resubmit. Vehicle restraint: spec basis STR-4200; the Serco R0 shows the APS2000 wall-mount (2).</li>
+      <li><strong>Revision.</strong> The pit details here are from the R0 Serco sheet (the R4 Procore links had expired). Confirm R4 didn't change the pit depths, Detail D or the channel.</li>
+      <li><strong>Dock height.</strong> Serco drew 50″ [1270]. With the apron at 251.930 the dock is about 1215 [47.8″], inside the 10″ up / 9″ down travel. DSI to confirm.</li>
+    </ul>
+  </details>
+
+  <footer class="legend" aria-label="Legend">
+    <span style="--c: var(--mcl)"><i></i>MCL + concrete, rebar, excavation</span>
+    <span style="--c: var(--nor)"><i></i>Dock Systems Inc. (Serco)</span>
+    <span style="--c: var(--ref)"><i></i>Techno-Weld (misc. metals)</span>
+    <span style="--c: var(--ele)"><i></i>O'Connor Electric</span>
+    <span style="--c: var(--hold)"><i></i>Hold / to confirm</span>
+  </footer>
+  <p class="notes">Approximately to scale, in mm unless noted; elevations from datum 0.000 = 253.150. From the Serco sheet 10535A (R0) for Dock Systems Inc., RJC SK-01 (NOPC-006R1 / PC-074R1), A154 Rev 48 and its markup, A503 detail 2, Techno-Weld E1 (05 50 00-05-R4), spec 11 13 00, RFI 51, RFI 85 and the Nov 27 look-ahead. The leveler, stanchion, seals, restraint and truck are generic shapes; the pit floor's 1% fall and the rebar are simplified. The model is cut at both ends, and through channel A in the section steps. Not a substitute for the shop drawings.</p>
+</div>
+
+<script>
+{
+  "use strict";
+  const VIDEO = !!window.__VIDEO;
+  if (VIDEO) document.body.classList.add("video");
+
+  // ======================= geometry (mm): x east from the pit's west end, y up from datum 0.000 = 253.150, z south from the dock face
+  const PL = 7291, PD = 1650, WT = 454, FF = -5, RP = -386, FPT = -402;
+  const DA = [1043, 3443], DB = [4653, 7053], CA = 2243, CB = 5853, HC = 1213;   // doors (E1) and channel centrelines = door centrelines
+  const XW = -900, XE = PL + 900, ZE = PD + 750, ZS = PD + 2600, APR = -1220;     // model ends, back of thickened edge, apron 251.930
+  const SX = 4048, ZK = PD + 170, CUT = 1700, NOCUT = -6000;                      // stanchion centre, conduit stub line, section plane
+  const ZT = PD - 60, LIP0 = PD - 60 - 1889;                                       // leveler hinge line, deck front
+
+  // ======================= steps
+  const cam = (t, yaw, pitch, d) => ({ t, yaw, pitch, d });
+  const STEPS = [
+    { title: "Layout + pre-install meeting", who: "MCL", c: "mcl", dur: 9, cam: cam([3645, -800, 1100], -20, 50, 11800),
+      lines: ["Pre-installation meeting at site (spec 1.6.5): DSI, Techno-Weld, forming + rebar, O'Connor Electric, door supplier",
+              "Door centrelines OHD128A + OHD128B carried into the pit; each channel centreline goes on its door's, within 1/8″ [3]",
+              "Pit 7291 long × 1650 from the door slab edge to the channel face; floor −5 = 253.145 (0.000 = 253.150)"],
+      hold: "Channel delivery date: DSI was asked Nov 19. Channels and edge rebar are on hold (Nov 27 look-ahead).",
+      ref: "Spec 11 13 00 1.6.5, 1.8.1 · Serco notes 2, 6 · E1 · A154 Rev 48 · RFI 85",
+      L: [{ p: [CA, FF, 0], t: "CL OHD128A", s: "door 2400 wide", at: .8, o: [-1, -3.4] },
+          { p: [CB, FF, 0], t: "CL OHD128B", s: "door 2400 wide", at: 1.2, o: [1, -3.4] },
+          { p: [SX, -903, ZK], t: "Control stanchion", s: "between the levelers", at: 3.4, o: [1, 2.2], cls: "minor" },
+          { p: [7650, -5, 230], t: "−5 = 253.145", s: "dock floor + channel top", at: 4.4, cls: "big", o: [-1, 3.2] }],
+      D: [{ a: [0, -903, PD + 380], b: [PL, -903, PD + 380], t: "7291", at: 2.2 }, { a: [PL + 380, -903, 0], b: [PL + 380, -903, PD], t: "1650", at: 2.6 }] },
+    { title: "Excavate + granular", who: "MCL", c: "mcl", dur: 9, cam: cam([CUT, -1000, 1300], 72, 16, 6900), clip: CUT,
+      lines: ["Build-up is 900 deep: bottom of granular 251.864 at the channel, 251.848 at the door, 252.245 under the dock floor",
+              "Over-excavate for forming at the pit edges; 200 granular, compacted",
+              "SK-01 water table 252.100 sits above the pit subgrade: keep it pumped dry and frost-free"],
+      hold: "Pit build-up: SK-01 shows a 100 pit slab on HIGH LOAD 40; the A154 markup uses 150 slab + 150 INS-4. Confirm before trimming to grade.",
+      ref: "A154 markup (900 build-up) · RJC SK-01",
+      L: [{ p: [CUT, -1050, 700], t: "Water table 252.100", s: "SK-01 · above the pit subgrade", at: 2.0, cls: "hold", o: [-1, -3.6] },
+          { p: [CUT, -1286, 1100], t: "Bottom of granular 251.864", s: "251.848 at the door", at: 4.6, o: [-1, 3.0] },
+          { p: [CUT, -905, PD + 1600], t: "Dock floor subgrade 252.245", at: 5.2, o: [1, -3.2], cls: "minor" }] },
+    { title: "Insulation + bottom slab", who: "MCL", c: "mcl", dur: 8, cam: cam([CUT, -850, 1500], 66, 18, 6600), clip: CUT,
+      lines: ["150 INS-4 on the granular, then the 250 structural bottom slab under the pit and the dock floor",
+              "Under the pit it sits 381 lower; RJC's thickened edge at the channels ties into it later",
+              "Nov 27 look-ahead: bottom slab and embedded angles, Tue Dec 1"],
+      ref: "A154 markup · RJC SK-01 · look-ahead Nov 27",
+      L: [{ p: [CUT, -1011, 900], t: "150 INS-4", at: 1.4, o: [-1, -2.6] },
+          { p: [CUT, -811, 1200], t: "250 bottom slab", s: "top −686 = 252.464 under the pit", at: 3.6, o: [-1, -3.4] },
+          { p: [CUT, -430, PD + 1700], t: "Dock floor bottom slab", s: "top −305 = 252.845", at: 4.4, o: [1, -3.2], cls: "minor" }] },
+    { title: "Under-floor conduit", who: "O'Connor Electric", c: "ele", dur: 8, cam: cam([3900, -600, 1200], -30, 42, 7800),
+      lines: ["Serco View E-E: all conduit and interconnection by others; ¾″ runs for power, door controls + power, lights, restraint, switches, hydraulic power",
+              "2½″ [64] ID conduits for the hydraulic lines; everything stubs up at the control stanchion",
+              "Restraint + outside-light runs cross under the pit floor to the dock face, before the insulation goes down"],
+      hold: "Routing and sizes: confirm with DSI before the edge rebar closes up. Control panel shop drawings are still to come (11 13 00-1).",
+      ref: "Serco 10535A View E-E, Section B-B, notes 8, 9",
+      L: [{ p: [SX, 350, ZK], t: "Stub-ups at the stanchion", s: "¾″ + 2½″ hydraulic", at: 1.2, o: [1, -3] },
+          { p: [CA, -646, 360], t: "To OHD128A dock face", s: "restraint + outside light", at: 3.0, o: [-1, -3] },
+          { p: [CB, -646, 420], t: "To OHD128B", at: 3.4, o: [1, -2.6], cls: "minor" },
+          { p: [SX, -270, ZS - 400], t: "Incoming power", at: 4.4, o: [1, -2.4], cls: "minor" }] },
+    { title: "Edge rebar", who: "MCL (rebar)", c: "mcl", dur: 8, cam: cam([3200, -380, 2100], -38, 32, 6300),
+      lines: ["RJC SK-01 at the back channels: add 15M@250 U-bars, 600 × 600; add 1-15M and 1-10M continuous",
+              "Field-bend the typical slab-edge hooked bars to suit the cast-in channels",
+              "Chair and tie it so nothing can push the channels during the pour"],
+      hold: "On hold with the channels (Nov 27). The slab edge can't be poured until the cast-in edge support is in (Mario Lagana, Oct 8).",
+      ref: "RJC SK-01 (NOPC-006R1 / PC-074R1, Oct 29 2026)",
+      L: [{ p: [1500, -60, PD + 600], t: "15M@250 U-bars", s: "600 × 600 · SK-01", at: 1.6, o: [-1, -3] },
+          { p: [5600, -80, PD + 150], t: "Add 1-15M + 1-10M cont.", at: 3.0, o: [1, -3] }] },
+    { title: "Set the back channels", who: "Dock Systems Inc.", c: "nor", dur: 9, cam: cam([3400, -300, 1700], -22, 28, 6900),
+      lines: ["Serco back channels, C15 × 33.9, 2426 long, 7 hinges each; anchorage is DSI's sealed hooks + flat bars (RJC's design not used)",
+              "Top flush with the floor at −5 = 253.145; underside −386 = 252.764, the rear pit floor",
+              "Plumb within 1/16″, parallel to the front curb angle within 1/8″, centreline within 1/8″ of the door's"],
+      hold: "Delivery: about 4 weeks from the Oct 28 approval. Get DSI's date (asked Nov 19).",
+      ref: "Serco 10535A Section B-B, notes 5, 6 · NOPC-006R1 / PC-074R1",
+      L: [{ p: [CA - 700, FF, PD + 40], t: "Top −5 = 253.145", s: "flush with the floor", at: 2.6, o: [-1, -3.2] },
+          { p: [CB + 400, RP, PD], t: "−386", s: "underside = 252.764", at: 3.4, cls: "big", o: [1, 1.4] },
+          { p: [CB - 800, -110, PD - 70], t: "7 hinges per channel", s: "C15 × 33.9 × 2426", at: 4.2, o: [-1, -3.4] }],
+      D: [{ a: [CA - HC, 260, PD], b: [CA + HC, 260, PD], t: "2426", at: 2.0 }] },
+    { title: "Conduit to the channels", who: "O'Connor Electric", c: "ele", dur: 8, cam: cam([3150, -230, 1650], 152, 30, 3700),
+      lines: ["Serco Detail D: two openings in each channel web, 7″ [178] below the floor",
+              "2½″ hydraulic conduit to the 110 × 80 opening, 598 off the leveler centreline; ¾″ to the 40 × 29, 483 off it",
+              "Run inside the channel flanges from the stanchion; tie off and cap the ends"],
+      hold: "Opening hand: Detail D shows one. With the stanchion between the levelers, each channel's openings should face it. DSI to confirm before the pour.",
+      ref: "Serco 10535A Detail D, View E-E",
+      L: [{ p: [CA + 598, -183, PD - 2], t: "110 × 80 · 598 off CL", s: "2½″ hydraulic", at: 1.4, o: [1, -3.2] },
+          { p: [CA + 483, -183, PD - 2], t: "40 × 29 · 483 off CL", s: "¾″", at: 2.0, o: [-1, 2.4] },
+          { p: [CA + 540, -300, PD - 2], t: "Openings face the stanchion", at: 3.2, cls: "hold", o: [1, 2.6] }],
+      D: [{ a: [CA + 260, FF, PD - 4], b: [CA + 260, -183, PD - 4], t: "178", at: 2.6 }] },
+    { title: "Curb angles", who: "Techno-Weld", c: "ref", dur: 8, cam: cam([3645, -300, 1000], -14, 44, 9800),
+      lines: ["Galvanized L89 × 89 × 6.4 with Ø12 × 150 studs at 500 o.c. (E1, reviewed as noted Jul 10 2026)",
+              "Front angle at the door slab edge, between the jambs only (DSA); side angles about 1196; rear angles between and beside the channels",
+              "Set flush with the floor and the channel tops, hairline joints (spec 3.2.2)"],
+      hold: "E1's rear angles (1159 / 1480 / 372) are for 2140 channels. With 2426 channels on the door centrelines they're about 1030 / 1184 / 225. Field-verify.",
+      ref: "Techno-Weld E1 (05 50 00-05-R4) · Serco note 4 · spec 3.2.2",
+      L: [{ p: [CA, FF, 0], t: "Front angle at the door slab edge", s: "between the jambs only (DSA)", at: 1.2, o: [-1, -3.4] },
+          { p: [0, FF, 1050], t: "Side angle ≈ 1196", at: 2.0, o: [-1, -2.6] },
+          { p: [SX, FF, PD + 40], t: "Rear ≈ 1184", s: "E1: 1480 for 2140 channels", at: 2.8, cls: "hold", o: [1, -3.4] },
+          { p: [515, FF, PD + 40], t: "≈ 1030", at: 3.4, o: [-1, 2.2], cls: "minor" },
+          { p: [7180, FF, PD + 40], t: "≈ 225", at: 3.6, o: [1, 2.2], cls: "minor" }] },
+    { title: "Survey, sign-off + pour", who: "MCL + DSI", c: "mcl", dur: 10, cam: cam([3000, -320, PD + 300], 42, 24, 6900), clip: CUT,
+      lines: ["HOLD for the pre-pour survey: channel top −5 ± 1/8″, centreline to the door's, plumb, parallel; pit ± 1/8″ square, depth, width, length",
+              "DSI and MCL sign off, then pour the thickened edges and the dock floor slab around the channels",
+              "Place evenly against both sides of the channels; re-survey during and after the pour"],
+      hold: "Nothing gets poured until the survey is signed off. Serco takes no liability beyond ± 1/8″ (note 3).",
+      ref: "Serco notes 3, 5, 6 · spec 3.1.3 · RJC SK-01",
+      L: [{ p: [5300, 1150, PD + 1500], t: "Pre-pour survey", s: "HOLD · DSI + MCL sign-off", at: .6, un: 4.4, cls: "hold", o: [1, 1.2] },
+          { p: [CB, FF, PD], t: "Top −5 ± 1/8″", s: "CL within 1/8″ of the door's", at: 1.8, o: [1, -3.4] },
+          { p: [CUT, -300, PD + 450], t: "Thickened edge, channel cast in", s: "RJC SK-01", at: 6.6, o: [-1, -3.2] },
+          { p: [CUT, -80, PD + 1900], t: "150 slab on 150 INS-4", at: 7.6, o: [1, -2.6], cls: "minor" }] },
+    { title: "Pit floor", who: "MCL", c: "mcl", dur: 8, cam: cam([CUT, -560, 1100], 68, 17, 5300), clip: CUT,
+      lines: ["HIGH LOAD 40 insulation, then the pit slab with 10M@250 each way at mid-depth (SK-01)",
+              "−386 = 252.764 at the channel, falling 1% to −402 = 252.748 at the door",
+              "Cure, then clean out the pit (spec 3.2.5)"],
+      hold: "Pit slab: SK-01 shows 100, the A154 markup 150. Confirm before forming.",
+      ref: "RJC SK-01 · A154 Rev 48 · A503 · spec 3.1.3, 3.2.5",
+      L: [{ p: [CUT, -611, 900], t: "HIGH LOAD 40", s: "10M@250 EW at mid-depth above", at: 1.6, o: [-1, 2.8] },
+          { p: [CUT, RP, PD - 60], t: "−386 = 252.764", s: "at the channel", at: 4.4, o: [1, -3.2] },
+          { p: [CUT, FPT, 300], t: "−402 = 252.748", s: "at the door · 1% fall", at: 5.0, o: [-1, -3.2] }] },
+    { title: "Levelers", who: "Dock Systems Inc.", c: "nor", dur: 9, cam: cam([3645, 300, 1400], -24, 24, 10800),
+      lines: ["Two Serco VSL 6780 vertical-storing levelers: 80,000 lb, 6′ deck, 20″ lip",
+              "Each one pinned to the 7 hinges on its back channel, with its dual maintenance posts; lip keepers on ½″ × 4″ wedge anchors",
+              "Keep Serco's 100″ [2540] equipment exclusion area clear: no bollards or other equipment (note 12)"],
+      ref: "Serco 10535A · spec 11 13 00",
+      L: [{ p: [CA, 1900, ZT], t: "Serco VSL 6780", s: "80,000 lb · 6′ deck · 20″ lip", at: 2.8, o: [-1, -2.4] },
+          { p: [CB, 1900, ZT], t: "Stored vertical", s: "pinned to the 7 hinges", at: 3.8, o: [1, -2.4], cls: "minor" }] },
+    { title: "Controls + hydraulics", who: "DSI + O'Connor", c: "nor", dur: 9, cam: cam([SX, 950, 1950], -22, 13, 5600),
+      lines: ["Control stanchion between the levelers, 610 [24″] min. (RFI 51); A503 has it double as the pit-edge guard",
+              "Master control panel and hydraulic power unit + solenoids: Serco supplies, others install; hydraulic lines through the 2½″ conduits",
+              "O'Connor: all conduit and interconnection, including the overhead door interlock (08 33 24)"],
+      hold: "Who supplies the stanchion: Serco says TBD, A503 the dock leveler contractor. Panel shop drawings to come (11 13 00-1).",
+      ref: "Serco View E-E · RFI 51 · A503 detail 2 · spec 11 13 00",
+      L: [{ p: [SX - 305, 2050, ZK], t: "Stanchion 610 min.", s: "RFI 51 · supplier TBD", at: 1.0, cls: "hold", o: [-1.4, 1.0] },
+          { p: [SX + 225, 1600, PD + 410], t: "Master control panel", s: "Serco supply · NEMA 4X", at: 2.4, o: [1, -2.6] },
+          { p: [SX + 200, 480, PD + 480], t: "Hydraulic power unit", s: "+ solenoids", at: 3.2, o: [1, -1.4] }] },
+    { title: "Seals, bumpers + restraints", who: "DSI + Techno-Weld", c: "nor", dur: 9, cam: cam([3645, 500, 0], 202, 13, 12400),
+      lines: ["Frame dock seals (Eclipse basis of design) on threaded rod welded to 6 mm galvanized backer plates (misc. metals)",
+              "Bumpers on the structural knife plates; vehicle restraints on the dock face; LED dock lights",
+              "Inside: pit guard at the east end, pit access step at the west end (DSI)"],
+      hold: "Dock seal submittal 11 13 00-9 is revise and resubmit. Restraint: spec basis STR-4200, Serco R0 shows APS2000 wall-mount. Confirm.",
+      ref: "A503 detail 2 · spec 11 13 00 · Serco 10535A",
+      L: [{ p: [DB[1] + 175, 1900, -260], t: "Frame dock seal", s: "on 6 mm galv. backer plate", at: 1.6, o: [-1, -2.6] },
+          { p: [CB + 1250, -335, -115], t: "Bumper on knife plate", at: 2.8, o: [-1, 2.2] },
+          { p: [CA, -970, -262], t: "Vehicle restraint", s: "STR-4200 or APS2000?", at: 3.8, cls: "hold", o: [1, 2.0] }] },
+    { title: "Test + training", who: "DSI + MCL", c: "nor", dur: 12, cam: cam([CA - 600, 250, 500], 78, 11, 7600), clip: CA - 600,
+      lines: ["Interlocks first: door, vehicle restraint and leveler (08 33 24)",
+              "Run each leveler through its full travel, 10″ [254] above and 9″ [229] below the dock, lip onto the truck bed",
+              "Touch up, clean, then factory training; warranty 10 years structural, 5 years hydraulic"],
+      hold: "Dock height: Serco drew 50″ [1270]; the 251.930 apron makes it about 1215 [47.8″]. Inside the travel, but DSI to confirm.",
+      ref: "Spec 11 13 00 3.4, 3.5 · Serco 10535A",
+      L: [{ p: [CA - 600, -760, -260], t: "Restraint holds the truck", at: 4.4, o: [-1, 1.6] },
+          { p: [CA - 600, 1300, ZT], t: "Deck lowers from vertical", s: "hinged on the back channel", at: 4.8, un: 9.0, o: [1, -1.6] },
+          { p: [CA - 600, 60, -600], t: "Lip on the truck bed", s: "travel +10″ / −9″", at: 10.2, o: [-1, -3.0] }] }
+  ];
+  const LIST = [
+    ["Hold the pre-installation meeting at site before anything is set (spec 1.6.5): DSI, Techno-Weld, forming and rebar, O'Connor Electric and the overhead door supplier.",
+     "Agree who sets the channels. MCL's note on the Serco sheet: DSI lays out and sets the embed channels before the pour, coordinating with the MCL site superintendent.",
+     "Survey the door openings as built (Serco note 2: the pit is surveyed and built to suit the door installation). Mark the OHD128A and OHD128B centrelines; each channel centreline goes on its door's within 1/8″ [3] (note 6).",
+     "Pit per E1: 7291 long; 3068 from its west end to grid 5.1, and 912 short of grid 4. 1650 from the door slab edge to the channel face (RFI 85: 1650–1654). Field-measure before fabricating (spec 1.8.1).",
+     "Datum 0.000 = 253.150. Dock floor and channel top −5 = 253.145."],
+    ["Loading dock build-up (A154 markup): 150 top slab, 150 INS-4, 250 bottom slab, 150 INS-4, 200 granular = 900.",
+     "Under the pit: top of pit floor 252.764 → bottom of granular 251.864 at the channel; 252.748 → 251.848 at the door. Under the dock floor: 253.145 → 252.245.",
+     "Over-excavate at the pit edges to leave room for forming (A154 markup).",
+     "SK-01 notes the water table at 252.100, about 236 above the pit subgrade. Dewater, and keep the subgrade and granular from freezing.",
+     "Place and compact the 200 granular and check grades before the insulation."],
+    ["Lay the 150 INS-4 on the compacted granular, joints staggered.",
+     "Pour the 250 reinforced bottom slab: top −686 = 252.464 under the pit, −305 = 252.845 under the dock floor (A154 markup).",
+     "RJC's thickened edge at the back channels (SK-01) ties into this slab; leave its bars out for the second pour.",
+     "Nov 27 look-ahead: \"Loading Dock bottom slab and embedded angles\" next up, Tue Dec 1. Cold-weather protection for the pour."],
+    ["All conduit and interconnection are by others (Serco View E-E). Sizes are minimums (note 9) and must meet code (note 8).",
+     "¾″ [19] conduits to the stanchion: incoming power, door controls, door power, outside lights, vehicle restraint, low-voltage switches, hydraulic power.",
+     "2½″ [64] ID conduits for the hydraulic lines from the power unit to each leveler.",
+     "The restraint and outside-light runs cross under the pit floor to the dock face (Serco Section B-B). Lay them on the bottom slab before the HIGH LOAD insulation. Where they pass concrete that's already poured, sleeve or core it.",
+     "Stub everything up at the stanchion location, behind the pit between the levelers."],
+    ["Pit slab edge with the cast-in back channel assembly by the supplier (SK-01).",
+     "Add 15M@250 U-bars, 600 × 600, around the edge; add 1-15M continuous and 1-10M continuous.",
+     "Field-bend the typical slab-edge hooked bars to clear the channels and their anchorage.",
+     "Chair and tie the cage so the bars can't shift the channels during the pour."],
+    ["Two Serco back channel assemblies by DSI: C15 × 33.9, 381 deep × 2426 long, 7 hinges, dual maintenance posts.",
+     "Anchorage is DSI's sealed design, hooks plus flat bars. RJC's own design isn't used (NOPC-006R1 / PC-074R1, Oct 29 2026).",
+     "Set the top flush with the finished floor, −5 = 253.145. The underside lands at −386 = 252.764, the rear pit floor (Serco rear pit depth 15″ [381]).",
+     "Centreline within 1/8″ [3] of the door centreline (note 6); plumb within 1/16″ and parallel to the front curb angle within 1/8″ (note 5).",
+     "Hold the channels on rigid stands and brace them so the pour can't move them."],
+    ["Each channel web has two openings 7″ [178] below the finished floor (Detail D): 4-5/16″ × 3-1/8″ [110 × 80] at 23-9/16″ [598] from the leveler centreline, and 1-9/16″ × 1-1/8″ [40 × 29] at 19″ [483].",
+     "The 2½″ [64] ID hydraulic conduit lands on the larger opening and a ¾″ conduit on the smaller one.",
+     "With the stanchion between the levelers, channel A's openings sit east of its centreline and channel B's west of its. Detail D shows one hand: DSI to confirm both.",
+     "Tie the conduits off so they can't float or shift, and cap the ends against grout."],
+    ["Galvanized L89 × 89 × 6.4 with Ø12 × 150 studs at 500 o.c. (E1, reviewed as noted Jul 10 2026).",
+     "Front angle only across each door opening at the dock door slab edge (DSA: don't carry it past the wall openings). E1's front run totals 8029, marked \"please confirm\".",
+     "Side angles at both pit ends, about 1196 long (please confirm).",
+     "Rear angles between and beside the channels. E1's 1159 / 1480 / 372 were for 2140 channels; with the 2426 channels centred on the doors they're about 1030 / 1184 / 225. Field-verify.",
+     "Serco note 4 asks for ½″ × 6″ anchors at 45°, welded at 12″ [305] centres; E1 shows studs at 500 o.c. Confirm with DSI and RJC.",
+     "Set flush with the platform, with hairline joints to the channels (spec 3.2.2)."],
+    ["Survey before the pour: channel top −5 = 253.145 within ± 1/8″; centreline within 1/8″ of the door's; plumb within 1/16″; parallel to the front angle within 1/8″.",
+     "Pit tolerances ± 1/8″ on squareness, depth, width and length. Serco takes no liability beyond them (note 3).",
+     "DSI signs off on the setting before concrete (MCL note on the Serco sheet).",
+     "Lay the 150 INS-4 on the dock bottom slab, then pour the thickened edges and the 150 top slab, placing evenly against both sides of the channels.",
+     "Re-survey the channels during and after the pour; finish flush with the channel tops and angles."],
+    ["HIGH LOAD 40 insulation on the bottom slab, over the conduit runs.",
+     "Pit slab with 10M@250 each way at mid-depth (SK-01 shows 100 thick; the A154 markup 150).",
+     "Top −386 = 252.764 at the channel underside, falling 1% to the door: −402 = 252.748 on A154. A503 tags −400 at the door, and Serco's 15½″ [394] front depth gives −399.",
+     "Pits must be plumb, square and sloped back to front (spec 3.1.3). Clean the pit before the levelers go in (spec 3.2.5)."],
+    ["Serco VSL 6780 vertical-storing dock levelers, qty 2: 80,000 lb, 6′ long, 20″ lip, by DSI.",
+     "Set each in its vertical stored position, pin it to the 7 hinges on its back channel and fit the dual maintenance posts.",
+     "Lip keeper assemblies on ½″ × 4″ wedge anchors; filler velcro foam blocks (Serco details).",
+     "Above-dock travel 10″ [254], below-dock 9″ [229].",
+     "Keep Serco's 100″ [2540] equipment exclusion area clear: no bollards or other equipment (note 12). Min. side room 8″ [203]."],
+    ["Stanchion between the levelers at the pit's rear edge, 610 [24″] min. (RFI 51). A503 has the control mast serving as the guard at the pit edge between the levelers (100 / 450 / 175 / 450 / 100).",
+     "Master control panel (NEMA 4X per spec) and the hydraulic power unit and solenoids: Serco supplies, others install.",
+     "Hydraulic lines from the power unit through the 2½″ conduits to each leveler.",
+     "O'Connor: incoming power, door controls and door power, outside lights, vehicle restraint, low-voltage switches and hydraulic power (View E-E). Interlock with the overhead doors (08 33 24)."],
+    ["Frame-type dock seals (Eclipse basis of design), mounted on threaded rod welded to galvanized backer plates; 6 mm galvanized plate, painted, by misc. metals (A503).",
+     "Bumpers on knife plates per structural (A503: refer to structural for attachment).",
+     "Vehicle restraints, qty 2: spec basis STR-4200; the Serco R0 shows the APS2000 wall-mount. Confirm the model and its mounting on the dock face.",
+     "LED dock light at each door (spec).",
+     "Pit guard at the east end of the pit and pit access step at the west end, both by the dock leveler contractor (A503)."],
+    ["Check the interlocks between the overhead doors (08 33 24), the vehicle restraint and the levelers.",
+     "Test each leveler through its full range, 10″ [254] above and 9″ [229] below the dock (spec 3.4.2), lip onto a truck bed.",
+     "Serco drew a 50″ [1270] dock height; with the apron at 251.930 the dock is about 1215 [47.8″].",
+     "Touch up damaged galvanizing and paint, and clean the pits.",
+     "Factory-trained instruction for the owner's staff (spec 3.5). Warranty: 10 years structural, 5 years hydraulic."]
+  ];
+  const N = STEPS.length, INTRO_T = 3, OUTRO_T = 4.5, CAM_T = 1.8;
+  const S0 = []; { let acc = INTRO_T; for (const s of STEPS) { S0.push(acc); acc += s.dur; } }
+  const END_STEPS = S0[N - 1] + STEPS[N - 1].dur, END = END_STEPS + OUTRO_T;
+  const CAM_IN = cam([3645, -500, 1300], -48, 40, 14500), CAM_IN2 = cam([3645, -560, 1200], -30, 46, 13200), CAM_OUT = cam([3645, 200, 1100], -18, 30, 13500);
+
+  // ======================= math (column-major 4x4)
+  const mI = () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; };
+  const mMul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+  const mT = (x, y, z) => { const m = mI(); m[12] = x; m[13] = y; m[14] = z; return m; };
+  const mS = (x, y, z) => { const m = mI(); m[0] = x; m[5] = y; m[10] = z; return m; };
+  const mRX = a => { const c = Math.cos(a), s = Math.sin(a), m = mI(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; };
+  const mPersp = (f, asp, n, fa, shift) => { const t = 1 / Math.tan(f / 2), m = new Float32Array(16); m[0] = t / asp; m[5] = t; m[9] = -shift; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; };
+  const mLook = (e, t) => {
+    let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;            // x = up × z, with up = +y
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    const m = new Float32Array(16);
+    m[0] = xx; m[1] = yx; m[2] = zx; m[4] = xy; m[5] = yy; m[6] = zy; m[8] = xz; m[9] = yz; m[10] = zz;
+    m[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); m[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); m[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); m[15] = 1;
+    return m;
+  };
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const ease = u => u * u * (3 - 2 * u);
+  const lerp = (a, b, u) => a + (b - a) * u;
+
+  // ======================= model: parts made of boxes (unit cube) and cylinders (unit, along y)
+  const COL = { soil: [.55, .45, .35], gran: [.80, .73, .58], ins: [.93, .67, .75], hl: [.96, .79, .85], conc: [.74, .75, .76], concO: [.67, .68, .69],
+    wall: [.84, .82, .78], steel: [.34, .40, .47], galv: [.71, .75, .78], rebar: [.62, .34, .19], cond: [.95, .50, .08], dark: [.07, .08, .09],
+    lev: [.37, .40, .44], yel: [.97, .77, .12], blk: [.15, .15, .16], panel: [.88, .89, .90], hpu: [.22, .42, .70], water: [.20, .52, .95],
+    lay: [.86, .16, .13], truck: [.93, .94, .95], tire: [.11, .11, .12], apron: [.58, .59, .60], red: [.85, .15, .12], grn: [.15, .65, .30] };
+  const PARTS = [];
+  const bx = (x0, y0, z0, x1, y1, z1, col, e = 1) => { const a = Math.min(x0, x1), b = Math.min(y0, y1), c = Math.min(z0, z1);
+    return { k: 0, M: mMul(mT(a, b, c), mS(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0))), col, e, y0: b }; };
+  const cl = (a, b, d, col) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
+    const Y = [dx / L, dy / L, dz / L], up = Math.abs(Y[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+    let X = [Y[1] * up[2] - Y[2] * up[1], Y[2] * up[0] - Y[0] * up[2], Y[0] * up[1] - Y[1] * up[0]]; const xl = Math.hypot(...X); X = X.map(v => v / xl);
+    const Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
+    const M = new Float32Array([X[0] * d, X[1] * d, X[2] * d, 0, Y[0] * L, Y[1] * L, Y[2] * L, 0, Z[0] * d, Z[1] * d, Z[2] * d, 0, a[0], a[1], a[2], 1]);
+    return { k: 1, M, col, e: 0, y0: Math.min(a[1], b[1]) - d / 2 };
+  };
+  const path = (pts, d, col) => pts.slice(1).map((p, i) => cl(pts[i], p, d, col));
+  const ell = (x, y, w, h) => ({ k: 1, M: new Float32Array([w, 0, 0, 0, 0, 0, 16, 0, 0, -h, 0, 0, x, y, PD - 2.5, 1]), col: COL.dark, e: 0, y0: y - h / 2 });
+  const mk = (s, t0, t1, mode, prims, o = {}) => { const p = Object.assign({ s, t0, t1, mode, prims, alpha: 1 }, o); p.y0 = o.y0 !== undefined ? o.y0 : Math.min(...prims.map(q => q.y0)); PARTS.push(p); return p; };
+
+  // ---- existing: ground, foundation wall FW2 + 900 x 300 footing, door curbs, pier bases, dock wall (ghosted)
+  mk(-1, 0, 0, null, [
+    bx(XW, -2400, 575, XE, -1286, ZS, COL.soil, 0), bx(XW, -2100, 250, XE, -1286, 575, COL.soil, 0), bx(XW, -1286, ZE, XE, -905, ZS, COL.soil, 0),
+    bx(XW, -2400, -7000, XE, APR - 200, 0, COL.soil, 0), bx(XW, APR - 200, -7000, XE, APR, 0, COL.apron),
+    bx(XW, -2400, -325, XE, -2100, 575, COL.concO), bx(XW, -2100, 0, XE, -402, 250, COL.concO),
+    bx(DA[0], -402, 0, DA[1], -5.6, 125, COL.concO), bx(DB[0], -402, 0, DB[1], -5.6, 125, COL.concO),
+    bx(XW, -402, 0, DA[0], -5, WT, COL.concO), bx(DA[1], -402, 0, DB[0], -5, WT, COL.concO), bx(DB[1], -402, 0, XE, -5, WT, COL.concO)]);
+  mk(-1, 0, 0, null, [bx(XW, -5, 0, DA[0], 3600, WT, COL.wall), bx(DA[1], -5, 0, DB[0], 3600, WT, COL.wall), bx(DB[1], -5, 0, XE, 3600, WT, COL.wall),
+    bx(DA[0], 2995, 0, DA[1], 3600, WT, COL.wall), bx(DB[0], 2995, 0, DB[1], 3600, WT, COL.wall)], { alpha: .13 });
+  // soil to dig out for the deeper pit build-up
+  mk(-1, 0, 0, null, [bx(XW, -1286, 250, XE, -905, ZE, COL.soil, 0), bx(XW, -905, 250, XE, -402, WT, COL.soil, 0)], { off: [1, .4, 2.8], offMode: "sink" });
+
+  // ---- 0 layout
+  { const y = -903, w = 34, q1 = [bx(CA - w / 2, y, 125, CA + w / 2, y + 4, ZE, COL.lay, 0), bx(CB - w / 2, y, 125, CB + w / 2, y + 4, ZE, COL.lay, 0)];
+    const q2 = [bx(0, y, PD - w / 2, PL, y + 4, PD + w / 2, COL.lay, 0), bx(-w / 2, y, WT, w / 2, y + 4, PD, COL.lay, 0), bx(PL - w / 2, y, WT, PL + w / 2, y + 4, PD, COL.lay, 0)];
+    for (const x of [CA - HC, CA + HC, CB - HC, CB + HC]) q2.push(bx(x - w / 2, y, PD - 320, x + w / 2, y + 4, PD + 320, COL.lay, 0));
+    q2.push(bx(SX - 330, y, ZK - 80, SX + 330, y + 4, ZK - 50, COL.lay, 0), bx(SX - 330, y, ZK + 50, SX + 330, y + 4, ZK + 80, COL.lay, 0));
+    mk(0, .6, 2.0, "fade", q1, { off: [1, .1, .6] }); mk(0, 1.8, 3.4, "fade", q2, { off: [1, .1, .6] }); }
+
+  // ---- 1 excavate + granular (+ water table)
+  mk(1, 1.4, 2.6, "fade", [bx(XW, -1052, 250, XE, -1048, ZE, COL.water, 0)], { alpha: .45, off: [2, .3, 1.5], hl: false });
+  mk(1, 3.2, 5.0, "rise", [bx(XW, -1286, 250, XE, -1086, ZE, COL.gran)]);
+  mk(1, 3.8, 5.6, "rise", [bx(XW, -905, ZE, XE, -705, ZS, COL.gran)]);
+
+  // ---- 2 insulation + bottom slab
+  mk(2, .3, 2.0, "rise", [bx(XW, -1086, 250, XE, -936, ZE, COL.ins)]);
+  mk(2, .8, 2.5, "rise", [bx(XW, -705, ZE, XE, -555, ZS, COL.ins)]);
+  mk(2, 2.8, 5.0, "rise", [bx(XW, -936, 250, XE, -686, ZE, COL.conc)]);
+  mk(2, 3.4, 5.6, "rise", [bx(XW, -555, ZE, XE, -305, ZS, COL.conc)]);
+
+  // ---- 3 under-floor conduit: 7 x 3/4" + 2 x 2-1/2" stubs at the stanchion, runs to the dock face, incoming power
+  const YC = -646, YO = -183, D34 = 27, D212 = 73;
+  { const st = [];
+    for (let k = 0; k < 7; k++) { const x = SX - 105 + k * 35; st.push(cl([x, (k === 0 || k === 6) ? YO : YC, ZK], [x, 350, ZK], D34, COL.cond)); }
+    st.push(cl([SX - 160, YO, ZK], [SX - 160, 350, ZK], D212, COL.cond), cl([SX + 160, YO, ZK], [SX + 160, 350, ZK], D212, COL.cond));
+    mk(3, .4, 2.4, "rise", st);
+    mk(3, 2.0, 4.0, "fade", [...path([[SX - 70, YC, ZK], [SX - 70, YC, 360], [CA, YC, 360], [CA, YC, -40]], D34, COL.cond),
+      ...path([[SX + 70, YC, ZK], [SX + 70, YC, 420], [CB, YC, 420], [CB, YC, -40]], D34, COL.cond)]);
+    mk(3, 3.6, 5.0, "fade", [cl([SX, -270, ZK], [SX, -270, ZS], D34, COL.cond)]); }
+
+  // ---- 4 edge rebar (SK-01): U-bars 15M@250, 600 x 600, + continuous bars
+  { const g = [[], [], []];
+    for (let x = 125; x < PL; x += 250) g[x < 2430 ? 0 : x < 4860 ? 1 : 2].push(...path([[x, -60, PD + 730], [x, -60, PD + 130], [x, -660, PD + 130], [x, -660, PD + 730]], 16, COL.rebar));
+    g.forEach((q, i) => mk(4, .4 + i * .7, 2.0 + i * .7, "drop", q, { dy: 700 }));
+    mk(4, 2.8, 4.0, "fade", [cl([0, -85, PD + 160], [PL, -85, PD + 160], 16, COL.rebar), cl([0, -635, PD + 160], [PL, -635, PD + 160], 11, COL.rebar)]); }
+
+  // ---- 5 back channels (DSI): C15 x 33.9 x 2426, 7 hinges, hooks + flat bars, Detail D web openings toward the stanchion
+  const channel = (c, dir) => {
+    const q = [bx(c - HC, RP, PD, c + HC, FF, PD + 10.4, COL.steel), bx(c - HC, FF - 16.5, PD, c + HC, FF, PD + 86, COL.steel), bx(c - HC, RP, PD, c + HC, RP + 16.5, PD + 86, COL.steel)];
+    for (let k = 0; k < 7; k++) { const x = c - 1110 + k * 370; q.push(bx(x - 24, -175, PD - 75, x + 24, -45, PD, COL.galv)); }
+    for (const dx of [-1000, -350, 350, 1000]) { const x = c + dx; q.push(bx(x - 25, -236, PD + 10, x + 25, -224, PD + 430, COL.steel), ...path([[x + 45, -120, PD + 10], [x + 45, -120, PD + 400], [x + 45, -330, PD + 400]], 16, COL.steel)); }
+    for (const dx of [-900, 0, 900]) q.push(bx(c + dx - 20, -686, PD + 25, c + dx + 20, RP, PD + 65, COL.galv));
+    q.push(ell(c + dir * 598, YO, 110, 80), ell(c + dir * 483, YO, 40, 29));
+    return q; };
+  mk(5, .4, 2.4, "drop", channel(CA, 1), { dy: 1500 });
+  mk(5, 1.2, 3.2, "drop", channel(CB, -1), { dy: 1500 });
+
+  // ---- 6 conduit to the channel web openings, 178 below the floor
+  mk(6, .5, 2.6, "fade", [
+    ...path([[SX - 160, YO, ZK], [CA + 598, YO, ZK], [CA + 598, YO, PD + 12]], D212, COL.cond),
+    ...path([[SX - 105, YO, ZK], [SX - 105, YO, PD + 232], [CA + 483, YO, PD + 232], [CA + 483, YO, PD + 12]], D34, COL.cond),
+    ...path([[SX + 160, YO, ZK], [CB - 598, YO, ZK], [CB - 598, YO, PD + 12]], D212, COL.cond),
+    ...path([[SX + 105, YO, ZK], [SX + 105, YO, PD + 232], [CB - 483, YO, PD + 232], [CB - 483, YO, PD + 12]], D34, COL.cond)]);
+
+  // ---- 7 curb angles (Techno-Weld E1): L89x89x6.4 galv., studs at 45 deg
+  { const front = [], side = [], rear = [];
+    for (const [x0, x1] of [DA, DB]) { front.push(bx(x0, FF - 6.4, -6.4, x1, FF, 82.6, COL.galv), bx(x0, FF - 89, -6.4, x1, FF, 0, COL.galv));
+      for (let x = x0 + 200; x < x1; x += 500) front.push(cl([x, FF - 28, 28], [x, FF - 108, 108], 12, COL.galv)); }
+    side.push(bx(-82.6, FF - 6.4, WT, 6.4, FF, PD, COL.galv), bx(0, FF - 89, WT, 6.4, FF, PD, COL.galv), bx(PL - 6.4, FF - 6.4, WT, PL + 82.6, FF, PD, COL.galv), bx(PL - 6.4, FF - 89, WT, PL, FF, PD, COL.galv));
+    for (let z = WT + 150; z < PD; z += 500) side.push(cl([-28, FF - 28, z], [-134, FF - 134, z], 12, COL.galv), cl([PL + 28, FF - 28, z], [PL + 134, FF - 134, z], 12, COL.galv));
+    for (const [x0, x1] of [[0, CA - HC], [CA + HC, CB - HC], [CB + HC, PL]]) { rear.push(bx(x0, FF - 6.4, PD, x1, FF, PD + 89, COL.galv), bx(x0, FF - 89, PD, x1, FF, PD + 6.4, COL.galv));
+      for (let x = x0 + 110; x < x1 - 60; x += 500) rear.push(cl([x, FF - 28, PD + 28], [x, FF - 134, PD + 134], 12, COL.galv)); }
+    mk(7, .3, 1.8, "drop", front, { dy: 500 }); mk(7, 1.0, 2.5, "drop", side, { dy: 500 }); mk(7, 1.8, 3.3, "drop", rear, { dy: 500 }); }
+
+  // ---- 8 survey, then pour the thickened edges + dock top slab
+  { const hx = 5300, hz = PD + 1500, legs = [0, 2.1, 4.2].map(a => cl([hx + Math.cos(a) * 420, -305, hz + Math.sin(a) * 420], [hx, 1080, hz], 30, COL.yel));
+    mk(8, .2, 1.0, "fade", [...legs, bx(hx - 90, 1080, hz - 90, hx + 90, 1230, hz + 90, COL.blk)], { off: [8, 4.2, 5.0], hl: false }); }
+  mk(8, 3.4, 4.6, "rise", [bx(XW, -305, ZE, XE, -155, ZS, COL.ins)]);
+  mk(8, 5.0, 7.6, "rise", [bx(-3, -686, PD + 3, PL + 3, FF - .6, ZE, COL.conc), bx(XW, -686, 250, -3, -402, WT, COL.conc), bx(XW, -686, WT, -3, FF - .6, ZE, COL.conc),
+    bx(PL + 3, -686, 250, XE, -402, WT, COL.conc), bx(PL + 3, -686, WT, XE, FF - .6, ZE, COL.conc)]);
+  mk(8, 6.0, 8.4, "rise", [bx(XW, -155, ZE, XE, FF - .6, ZS, COL.conc)]);
+
+  // ---- 9 pit floor: HIGH LOAD 40, 10M@250 EW at mid-depth, pit slab falling 1% to the door
+  mk(9, .3, 1.8, "rise", [bx(-3, -686, 250, PL + 3, -536, PD, COL.hl)]);
+  { const m = []; for (let z = 300; z < PD; z += 250) m.push(cl([20, -461, z], [PL - 20, -461, z], 11, COL.rebar)); for (let x = 125; x < PL; x += 250) m.push(cl([x, -461, 160], [x, -461, PD - 30], 11, COL.rebar));
+    mk(9, 1.6, 2.6, "fade", m); }
+  { const sl = bx(-3, -536, 125, PL + 3, RP, PD, COL.conc), a = Math.atan2(16, PD - 125);
+    sl.M = mMul(mMul(mT(0, RP, PD), mMul(mRX(-a), mT(0, -RP, -PD))), sl.M); sl.y0 = -552;
+    mk(9, 3.0, 5.2, "rise", [sl]); }
+
+  // ---- 10 levelers (DSI): deck pinned at the hinge line, stored vertical; leveler A deploys in step 13
+  const HY = -25;
+  const leveler = c => {
+    const z0 = LIP0, z1 = ZT, q = [bx(c - 1067, -45, z0, c + 1067, -5, z1, COL.lev), bx(c - 1067, -245, z0, c + 1067, -45, z0 + 40, COL.lev)];
+    for (const dx of [-900, -450, 0, 450, 900]) q.push(bx(c + dx - 45, -245, z0 + 40, c + dx + 45, -45, z1 - 20, COL.lev));
+    q.push(bx(c - 1067, -330, z0 + 80, c - 1052, -45, z1 - 80, COL.yel), bx(c + 1052, -330, z0 + 80, c + 1067, -45, z1 - 80, COL.yel));
+    for (let k = 0; k < 7; k++) { const x = c - 1110 + k * 370; q.push(bx(x + 26, -70, z1 - 20, x + 74, 18, z1 + 40, COL.lev)); }
+    return q; };
+  const lip = c => [bx(c - 1067, -25, LIP0 - 508, c + 1067, -5, LIP0, COL.lev), bx(c - 1067, -26, LIP0 - 508, c + 1067, -4, LIP0 - 470, COL.yel)];
+  const t13 = T => T - S0[13];
+  const thA = T => { const u = t13(T); if (u < 4.6) return 90; if (u < 7.2) return lerp(90, 18, ease((u - 4.6) / 2.6)); if (u < 8.9) return 18; return lerp(18, 1.7, ease(clamp01((u - 8.9) / 1.3)));
+  };
+  const phA = T => { const u = t13(T); return u < 7.4 ? -90 : lerp(-90, 0, ease(clamp01((u - 7.4) / 1.4))); };
+  const deckM = th => mMul(mT(0, HY, ZT), mMul(mRX(th * Math.PI / 180), mT(0, -HY, -ZT)));
+  const lipM = (th, ph) => mMul(deckM(th), mMul(mT(0, -15, LIP0), mMul(mRX(ph * Math.PI / 180), mT(0, 15, -LIP0))));
+  mk(10, .4, 3.0, "drop", leveler(CA), { dy: 1800, xf: T => deckM(thA(T)) });
+  mk(10, .4, 3.0, "drop", lip(CA), { dy: 1800, xf: T => lipM(thA(T), phA(T)) });
+  mk(10, 1.6, 4.2, "drop", leveler(CB), { dy: 1800, xf: () => deckM(90) });
+  mk(10, 1.6, 4.2, "drop", lip(CB), { dy: 1800, xf: () => lipM(90, -90) });
+
+  // ---- 11 controls: stanchion, master control panel, hydraulic power unit, conduit into the panel
+  { const z0 = PD + 120, z1 = PD + 220;
+    mk(11, .3, 2.0, "drop", [bx(SX - 305, FF, z0, SX - 205, 2400, z1, COL.steel), bx(SX + 205, FF, z0, SX + 305, 2400, z1, COL.steel),
+      bx(SX - 360, FF, z0 - 50, SX - 150, FF + 12, z1 + 50, COL.steel), bx(SX + 150, FF, z0 - 50, SX + 360, FF + 12, z1 + 50, COL.steel),
+      bx(SX - 205, 1150, z0 + 20, SX + 205, 1210, z1 - 20, COL.steel), bx(SX - 205, 2000, z0 + 20, SX + 205, 2060, z1 - 20, COL.steel)], { dy: 1200 });
+    mk(11, 1.8, 3.0, "fade", [bx(SX - 225, 1250, z1, SX + 225, 1850, z1 + 190, COL.panel), bx(SX - 70, 1690, z1 + 190, SX - 20, 1740, z1 + 206, COL.red),
+      bx(SX + 20, 1690, z1 + 190, SX + 70, 1740, z1 + 206, COL.grn), bx(SX - 150, 1450, z1 + 190, SX + 150, 1560, z1 + 204, COL.blk)]);
+    mk(11, 2.4, 3.6, "fade", [bx(SX - 200, 240, z1, SX + 200, 700, z1 + 260, COL.hpu), cl([SX - 130, 790, z1 + 130], [SX + 130, 790, z1 + 130], 170, COL.hpu),
+      cl([SX - 160, 350, ZK], [SX - 120, 300, z1 + 60], 34, COL.blk), cl([SX + 160, 350, ZK], [SX + 120, 300, z1 + 60], 34, COL.blk)]);
+    const w = []; for (let k = 0; k < 7; k++) { const x = SX - 105 + k * 35; w.push(cl([x, 350, ZK], [x, 1250, ZK], D34, COL.cond)); }
+    mk(11, 3.2, 4.8, "rise", w); }
+
+  // ---- 12 seals, bumpers, restraints, lights, pit guard, pit access step
+  { const seals = [];
+    for (const [d0, d1] of [DA, DB]) seals.push(bx(d0 - 330, 0, -6, d0 - 20, 3330, 0, COL.galv), bx(d1 + 20, 0, -6, d1 + 330, 3330, 0, COL.galv), bx(d0 - 330, 3020, -6, d1 + 330, 3330, 0, COL.galv),
+      bx(d0 - 320, 0, -260, d0 - 30, 3320, -6, COL.blk), bx(d1 + 30, 0, -260, d1 + 320, 3320, -6, COL.blk), bx(d0 - 320, 3030, -260, d1 + 320, 3320, -6, COL.blk));
+    mk(12, .4, 2.2, "slide", seals, { dz: -1800 });
+    const bump = []; for (const c of [CA, CB]) for (const s of [-1, 1]) { const x = c + s * 1250; bump.push(bx(x - 130, -560, -115, x + 130, -110, -6, COL.blk), bx(x - 160, -590, -6, x + 160, -80, 0, COL.steel)); }
+    mk(12, 2.0, 3.2, "slide", bump, { dz: -900 });
+    const rs = []; for (const c of [CA, CB]) rs.push(bx(c - 350, -1180, -250, c + 350, -760, 0, COL.yel), bx(c - 320, -1150, -262, c + 320, -790, -250, COL.blk));
+    mk(12, 2.8, 4.2, "slide", rs, { dz: -900 });
+    const hk = []; for (const c of [CA, CB]) hk.push(bx(c - 45, -930, -340, c + 45, -790, -262, COL.blk));
+    const hkT = T => mT(0, 230 * ease(clamp01((T - S0[13] - 3.8) / .8)), 0);
+    mk(12, 2.8, 4.2, "slide", hk.slice(0, 1), { dz: -900, xf: hkT }); mk(12, 2.8, 4.2, "slide", hk.slice(1), { dz: -900 });
+    const lt = []; for (const d0 of [DA[0], DB[0]]) lt.push(bx(d0 - 420, 2080, WT, d0 - 280, 2240, WT + 110, COL.steel), bx(d0 - 360, 2150, WT + 110, d0 - 340, 2170, WT + 700, COL.steel), bx(d0 - 440, 2100, WT + 700, d0 - 260, 2230, WT + 830, COL.yel));
+    mk(12, 3.6, 4.6, "fade", lt);
+    const gd = []; for (const z of [WT + 60, (WT + PD) / 2, PD - 60]) gd.push(bx(PL + 20, FF, z - 20, PL + 60, 1065, z + 20, COL.yel));
+    gd.push(bx(PL + 20, 1025, WT + 40, PL + 60, 1065, PD - 40, COL.yel), bx(PL + 20, 520, WT + 40, PL + 60, 560, PD - 40, COL.yel));
+    mk(12, 4.2, 5.4, "drop", gd, { dy: 800 });
+    mk(12, 4.6, 5.8, "drop", [bx(120, RP, PD - 520, 900, RP + 190, PD - 40, COL.galv), bx(120, RP + 176, PD - 520, 900, RP + 192, PD - 490, COL.yel)], { dy: 800 }); }
+
+  // ---- 13 truck backs in to OHD128A, restraint engages, leveler A deploys
+  { const c = CA, z0 = -6635, z1 = -135, tq = [bx(c - 1300, -90, z0, c + 1300, 50, z1, COL.steel), bx(c - 1300, 50, z0, c - 1240, 2880, z1, COL.truck), bx(c + 1240, 50, z0, c + 1300, 2880, z1, COL.truck),
+      bx(c - 1300, 2800, z0, c + 1300, 2880, z1, COL.truck), bx(c - 1300, 50, z0, c + 1300, 2880, z0 + 80, COL.truck),
+      bx(c - 1300, 50, z1 - 80, c - 1180, 2880, z1, COL.steel), bx(c + 1180, 50, z1 - 80, c + 1300, 2880, z1, COL.steel),
+      bx(c - 1100, -700, -300, c + 1100, -600, -210, COL.steel), bx(c - 900, -600, -300, c - 860, -90, -260, COL.steel), bx(c + 860, -600, -300, c + 900, -90, -260, COL.steel)];
+    for (const z of [-1700, -2950]) for (const s of [-1, 1]) tq.push(cl([c + s * 1250, -720, z], [c + s * 950, -720, z], 1000, COL.tire));
+    mk(13, .4, 3.6, "slide", tq, { dz: -9000, hl: false }); }
+
+  // ======================= GL
+  const canvas = document.getElementById("gl"), stage = document.getElementById("stage"), page = document.getElementById("page");
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  if (!gl) { stage.insertAdjacentHTML("beforeend", '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;font:600 16px var(--font-body);color:#13202b">This 3D view needs WebGL 2, which this browser doesn\'t offer.</p>'); }
+  const VS = `#version 300 es
+  layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
+  layout(location=2) in vec4 m0; layout(location=3) in vec4 m1; layout(location=4) in vec4 m2; layout(location=5) in vec4 m3;
+  layout(location=6) in vec4 iC; layout(location=7) in vec4 iE; layout(location=8) in vec4 iX;
+  uniform mat4 uVP;
+  out vec3 vN; out vec3 vW; flat out vec4 vC; flat out vec4 vE;
+  void main(){ mat4 M = mat4(m0,m1,m2,m3); vec4 w = M*vec4(aP,1.0); vW = w.xyz; vN = transpose(inverse(mat3(M)))*aN; vC = iC; vE = iE; gl_Position = uVP*w; }`;
+  const FS = `#version 300 es
+  precision highp float;
+  in vec3 vN; in vec3 vW; flat in vec4 vC; flat in vec4 vE;
+  uniform vec3 uEye; uniform float uClip;
+  out vec4 o;
+  void main(){
+    if (vW.x < uClip) discard;
+    vec3 c;
+    if (!gl_FrontFacing && vC.a > .99) {
+      float h = step(.9, fract((vW.y - vW.z) / 170.0));
+      c = vC.rgb * (.82 - .12 * h);
+    } else {
+      vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+      vec3 L1 = normalize(vec3(-.42, .86, .50)), L2 = normalize(vec3(.55, .30, -.70));
+      float d1 = max(dot(n, L1), 0.0), d2 = max(dot(n, L2), 0.0), hemi = .5 + .5 * n.y;
+      vec3 V = normalize(uEye - vW), H = normalize(L1 + V);
+      c = vC.rgb * (.30 + .22 * hemi + .50 * d1 + .16 * d2) + pow(max(dot(n, H), 0.0), 36.0) * .10;
+    }
+    o = vec4(mix(c, vE.rgb, vE.a), vC.a);
+  }`;
+  const VSL = `#version 300 es
+  layout(location=0) in vec3 aP;
+  layout(location=2) in vec4 m0; layout(location=3) in vec4 m1; layout(location=4) in vec4 m2; layout(location=5) in vec4 m3;
+  layout(location=6) in vec4 iC; layout(location=8) in vec4 iX;
+  uniform mat4 uVP; out vec3 vW; flat out vec4 vC;
+  void main(){ vec4 w = mat4(m0,m1,m2,m3)*vec4(aP,1.0); vW = w.xyz; vC = vec4(iC.rgb*.34, iC.a*iX.x*.55); gl_Position = uVP*w; }`;
+  const FSL = `#version 300 es
+  precision highp float; in vec3 vW; flat in vec4 vC; uniform float uClip; out vec4 o;
+  void main(){ if (vW.x < uClip || vC.a < .01) discard; o = vC; }`;
+  let PF, PLn, VA = {}, IB;
+  if (gl) {
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let k = 0; k < n; k++) { const i = gl.getActiveUniform(p, k); u[i.name] = gl.getUniformLocation(p, i.name); } return { p, u }; };
+    PF = prog(VS, FS); PLn = prog(VSL, FSL);
+    IB = gl.createBuffer();
+    // unit cube [0,1]^3, CCW from outside
+    const cube = { P: [], N: [], I: [] };
+    for (const [n, cs] of [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]], [[0, 1, 0], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]],
+      [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [[0, 0, 1], [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]]]) {
+      const b = cube.P.length / 3; for (const c of cs) { cube.P.push(...c); cube.N.push(...n); } cube.I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    // unit cylinder, radius .5, y 0..1
+    const cyl = { P: [], N: [], I: [] }, SEG = 18;
+    for (let k = 0; k <= SEG; k++) { const a = k / SEG * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); cyl.P.push(.5 * c, 0, .5 * s, .5 * c, 1, .5 * s); cyl.N.push(c, 0, s, c, 0, s); }
+    for (let k = 0; k < SEG; k++) { const b = k * 2; cyl.I.push(b, b + 3, b + 2, b, b + 1, b + 3); }
+    for (const [y, ny] of [[0, -1], [1, 1]]) { const b = cyl.P.length / 3; cyl.P.push(0, y, 0); cyl.N.push(0, ny, 0);
+      for (let k = 0; k <= SEG; k++) { const a = k / SEG * Math.PI * 2; cyl.P.push(.5 * Math.cos(a), y, .5 * Math.sin(a)); cyl.N.push(0, ny, 0); }
+      for (let k = 0; k < SEG; k++) ny < 0 ? cyl.I.push(b, b + 1 + k, b + 2 + k) : cyl.I.push(b, b + 2 + k, b + 1 + k); }
+    const edges = { P: [0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0,
+      0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1] };
+    const vao = mesh => {
+      const v = gl.createVertexArray(); gl.bindVertexArray(v);
+      const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.P), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      if (mesh.N) { const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.N), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+      if (mesh.I) { const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.I), gl.STATIC_DRAW); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, IB);
+      for (let k = 0; k < 7; k++) { gl.enableVertexAttribArray(2 + k); gl.vertexAttribPointer(2 + k, 4, gl.FLOAT, false, 112, k * 16); gl.vertexAttribDivisor(2 + k, 1); }
+      gl.bindVertexArray(null);
+      return { v, n: mesh.I ? mesh.I.length : mesh.P.length / 3, idx: !!mesh.I };
+    };
+    VA = { cube: vao(cube), cyl: vao(cyl), edge: vao(edges) };
+  }
+  const CAP = 6000, FL = 28;
+  const B = { ob: new Float32Array(CAP * FL), oc: new Float32Array(CAP * FL), tb: new Float32Array(CAP * FL), tc: new Float32Array(CAP * FL) };
+  const put = (arr, n, M, col, a, em, e) => { const o = n * FL; arr.set(M, o); arr[o + 16] = col[0]; arr[o + 17] = col[1]; arr[o + 18] = col[2]; arr[o + 19] = a;
+    if (em) { arr[o + 20] = em[0]; arr[o + 21] = em[1]; arr[o + 22] = em[2]; arr[o + 23] = em[3]; } else arr[o + 20] = arr[o + 21] = arr[o + 22] = arr[o + 23] = 0;
+    arr[o + 24] = e; arr[o + 25] = arr[o + 26] = arr[o + 27] = 0; };
+  const TRC = { mcl: [.54, .31, .11], nor: [.12, .34, .78], ref: [.05, .48, .44], ele: [.66, .36, 0], hold: [.76, .2, .17] };
+
+  function partState(p, T) {
+    let v = 1, o = 0;
+    if (p.s >= 0) { const A = S0[p.s] + p.t0, Bt = S0[p.s] + p.t1; if (T < A) return null; v = clamp01((T - A) / (Bt - A)); }
+    if (p.off) { const C = S0[p.off[0]] + p.off[1], D = S0[p.off[0]] + p.off[2]; if (T >= D) return null; o = T > C ? clamp01((T - C) / (D - C)) : 0; }
+    const e = ease(v); let a = 1, Mx = null;
+    if (p.mode === "fade") a = e;
+    else if (p.mode === "drop") { a = Math.min(1, v * 2.5); Mx = mT(0, (1 - e) * (p.dy || 900), 0); }
+    else if (p.mode === "rise") { a = Math.min(1, v * 5); const s = Math.max(.003, e); Mx = mMul(mT(0, p.y0, 0), mMul(mS(1, s, 1), mT(0, -p.y0, 0))); }
+    else if (p.mode === "slide") { a = Math.min(1, v * 3); Mx = mT((1 - e) * (p.dx || 0), (1 - e) * (p.dy || 0), (1 - e) * (p.dz || 0)); }
+    if (o > 0) { if (p.offMode === "sink") { const s = Math.max(.003, 1 - ease(o)); Mx = mMul(mT(0, p.y0, 0), mMul(mS(1, s, 1), mT(0, -p.y0, 0))); } else a *= 1 - ease(o); }
+    if (p.xf) { const X = p.xf(T); Mx = Mx ? mMul(Mx, X) : X; }
+    let em = null;
+    if (p.s >= 0 && p.hl !== false) { const Bt = S0[p.s] + p.t1, g = T < Bt ? .3 : .3 * (1 - clamp01((T - Bt) / 1.4)); if (g > .01) em = [...TRC[STEPS[p.s].c], g]; }
+    return { a: a * p.alpha, M: Mx, em };
+  }
+
+  // ======================= camera
+  const stepIdx = T => { if (T < S0[0]) return -1; for (let i = N - 1; i >= 0; i--) if (T >= S0[i]) return i; return -1; };
+  const DRIFT = .3;
+  const camEnd = i => { const c = STEPS[i].cam; return { t: c.t, yaw: c.yaw + STEPS[i].dur * DRIFT, pitch: c.pitch, d: c.d }; };
+  const lerpCam = (a, b, u) => ({ t: [0, 1, 2].map(k => lerp(a.t[k], b.t[k], u)), yaw: lerp(a.yaw, b.yaw + 360 * Math.round((a.yaw - b.yaw) / 360), u), pitch: lerp(a.pitch, b.pitch, u), d: Math.exp(lerp(Math.log(a.d), Math.log(b.d), u)) });
+  function baseCam(T) {
+    const i = stepIdx(T);
+    if (i < 0) return lerpCam(CAM_IN, CAM_IN2, ease(clamp01(T / INTRO_T)));
+    if (T >= END_STEPS) return lerpCam(camEnd(N - 1), CAM_OUT, ease(clamp01((T - END_STEPS) / OUTRO_T)));
+    const from = i === 0 ? CAM_IN2 : camEnd(i - 1), to = STEPS[i].cam, u = ease(clamp01((T - S0[i]) / CAM_T));
+    const c = lerpCam(from, to, u); c.yaw += (T - S0[i]) * DRIFT * u; return c;
+  }
+  const clipAt = T => { const i = stepIdx(T); if (i < 0) return NOCUT; if (T >= END_STEPS) return lerp(STEPS[N - 1].clip ?? NOCUT, NOCUT, ease(clamp01((T - END_STEPS) / 2.5))); const to = STEPS[i].clip ?? NOCUT, from = i > 0 ? (STEPS[i - 1].clip ?? NOCUT) : NOCUT; return lerp(from, to, ease(clamp01((T - S0[i]) / (CAM_T * 1.2)))); };
+  const eyeOf = c => { const y = c.yaw * Math.PI / 180, p = c.pitch * Math.PI / 180; return [c.t[0] - Math.sin(y) * Math.cos(p) * c.d, c.t[1] + Math.sin(p) * c.d, c.t[2] + Math.cos(y) * Math.cos(p) * c.d]; };
+  let userCam = null, blend = null, lastStep = -2, shown = null;
+  function curCam(T) {
+    const now = performance.now(), b = baseCam(T), i = stepIdx(T);
+    if (i !== lastStep) { if (userCam) { blend = { from: userCam, t0: now }; userCam = null; } lastStep = i; }
+    if (userCam) return userCam;
+    if (blend) { const u = (now - blend.t0) / (CAM_T * 1000); if (u >= 1) blend = null; else return lerpCam(blend.from, b, ease(u)); }
+    return b;
+  }
+
+  // ======================= overlay
+  const ovl = document.getElementById("ovl"), ovsvg = document.getElementById("ovsvg"), capEl = document.getElementById("cap"), badge = document.getElementById("badge");
+  const intro = document.getElementById("intro"), outro = document.getElementById("outro"), needle = document.getElementById("cneedle");
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let ovStep = -2, lblEls = [], dimEls = [];
+  function buildOverlay(i) {
+    ovStep = i; ovl.innerHTML = ""; lblEls = []; dimEls = [];
+    if (i < 0 || i >= N) return;
+    const s = STEPS[i];
+    for (const l of s.L || []) { const el = document.createElement("div"); el.className = "lbl" + (l.cls ? " " + l.cls : ""); el.style.setProperty("--c", `var(--${s.c})`);
+      el.innerHTML = esc(l.t) + (l.s ? `<small>${esc(l.s)}</small>` : ""); el.style.opacity = 0; ovl.appendChild(el); lblEls.push([l, el]); }
+    for (const d of s.D || []) { const el = document.createElement("div"); el.className = "dimt"; el.textContent = d.t; el.style.opacity = 0; ovl.appendChild(el); dimEls.push([d, el]); }
+  }
+  function setCaption(i) {
+    const out = i >= N;
+    if (i < 0 || out) { capEl.innerHTML = ""; badge.style.setProperty("--c", "#13202b"); document.getElementById("bNum").textContent = out ? "✓" : "0";
+      document.getElementById("bTitle").textContent = out ? "Dock levelers installed" : "Loading dock today"; document.getElementById("bWho").textContent = ""; return; }
+    const s = STEPS[i];
+    capEl.style.setProperty("--c", `var(--${s.c})`); badge.style.setProperty("--c", `var(--${s.c})`);
+    document.getElementById("bNum").textContent = i + 1; document.getElementById("bTitle").textContent = s.title; document.getElementById("bWho").textContent = s.who;
+    capEl.innerHTML = `<ul>${s.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` + (s.hold ? `<div class="hold"><b>Hold</b>${esc(s.hold)}</div>` : "") + `<div class="ref">${esc(s.ref)}</div>`;
+  }
+
+  // ======================= frame
+  let W = 0, H = 0, dpr = 1, narrow = false, VPm = null, lf = 14;
+  function resize() {
+    const r = stage.getBoundingClientRect(); const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    dpr = Math.min(VIDEO ? 1 : 2, window.devicePixelRatio || 1);
+    if (w !== W || h !== H || canvas.width !== Math.round(w * dpr)) {
+      W = w; H = h; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      narrow = !VIDEO && w < 640; page.classList.toggle("narrow", narrow);
+      lf = Math.max(10.5, Math.min(26, w * .0117));
+      stage.style.setProperty("--lf", lf + "px"); stage.style.setProperty("--tf", Math.max(13, Math.min(38, w * .019)) + "px");
+      document.getElementById("stageWrap").style.setProperty("--cf", Math.max(12, Math.min(27, w * .0122)) + "px");
+      return true;
+    }
+    return false;
+  }
+  const project = p => { const x = p[0], y = p[1], z = p[2], m = VPm, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 1) return null;
+    return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * W, (1 - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5 + .5)) * H]; };
+  const trn = [];
+  function draw(T) {
+    resize();
+    const c = curCam(T); shown = c;
+    const eye = eyeOf(c), V = mLook(eye, c.t), Pm = mPersp(34 * Math.PI / 180, W / H, 60, 90000, narrow ? 0 : .13);
+    VPm = mMul(Pm, V);
+    const clip = clipAt(T);
+    if (gl) {
+      let nob = 0, noc = 0; trn.length = 0;
+      for (const p of PARTS) {
+        const st = partState(p, T); if (!st || st.a <= .003) continue;
+        for (const q of p.prims) {
+          const M = st.M ? mMul(st.M, q.M) : q.M;
+          if (st.a >= .995) { if (q.k === 0) { if (nob < CAP) put(B.ob, nob++, M, q.col, 1, st.em, q.e); } else if (noc < CAP) put(B.oc, noc++, M, q.col, 1, st.em, 0); }
+          else { const cx = q.k === 0 ? [M[0] * .5 + M[4] * .5 + M[8] * .5 + M[12], M[1] * .5 + M[5] * .5 + M[9] * .5 + M[13], M[2] * .5 + M[6] * .5 + M[10] * .5 + M[14]] : [M[4] * .5 + M[12], M[5] * .5 + M[13], M[6] * .5 + M[14]];
+            trn.push({ q, M, a: st.a, em: st.em, d: (cx[0] - eye[0]) ** 2 + (cx[1] - eye[1]) ** 2 + (cx[2] - eye[2]) ** 2 }); }
+        }
+      }
+      trn.sort((a, b) => b.d - a.d);
+      let ntb = 0, ntc = 0; for (const t of trn) { if (t.q.k === 0) { if (ntb < CAP) put(B.tb, ntb++, t.M, t.q.col, t.a, t.em, t.q.e); } else if (ntc < CAP) put(B.tc, ntc++, t.M, t.q.col, t.a, t.em, 0); }
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.906, .918, .925, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      const run = (prg, va, arr, n, lines) => { if (!n) return; gl.useProgram(prg.p); gl.uniformMatrix4fv(prg.u.uVP, false, VPm); gl.uniform1f(prg.u.uClip, clip); if (prg.u.uEye) gl.uniform3fv(prg.u.uEye, eye);
+        gl.bindBuffer(gl.ARRAY_BUFFER, IB); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * FL), gl.DYNAMIC_DRAW); gl.bindVertexArray(va.v);
+        if (lines) gl.drawArraysInstanced(gl.LINES, 0, va.n, n); else gl.drawElementsInstanced(gl.TRIANGLES, va.n, gl.UNSIGNED_SHORT, 0, n); };
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+      run(PF, VA.cube, B.ob, nob); run(PF, VA.cyl, B.oc, noc);
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      run(PLn, VA.edge, B.ob, nob, true);
+      gl.enable(gl.CULL_FACE); run(PF, VA.cube, B.tb, ntb); run(PF, VA.cyl, B.tc, ntc); gl.disable(gl.CULL_FACE); run(PLn, VA.edge, B.tb, ntb, true);
+      gl.depthMask(true); gl.bindVertexArray(null);
+    }
+    // overlay
+    const i = stepIdx(T), si = T >= END_STEPS ? N : i;
+    if (si !== ovStep) { buildOverlay(si); setCaption(si); markStep(si); }
+    let svg = "";
+    if (si >= 0 && si < N) {
+      const lt = T - S0[si];
+      for (const [l, el] of lblEls) {
+        const pt = (l.p[0] < clip - 1) ? null : project(l.p), on = pt && lt >= l.at && (l.un === undefined || lt < l.un);
+        el.style.opacity = on ? 1 : 0; if (!pt) continue;
+        const o = l.o || [1, -3], right = o[0] >= 0, gx = pt[0] + o[0] * lf, gy = pt[1] + o[1] * lf;
+        const ew = el.offsetWidth, eh = el.offsetHeight;
+        let x = right ? gx : gx - ew, y = o[1] < 0 ? gy - eh : gy;
+        x = Math.max(6, Math.min(W - ew - 6, x)); y = Math.max(6, Math.min(H - eh - 6, y));
+        el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+        if (on) { const ax = right ? x : x + ew, ay = o[1] < 0 ? y + eh : y;
+          svg += `<line x1="${pt[0].toFixed(1)}" y1="${pt[1].toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#13202b" stroke-width="1.4" opacity=".8"/><circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${(lf * .24).toFixed(1)}" fill="#fff" stroke="#13202b" stroke-width="1.6"/>`; }
+      }
+      for (const [d, el] of dimEls) {
+        const a = project(d.a), b = project(d.b), on = a && b && lt >= d.at;
+        el.style.opacity = on ? 1 : 0; if (!on) continue;
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * lf * .45, ny = dx / L * lf * .45;
+        svg += `<g stroke="#13202b" stroke-width="1.5"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line x1="${a[0] - nx}" y1="${a[1] - ny}" x2="${a[0] + nx}" y2="${a[1] + ny}"/><line x1="${b[0] - nx}" y1="${b[1] - ny}" x2="${b[0] + nx}" y2="${b[1] + ny}"/></g>`;
+        el.style.transform = `translate(${((a[0] + b[0]) / 2 - el.offsetWidth / 2).toFixed(1)}px,${((a[1] + b[1]) / 2 - el.offsetHeight / 2).toFixed(1)}px)`;
+      }
+    }
+    ovsvg.innerHTML = svg;
+    intro.style.opacity = T < INTRO_T - .4 ? 1 : 0;
+    outro.style.opacity = T > END_STEPS + 1 ? 1 : 0;
+    const n0 = project(c.t), n1 = project([c.t[0], c.t[1], c.t[2] - 1000]);
+    if (n0 && n1) needle.setAttribute("transform", `rotate(${(Math.atan2(n1[0] - n0[0], -(n1[1] - n0[1])) * 180 / Math.PI).toFixed(1)})`);
+    updateTransport(T, si);
+  }
+
+  // ======================= transport + step list
+  const segsEl = document.getElementById("segs"), stepsEl = document.getElementById("steps"), clockEl = document.getElementById("clock");
+  const playBtn = document.getElementById("play"), playText = document.getElementById("playText"), playIcon = document.getElementById("playIcon"), bigPlay = document.getElementById("bigPlay");
+  const stopEachBtn = document.getElementById("stopEach"), speedBtn = document.getElementById("speed");
+  segsEl.innerHTML = STEPS.map((s, i) => `<button class="seg" type="button" style="--g:${s.dur};--c:var(--${s.c})" aria-label="Step ${i + 1}: ${esc(s.title)}"><i></i><span>${i + 1}</span></button>`).join("");
+  stepsEl.innerHTML = STEPS.map((s, i) => `<li class="step" style="--c:var(--${s.c})"><button class="step-head" type="button"><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span><span class="w">${esc(s.who)}</span></button>
+    <div class="step-body"><ul>${LIST[i].map(l => `<li>${esc(l)}</li>`).join("")}</ul>${s.hold ? `<p class="hold"><b>Hold</b>${esc(s.hold)}</p>` : ""}<p class="ref">${esc(s.ref)}</p></div></li>`).join("");
+  const segEls = [...segsEl.children], stepEls = [...stepsEl.children];
+  function markStep(si) { stepEls.forEach((el, k) => el.classList.toggle("active", k === si)); }
+  const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  function updateTransport(T, si) {
+    segEls.forEach((el, k) => { const f = clamp01((T - S0[k]) / STEPS[k].dur); el.firstChild.style.width = (f * 100).toFixed(1) + "%"; el.classList.toggle("lit", f > .5); });
+    clockEl.textContent = `${fmt(T)} / ${fmt(END)}`;
+  }
+  let T = 0, playing = false, speed = 1, stopEach = false, stopAt = null, last = 0, dirty = true, started = false;
+  const setPlaying = p => { playing = p; playText.textContent = p ? "Pause" : (T >= END ? "Replay" : "Play");
+    playIcon.innerHTML = p ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>'; if (p) { started = true; bigPlay.hidden = true; last = performance.now(); } dirty = true; };
+  const seek = (t, keepCam) => { if (!keepCam && shown) blend = { from: shown, t0: performance.now() }; userCam = null; T = Math.max(0, Math.min(END, t)); dirty = true; };
+  const playStep = k => { seek(S0[k]); stopAt = S0[k] + STEPS[k].dur - .02; setPlaying(true); };
+  playBtn.addEventListener("click", () => { if (playing) { setPlaying(false); return; } if (T >= END - .01) seek(0); stopAt = null; setPlaying(true); });
+  bigPlay.addEventListener("click", () => { seek(0, true); stopAt = null; setPlaying(true); });
+  document.getElementById("prev").addEventListener("click", () => { const i = stepIdx(T); const k = i < 0 ? 0 : (T - S0[i] > 1.5 || i === 0 ? i : i - 1); playStep(Math.min(N - 1, k)); });
+  document.getElementById("next").addEventListener("click", () => { const i = stepIdx(T); playStep(Math.min(N - 1, T >= END_STEPS ? N - 1 : i + 1)); });
+  stopEachBtn.addEventListener("click", () => { stopEach = !stopEach; stopEachBtn.setAttribute("aria-pressed", stopEach); });
+  speedBtn.addEventListener("click", () => { speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : speed === 2 ? .5 : 1; speedBtn.textContent = (speed === .5 ? "½" : speed) + "×"; });
+  document.getElementById("reset").addEventListener("click", () => { if (userCam) { blend = { from: userCam, t0: performance.now() }; userCam = null; dirty = true; } });
+  segEls.forEach((el, k) => el.addEventListener("click", () => playStep(k)));
+  stepEls.forEach((el, k) => el.querySelector(".step-head").addEventListener("click", () => { playStep(k); document.getElementById("stageWrap").scrollIntoView({ behavior: "smooth", block: "nearest" }); }));
+  // orbit
+  let drag = null;
+  stage.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }; stage.setPointerCapture(e.pointerId); stage.classList.add("drag"); });
+  stage.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+    drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; const c = userCam || shown; if (!c) return; blend = null;
+    userCam = { t: c.t.slice(), yaw: c.yaw - dx * .28, pitch: Math.max(4, Math.min(86, c.pitch + dy * .22)), d: c.d }; dirty = true; });
+  const endDrag = e => { if (drag && e.pointerId === drag.id) { drag = null; stage.classList.remove("drag"); } };
+  stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("wheel", e => { const c = userCam || shown; if (!c || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); blend = null; userCam = { t: c.t.slice(), yaw: c.yaw, pitch: c.pitch, d: Math.max(1500, Math.min(40000, c.d * Math.exp(e.deltaY * .0012))) }; dirty = true; }, { passive: false });
+  new ResizeObserver(() => { dirty = true; }).observe(stage);
+
+  function tick(now) {
+    if (playing) {
+      const dt = Math.min(.1, (now - last) / 1000) * speed; last = now; let nT = T + dt;
+      if (stopAt !== null && nT >= stopAt) { nT = stopAt; stopAt = null; setPlaying(false); }
+      else if (stopEach) { const i = stepIdx(T); if (i >= 0) { const e = S0[i] + STEPS[i].dur - .02; if (T < e && nT >= e) { nT = e; setPlaying(false); } } }
+      if (nT >= END) { nT = END; setPlaying(false); }
+      T = nT; dirty = true;
+    }
+    if (dirty || blend || playing) { dirty = false; draw(T); }
+    requestAnimationFrame(tick);
+  }
+  if (VIDEO) {
+    window.__TOTAL = END;
+    window.__seek = t => { T = t; draw(t); return true; };
+    bigPlay.hidden = true;
+    draw(0);
+  } else {
+    draw(0);
+    requestAnimationFrame(tick);
+  }
+}
+</script>
+</body>
+</html>
