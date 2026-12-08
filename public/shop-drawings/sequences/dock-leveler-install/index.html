@@ -226,7 +226,7 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
   const DA = [1043, 3443], DB = [4653, 7053], CA = 2243, CB = 5853, HC = 1213;   // doors (E1) and channel centrelines = door centrelines
   const XW = -900, XE = PL + 900, ZE = PD + 750, ZS = PD + 2600, APR = -1220;     // model ends, back of thickened edge, apron 251.930
   const SX = 4048, ZK = PD + 170, CUT = 1700, NOCUT = -6000;                      // stanchion centre, conduit stub line, section plane
-  const ZT = PD - 60, LIP0 = PD - 60 - 1889;                                       // leveler hinge line, deck front
+  const ZT = PD - 60, LIP0 = 0;                                                    // hinge line; deck ends at the dock edge (shelf, RFI 85)                                       // leveler hinge line, deck front
 
   // ======================= steps
   const cam = (t, yaw, pitch, d) => ({ t, yaw, pitch, d });
@@ -328,12 +328,12 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
           { p: [CUT, RP, PD - 60], t: "−386 = 252.764", s: "at the channel", at: 4.4, o: [1, -3.2] },
           { p: [CUT, FPT, 300], t: "−402 = 252.748", s: "at the door · 1% fall", at: 5.0, o: [-1, -3.2] }] },
     { title: "Levelers", who: "Dock Systems Inc.", c: "nor", dur: 9, cam: cam([3645, 300, 1400], -24, 24, 10800),
-      lines: ["Two Serco VSL 6780 vertical-storing levelers: 80,000 lb, 6′ deck, 20″ lip",
+      lines: ["Two Serco VSL 6780 vertical-storing levelers, 80,000 lb, 84″ [2134] wide: the deck spans the shelf to the dock edge, the 20″ lip goes into the trailer",
               "Each one pinned to the 7 hinges on its back channel, with its dual maintenance posts; lip keepers on ½″ × 4″ wedge anchors",
               "Keep Serco's 100″ [2540] equipment exclusion area clear: no bollards or other equipment (note 12)"],
       ref: "Serco 10535A · spec 11 13 00",
-      L: [{ p: [CA, 1900, ZT], t: "Serco VSL 6780", s: "80,000 lb · 6′ deck · 20″ lip", at: 2.8, o: [-1, -2.4] },
-          { p: [CB, 1900, ZT], t: "Stored vertical", s: "pinned to the 7 hinges", at: 3.8, o: [1, -2.4], cls: "minor" }] },
+      L: [{ p: [CA, 1450, ZT], t: "Serco VSL 6780", s: "80,000 lb · 84″ wide · 20″ lip", at: 2.8, o: [-1, -2.4] },
+          { p: [CB, 1450, ZT], t: "Stored vertical", s: "pinned to the 7 hinges", at: 3.8, o: [1, -2.4], cls: "minor" }] },
     { title: "Controls + hydraulics", who: "DSI + O'Connor", c: "nor", dur: 9, cam: cam([SX, 950, 1950], -22, 13, 5600),
       lines: ["Control stanchion between the levelers, 610 [24″] min. (RFI 51); A503 has it double as the pit-edge guard",
               "Master control panel and hydraulic power unit + solenoids: Serco supplies, others install; hydraulic lines through the 2½″ conduits",
@@ -359,14 +359,15 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
       hold: "Dock height: Serco drew 50″ [1270]; the 251.930 apron makes it about 1215 [47.8″]. Inside the travel, but DSI to confirm.",
       ref: "Spec 11 13 00 3.4, 3.5 · Serco 10535A",
       L: [{ p: [CA - 600, -760, -260], t: "Restraint holds the truck", at: 4.4, o: [-1, 1.6] },
-          { p: [CA - 600, 1300, ZT], t: "Deck lowers from vertical", s: "hinged on the back channel", at: 4.8, un: 9.0, o: [1, -1.6] },
-          { p: [CA - 600, 60, -600], t: "Lip on the truck bed", s: "travel +10″ / −9″", at: 10.2, o: [-1, -3.0] }] }
+          { p: [CA - 600, 1100, ZT], t: "Deck lowers from vertical", s: "hinged on the back channel", at: 4.8, un: 9.0, o: [1, -1.6] },
+          { p: [CA - 600, 70, -330], t: "Lip on the truck bed", s: "travel +10″ / −9″", at: 10.2, o: [-1, -3.0] },
+          { p: [CA - 600, 70, 0], t: "Deck ends at the dock edge", s: "shelf 1654 · RFI 85", at: 10.6, o: [1, -3.4] }] }
   ];
   const LIST = [
     ["Hold the pre-installation meeting at site before anything is set (spec 1.6.5): DSI, Techno-Weld, forming and rebar, O'Connor Electric and the overhead door supplier.",
      "Agree who sets the channels. MCL's note on the Serco sheet: DSI lays out and sets the embed channels before the pour, coordinating with the MCL site superintendent.",
      "Survey the door openings as built (Serco note 2: the pit is surveyed and built to suit the door installation). Mark the OHD128A and OHD128B centrelines; each channel centreline goes on its door's within 1/8″ [3] (note 6).",
-     "Pit per E1: 7291 long; 3068 from its west end to grid 5.1, and 912 short of grid 4. 1650 from the door slab edge to the channel face (RFI 85: 1650–1654). Field-measure before fabricating (spec 1.8.1).",
+     "Pit per E1: 7291 long; 3068 from its west end to grid 5.1, and 912 short of grid 4. 1650 from the door slab edge to the channel face. RFI 85: DSI asked for a 1654 shelf so the leveler cylinder clears the incoming trailer; RJC and DSA accepted it. Field-measure before fabricating (spec 1.8.1).",
      "Datum 0.000 = 253.150. Dock floor and channel top −5 = 253.145."],
     ["Loading dock build-up (A154 markup): 150 top slab, 150 INS-4, 250 bottom slab, 150 INS-4, 200 granular = 900.",
      "Under the pit: top of pit floor 252.764 → bottom of granular 251.864 at the channel; 252.748 → 251.848 at the door. Under the dock floor: 253.145 → 252.245.",
@@ -410,7 +411,7 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
      "Pit slab with 10M@250 each way at mid-depth (SK-01 shows 100 thick; the A154 markup 150).",
      "Top −386 = 252.764 at the channel underside, falling 1% to the door: −402 = 252.748 on A154. A503 tags −400 at the door, and Serco's 15½″ [394] front depth gives −399.",
      "Pits must be plumb, square and sloped back to front (spec 3.1.3). Clean the pit before the levelers go in (spec 3.2.5)."],
-    ["Serco VSL 6780 vertical-storing dock levelers, qty 2: 80,000 lb, 6′ long, 20″ lip, by DSI.",
+    ["Serco VSL 6780 vertical-storing dock levelers, qty 2, by DSI: 80,000 lb, 84″ [2134] wide (Serco plan), 20″ lip.", "The deck spans the shelf, from the back channel to the dock edge; only the lip reaches into the trailer.",
      "Set each in its vertical stored position, pin it to the 7 hinges on its back channel and fit the dual maintenance posts.",
      "Lip keeper assemblies on ½″ × 4″ wedge anchors; filler velcro foam blocks (Serco details).",
      "Above-dock travel 10″ [254], below-dock 9″ [229].",
@@ -575,9 +576,9 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
     return q; };
   const lip = c => [bx(c - 1067, -25, LIP0 - 508, c + 1067, -5, LIP0, COL.lev), bx(c - 1067, -26, LIP0 - 508, c + 1067, -4, LIP0 - 470, COL.yel)];
   const t13 = T => T - S0[13];
-  const thA = T => { const u = t13(T); if (u < 4.6) return 90; if (u < 7.2) return lerp(90, 18, ease((u - 4.6) / 2.6)); if (u < 8.9) return 18; return lerp(18, 1.7, ease(clamp01((u - 8.9) / 1.3)));
+  const thA = T => { const u = t13(T); if (u < 4.6) return 90; if (u < 7.2) return lerp(90, 22, ease((u - 4.6) / 2.6)); if (u < 8.9) return 22; return lerp(22, 2.7, ease(clamp01((u - 8.9) / 1.3)));
   };
-  const phA = T => { const u = t13(T); return u < 7.4 ? -90 : lerp(-90, 0, ease(clamp01((u - 7.4) / 1.4))); };
+  const phA = T => { const u = t13(T); if (u < 7.4) return -90; if (u < 8.9) return lerp(-90, 0, ease(clamp01((u - 7.4) / 1.4))); return lerp(0, -2.7, ease(clamp01((u - 8.9) / 1.3))); };
   const deckM = th => mMul(mT(0, HY, ZT), mMul(mRX(th * Math.PI / 180), mT(0, -HY, -ZT)));
   const lipM = (th, ph) => mMul(deckM(th), mMul(mT(0, -15, LIP0), mMul(mRX(ph * Math.PI / 180), mT(0, 15, -LIP0))));
   mk(10, .4, 3.0, "drop", leveler(CA), { dy: 1800, xf: T => deckM(thA(T)) });
