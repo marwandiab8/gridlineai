@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrance Grilles · Docksteader</title>
+<meta name="claude:search" content="Step-by-step 3D install animation comparing two stainless steel entrance floor grilles: the specified CS GridLine G6 and a Ten Plus alternate, each shown going into a recessed slab depression with frame, grout bed, supports and hold-downs. A to-scale section, a side-by-side spec comparison table and a list of questions to settle before the slab pour sit below the player. Looks like a construction shop drawing sheet with a 3D cutaway.">
+<meta name="description" content="Step-by-step 3D animation of the entrance floor grilles for Vestibules 103 and 118 at Docksteader: the specified CS GridLine G6 against the Ten Plus alternate (as marked up, and the SS280 detail), with a to-scale section, a spec comparison and what to settle before the pour.">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: drawing-sheet header, grille picker, then a 16:9 3D stage with an in-frame caption band (so the same frame works as a video), transport,
+   a to-scale section beside the step list, the spec comparison, questions fold-out and legend. Same house style as the other Docksteader sequences. */
+:root {
+  --bg: #e8ecee; --panel: #fbfcfc; --ink: #172027; --muted: #59656f; --line: #c9d1d7;
+  --mcl: #8a4f1d; --add: #1f56c6; --ten: #0d7a6f; --hold: #c3322c; --hold-f: #fdeceb; --ok: #1d7a3e; --ok-f: #e4f3e8; --q: #9a5b00; --q-f: #fdf1dc;
+  --font-display: "Barlow Condensed", "Arial Narrow", "TeX Gyre Heros Cn", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+    --mcl: #dca068; --add: #82a8ff; --ten: #4fd1c0; --hold: #ff7064; --hold-f: #3b1715; --ok: #6fd391; --ok-f: #133222; --q: #f0b45a; --q-f: #3a2a10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+  --mcl: #dca068; --add: #82a8ff; --ten: #4fd1c0; --hold: #ff7064; --hold-f: #3b1715; --ok: #6fd391; --ok-f: #133222; --q: #f0b45a; --q-f: #3a2a10;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+.page { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { display: inline-block; margin: 0 0 10px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--add); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.back:hover { opacity: .8; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+.sheet-no { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; line-height: 1.6; }
+.sheet-no b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="sheet-head">
+    <div>
+      <a class="back" href="https://gridlineai.web.app/shop-drawings/#sequences">← Docksteader shop drawing portal</a>
+      <p class="eyebrow">Docksteader PRPS Reporting Station · MCL 2025-048 · Spec 12 48 16 · Vest 103 + 118</p>
+      <h1>Entrance grilles: same wire, different recess</h1>
+      <p class="sub">The specified CS GridLine G6 and the Ten Plus alternate are both welded stainless wedge-wire with 0.090″ wires and a 0.145″ slot, so the walking surface matches. The depth, frame, support and hold-downs don't, and Ten Plus sent two different depths. Pick a grille and play it in.</p>
+    </div>
+    <div class="sheet-no"><b id="skNo">SK-EG-01A</b> animation<br>from spec 12 48 16 · Ten Plus FG-1 · Dec 2026</div>
+  </header>
+
+  <style>
+  .sys { display: flex; flex-direction: column; gap: 6px; }
+  .vlab { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sys-tabs { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 2px; }
+  .sys-tabs [role="tab"] { position: relative; flex: 1 0 auto; min-height: 56px; scroll-snap-align: start; display: grid; gap: 1px; text-align: left; cursor: pointer;
+    padding: 8px 14px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  .sys-tabs [role="tab"] b { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: .02em; line-height: 1.05; }
+  .sys-tabs [role="tab"] span { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
+  .sys-tabs [aria-selected="true"] { border-color: var(--ink); }
+  .sys-tabs [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 10px 0; border-block-end: 4px solid var(--c, var(--ink)); border-radius: 2px; }
+  .sys-tabs [role="tab"]:focus-visible { outline: 3px solid var(--add); outline-offset: 2px; }
+  </style>
+  <section class="sys" aria-label="Grille to show">
+    <span class="vlab">3 grilles · pick one</span>
+    <div class="sys-tabs" id="sysTabs" role="tablist" aria-label="Pick the grille" focusgroup="tablist nomemory">
+      <button type="button" role="tab" id="tab-0" data-i="0" aria-selected="true" focusgroupstart style="--c: var(--add)"><b>CS GridLine G6</b><span>Specified · 25 mm depression</span></button>
+      <button type="button" role="tab" id="tab-1" data-i="1" aria-selected="false" style="--c: var(--ten)"><b>Ten Plus 5/8″</b><span>As marked up · 3/4″ frame · 19 mm min.</span></button>
+      <button type="button" role="tab" id="tab-2" data-i="2" aria-selected="false" style="--c: var(--ten)"><b>Ten Plus SS280</b><span>FG-1 detail · 1-1/4″ frame · 32 mm</span></button>
+    </div>
+  </section>
+
+  <style>
+  .bench { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .stage-wrap { position: relative; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #e7eaec; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .ov { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-display); color: #13202b; }
+  .ov #ovsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+    font-size: var(--lf, 14px); line-height: 1.15; padding: .28em .55em .3em .5em; background: rgba(255,255,255,.95); color: #13202b;
+    border-left: .32em solid var(--c, #1f56c6); border-radius: .25em; box-shadow: 0 .08em .3em rgba(0,0,0,.18); }
+  .lbl small { display: block; font-size: .78em; font-weight: 500; color: #46525c; letter-spacing: .02em; }
+  .lbl.hold { color: #b3261e; border-left-color: #c3322c; }
+  .lbl.big { font-size: calc(var(--lf, 14px) * 1.9); font-family: var(--font-mono); letter-spacing: 0; border-left-color: #0d7a6f; }
+  .dimt { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-weight: 600; font-size: calc(var(--lf, 14px) * .92); color: #13202b; background: rgba(255,255,255,.9); padding: .1em .35em; border-radius: .2em; white-space: nowrap; }
+  .badge { position: absolute; top: 2.2%; left: 1.6%; display: flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700;
+    font-size: var(--tf, 22px); letter-spacing: .03em; text-transform: uppercase; background: rgba(255,255,255,.94); padding: .12em .6em .12em .14em; border-radius: .35em; color: #13202b; max-width: 70%; }
+  .badge .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--c, #13202b); color: #fff; font-size: .9em; flex: none; }
+  .badge .w { font-family: var(--font-mono); font-weight: 600; font-size: .5em; color: var(--c, #59656f); letter-spacing: .06em; }
+  .tag { position: absolute; top: 2.4%; right: 1.6%; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .78); letter-spacing: .06em; text-transform: uppercase; color: #3d4a54; background: rgba(255,255,255,.88); padding: .25em .55em; border-radius: .25em; text-align: right; line-height: 1.45; }
+  .scalenote { position: absolute; right: 1.6%; top: calc(2.4% + var(--lf, 14px) * 2.9); font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .72); color: #3d4a54; background: rgba(255,255,255,.8); padding: .2em .5em; border-radius: .25em; }
+  .cap { position: absolute; left: 1.6%; right: 1.6%; bottom: 2.6%; display: grid; grid-template-columns: minmax(0, 1fr); gap: .25em;
+    font-family: var(--font-body); font-size: var(--cf, 14px); line-height: 1.32; color: #13202b; background: rgba(255,255,255,.95);
+    border-left: .35em solid var(--c, #1f56c6); border-radius: .3em; padding: .6em .9em .65em; box-shadow: 0 .1em .5em rgba(0,0,0,.16); pointer-events: none; }
+  .cap ul { margin: 0; padding: 0 0 0 1.05em; display: grid; gap: .12em; }
+  .cap .ref { font-family: var(--font-mono); font-size: .74em; color: #4b5863; letter-spacing: .03em; }
+  .cap .hold { color: #b3261e; font-weight: 600; }
+  .cap .hold b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; margin-right: .35em; }
+  .intro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+  .intro div { background: rgba(255,255,255,.93); padding: .7em 1.2em .8em; border-radius: .35em; font-family: var(--font-display); color: #13202b; box-shadow: 0 .2em 1em rgba(0,0,0,.15); }
+  .intro h2 { margin: 0; font-size: calc(var(--tf, 22px) * 2.1); line-height: 1; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
+  .intro p { margin: .35em 0 0; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * 1.05); letter-spacing: .05em; color: #3d4a54; text-transform: uppercase; }
+  .big-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+    font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #172027;
+    padding: 10px 18px 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; pointer-events: auto; min-height: 44px; }
+  .big-play svg { width: 18px; height: 18px; fill: currentColor; }
+  .gl-fail { position: absolute; inset: auto 6% 44% 6%; text-align: center; font: 600 16px var(--font-body); color: #13202b; }
+  .narrow .stage { aspect-ratio: 4 / 3; }
+  .narrow .cap { position: static; margin-top: 8px; font-size: 13.5px; }
+  .narrow .tag, .narrow .scalenote { display: none; }
+  .narrow .badge { font-size: 14px; }
+  .narrow .lbl.minor { display: none; }
+  .transport { display: flex; flex-direction: column; gap: 8px; }
+  .segs { display: flex; gap: 3px; height: 26px; }
+  .seg { flex: var(--g) 1 0; min-width: 0; border: 0; padding: 0; cursor: pointer; background: var(--line); border-radius: 3px; position: relative; overflow: hidden; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink); }
+  .seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+  .seg span { position: relative; }
+  .seg.lit span { color: var(--panel); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+  .tbtn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  .tbtn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); min-width: 96px; }
+  .tbtn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .tbtn.icon { padding: 0 10px; }
+  .controls .sep { width: 1px; align-self: stretch; margin: 6px 2px; border-left: 1px solid var(--line); }
+  .controls .spacer { flex: 1 1 auto; }
+  .clock { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big-play:focus-visible, .tbtn:focus-visible, .seg:focus-visible, .step-head:focus-visible, .back:focus-visible, .rfi summary:focus-visible { outline: 3px solid var(--add); outline-offset: 2px; }
+  @media (hover: hover) { .tbtn:hover { border-color: var(--muted); } }
+  </style>
+  <main class="bench" id="bench" role="tabpanel" aria-labelledby="tab-0">
+    <section class="stage-col" aria-label="3D animation">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="3D cutaway of a vestibule grille recess, built up step by step"></canvas>
+          <div class="ov" id="ov">
+            <svg id="ovsvg"></svg>
+            <div id="ovl"></div>
+            <div class="badge" id="badge"><span class="n" id="bNum">✓</span><span id="bTitle"></span><span class="w" id="bWho"></span></div>
+            <div class="tag" id="tag"></div>
+            <div class="scalenote">depths drawn 3× · section below is to scale</div>
+            <div class="intro" id="intro"><div><h2 id="introH"></h2><p id="introP"></p></div></div>
+            <div class="intro" id="outro" style="opacity:0"><div><h2>Grille in, flush with the floor</h2><p>Schematic from spec 12 48 16 and the submittals · not a substitute for the approved shop drawings</p></div></div>
+          </div>
+          <p class="gl-fail" id="glFail" hidden>This 3D view needs WebGL 2, which this browser doesn't offer. The section and the step list below still give the whole sequence.</p>
+          <button class="big-play" id="bigPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="bigPlayText">Play the install</span></button>
+        </div>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="transport">
+        <div class="segs" id="segs"></div>
+        <div class="controls" id="controls" role="toolbar" aria-label="Playback and view" focusgroup="toolbar wrap">
+          <button class="tbtn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>Back</button>
+          <button class="tbtn primary" id="play" type="button"><svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playText">Play</span></button>
+          <button class="tbtn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+          <button class="tbtn" id="stopEach" type="button" aria-pressed="false" title="Pause at the end of every step">Stop at each step</button>
+          <button class="tbtn" id="speed" type="button" aria-label="Playback speed">1×</button>
+          <span class="sep" role="separator" aria-orientation="vertical"></span>
+          <button class="tbtn icon" id="turnL" type="button" aria-label="Turn the model left" title="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+          <button class="tbtn icon" id="turnR" type="button" aria-label="Turn the model right" title="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l5 4-5 4V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z"/></svg></button>
+          <button class="tbtn icon" id="zoomIn" type="button" aria-label="Move closer" title="Closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+          <button class="tbtn icon" id="zoomOut" type="button" aria-label="Move back" title="Farther"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg></button>
+          <button class="tbtn" id="viewReset" type="button" title="Back to the step's own view">Reset view</button>
+          <span class="spacer"></span>
+          <span class="clock" id="clock">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <style>
+    .lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (min-width: 980px) { .lower { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+    .sect { background: #fbfcfc; color: #172027; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 14px; }
+    .sect h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .02em; line-height: 1.1; }
+    .sect h2 small { font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: #59656f; margin-left: 6px; }
+    .sect-sub { margin: 2px 0 8px; font-size: 13.5px; color: #59656f; }
+    .sect .scroll { overflow-x: auto; }
+    #sect { display: block; width: 100%; min-width: 520px; height: auto; font-family: var(--font-mono); }
+    #sect .cur > * { stroke: #c3322c; stroke-width: .5; }
+    #sect .co circle { fill: #fff; stroke: #172027; stroke-width: .35; }
+    #sect .co text { font-family: var(--font-display); font-weight: 700; font-size: 4px; fill: #172027; text-anchor: middle; dominant-baseline: central; }
+    #sect .co line { stroke: #172027; stroke-width: .25; }
+    #sect .co.on circle { fill: #c3322c; stroke: #c3322c; }
+    #sect .co.on text { fill: #fff; }
+    #sect .co.on line { stroke: #c3322c; stroke-width: .35; }
+    #sect .dm line { stroke: #1f56c6; stroke-width: .3; }
+    #sect .dm text { font-size: 3.6px; font-weight: 600; fill: #1f56c6; paint-order: stroke; stroke: #fbfcfc; stroke-width: 1.1px; stroke-linejoin: round; }
+    .callouts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 4px 14px; font-size: 13.5px; }
+    .callouts li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+    .callouts .cn { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #172027; font-family: var(--font-display); font-weight: 700; font-size: 13px; }
+    .callouts .cur .cn { background: #c3322c; border-color: #c3322c; color: #fff; }
+    .callouts .later { opacity: .45; }
+    .callouts b { font-weight: 600; }
+    .steps-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .intro-p { margin: 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: start; }
+    .step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .step.active { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+    .step-head { width: 100%; min-height: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
+    .step-head .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--c); border: 2px solid var(--c); }
+    .step.active .step-head .n { background: var(--c); color: var(--panel); }
+    .step-head .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .02em; line-height: 1.1; }
+    .step-head .w { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); text-align: right; }
+    .step-body { padding: 0 14px 12px 48px; font-size: 14px; }
+    .step-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+    .step-body p { margin: 8px 0 0; font-size: 13.5px; }
+    .step-body .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .step-body .hold { background: var(--hold-f); border-left: 4px solid var(--hold); padding: 5px 8px; border-radius: 3px; }
+    .step-body b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 14.5px; margin-right: 4px; }
+    .step-body .hold b { color: var(--hold); }
+    </style>
+    <div class="lower">
+      <section class="sect" aria-labelledby="sectH">
+        <h2 id="sectH">Section at the frame <small>to scale · across the wires</small></h2>
+        <p class="sect-sub" id="sectSub"></p>
+        <div class="scroll"><svg id="sect" role="img" aria-label="To-scale section through the grille at the frame, built up to the current step. The numbered list below names each part." viewBox="-32 -16 154 72"></svg></div>
+        <ol class="callouts" id="callouts"></ol>
+      </section>
+      <section class="steps-col" aria-label="Steps">
+        <p class="intro-p" id="stepsIntro">Press play to watch the recess get formed and the grille go in, in order, or pick a step to see it on its own. Each step lists what the spec, the submittal and the manufacturer ask for. Colours show who does it.</p>
+        <ol class="steps" id="steps"></ol>
+      </section>
+    </div>
+  </main>
+
+  <style>
+  .compare { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 10px; }
+  .compare h2, .rfi summary { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: .02em; line-height: 1.1; margin: 0; }
+  .compare > p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; max-width: 95ch; }
+  .compare .scroll { overflow-x: auto; }
+  .compare table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13.5px; }
+  .compare th, .compare td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-top: 1px solid var(--line); }
+  .compare thead th { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .02em; border-top: 0; border-bottom: 2px solid var(--ink); line-height: 1.1; }
+  .compare thead th small { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+  .compare tbody th { font-weight: 600; width: 13%; }
+  .compare td:nth-child(2) { color: var(--muted); width: 19%; }
+  @media (max-width: 600px) {
+    .compare table { min-width: 0; }
+    .stack thead { display: none; }
+    .stack tr { display: grid; padding-block: 10px; border-top: 1px solid var(--line); }
+    .stack tbody th[scope="row"] { border: 0; padding: 0 0 4px; width: auto; font-family: var(--font-display); font-size: 17px; letter-spacing: .02em; }
+    .stack td { display: flow-root; border: 0; padding: 3px 0; padding-inline-start: 7.6em; width: auto !important; }
+    .stack td::before { content: attr(data-l); float: inline-start; width: 7.1em; margin-inline-start: -7.6em; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.6; color: var(--muted); white-space: normal; }
+  }
+  .st { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; vertical-align: 1px; }
+  .st.ok { background: var(--ok-f); color: var(--ok); }
+  .st.q { background: var(--q-f); color: var(--q); }
+  .st.x { background: var(--hold-f); color: var(--hold); }
+  .rfi { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 18px; }
+  .rfi summary { cursor: pointer; font-size: 22px; }
+  .rfi ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 7px; max-width: 98ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 18px; height: 11px; border-radius: 2px; background: var(--c); display: inline-block; }
+  .notes { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
+  /* video mode: stage only, full frame */
+  body.video { padding: 0; background: #000; }
+  body.video .page > :not(.bench), body.video .transport, body.video .lower, body.video .big-play { display: none !important; }
+  body.video .page { max-width: none; gap: 0; }
+  body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+  </style>
+  <section class="compare" aria-labelledby="cmpH">
+    <h2 id="cmpH">What's the same, what isn't</h2>
+    <p>Both suppliers price the same scope, the walk-off grilles in Vestibules 103 and 118. Read across a row to see where each grille stands against spec 12 48 16.</p>
+    <div class="scroll">
+      <table class="stack" id="cmp">
+        <thead>
+          <tr><th scope="col">Item</th><th scope="col">Spec 12 48 16 asks for</th><th scope="col">CS GridLine G6<small>specified · basis of design</small></th><th scope="col">Ten Plus 5/8″<small>tech sheet as marked up</small></th><th scope="col">Ten Plus SS280<small>typical detail FG-1</small></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Who makes it</th><td>Balco, Crowder, C/S or Pawling (2.1); GridLine G6 by CS or approved equal (2.3.9)</td><td><span class="st ok">✓ Meets</span>Construction Specialties, US</td><td><span class="st q">? Confirm</span>Hendrick's resistance-welded wedge wire, Ten Plus named as distributor. Hendrick's own copy of the sheet gives Carbondale PA, Elgin IL and Owensboro KY</td><td><span class="st q">? Confirm</span>Ten Plus drawing; maker not named</td></tr>
+          <tr><th scope="row">Stainless grade</th><td>Type 304</td><td><span class="st ok">✓ Meets</span>Type 304</td><td><span class="st q">? Confirm</span>304L circled (low-carbon 304)</td><td><span class="st ok">✓ Meets</span>Type 304</td></tr>
+          <tr><th scope="row">Grille depth</th><td>5/8″ [16] minimum</td><td><span class="st ok">✓ Meets</span>5/8″</td><td><span class="st ok">✓ Meets</span>5/8″ circled</td><td><span class="st ok">✓ Meets</span>1-1/8″ [29]</td></tr>
+          <tr><th scope="row">Surface wire</th><td>0.090″ × 0.150″ welded wires</td><td><span class="st ok">✓ Meets</span>Per spec (written around G6)</td><td><span class="st ok">✓ Meets</span>0.090″ (90V) circled</td><td><span class="st q">? Confirm</span>0.090″ in the notes, 2 mm (0.080″) in section A1</td></tr>
+          <tr><th scope="row">Slot / open area</th><td>0.145″ [3.7] spacing</td><td><span class="st ok">✓ Meets</span>0.145″</td><td><span class="st ok">✓ Meets</span>0.145″ · 61.7% open area</td><td><span class="st ok">✓ Meets</span>0.145″</td></tr>
+          <tr><th scope="row">Frame + recess</th><td>Manufacturer's standard frame (2.3.5); coordinate the recess (1.4)</td><td><span class="st ok">✓ Meets</span>Level-base frame · 25 mm depression (Addai, Sep 17)</td><td><span class="st ok">✓ Meets</span>3/4″ [19] frame · recess 19 mm minimum, so it fits a 25 mm pour</td><td><span class="st x">✗ Clash</span>1-1/4″ [32] frame · needs a 32 mm recess and a 1/4″ [6] joint, so it doesn't fit the 25 mm pour</td></tr>
+          <tr><th scope="row">Support under it</th><td>Vinyl cushion system, level bed (2.3.6)</td><td><span class="st ok">✓ Meets</span>Vinyl cushions on the bed</td><td><span class="st x">✗ Not shown</span>Bears on the grout bed; no cushion in the submittal</td><td><span class="st x">✗ Not shown</span>Bears on the pan; no cushion in the submittal</td></tr>
+          <tr><th scope="row">Drain pan</th><td>16 ga [1.52] galvanized, bottom coated (2.3.7)</td><td><span class="st ok">✓ Meets</span>Per spec</td><td><span class="st x">✗ Not shown</span>No pan in the submittal</td><td><span class="st q">? Confirm</span>"With pan"; gauge and material not stated</td></tr>
+          <tr><th scope="row">Hold-down</th><td>Not specified</td><td>Grid sits in the frame on the cushions</td><td>Hidden mounting tabs: 10-24 screw, stainless washer, lead anchor, 24″–36″ o.c.</td><td><span class="st q">? Confirm</span>Hidden hold-down anchors, "installed on site by G.C."</td></tr>
+          <tr><th scope="row">Frame anchors</th><td>Not specified</td><td>Per CS instructions</td><td>1/4″ flathead Tapcon, 1-1/4″ long (Hendrick)</td><td>Pre-drilled + countersunk for Tapcon (S.S. screw)</td></tr>
+          <tr><th scope="row">Wheel load</th><td>1000 lb [4.45 kN] per wheel (2.3.2)</td><td><span class="st ok">✓ Meets</span>Rolling-load tested to 1000 lb</td><td><span class="st q">? Confirm</span>Not stated for 5/8″ 90V</td><td><span class="st ok">✓ Meets</span>1000 lb minimum</td></tr>
+          <tr><th scope="row">Finish</th><td>No. 4, ASTM A480 (2.3.4)</td><td><span class="st ok">✓ Meets</span>Per spec</td><td><span class="st q">? Confirm</span>Not stated</td><td><span class="st q">? Confirm</span>Not stated</td></tr>
+          <tr><th scope="row">Flatness</th><td>Not specified</td><td>Not stated</td><td><span class="st q">? Confirm</span>0.125″ [3] standard flatness, all planes</td><td>Not stated</td></tr>
+          <tr><th scope="row">Tariff</th><td>n/a</td><td>US-made: Addai carries a 50% tariff on it (Sep 30, per CS bulletin Sep 9, 2026)</td><td colspan="2" data-l="Ten Plus, both">Ten Plus price "includes current tariffs" and may change (Addai, Nov 13 and Nov 20)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="rfi" open>
+    <summary>Settle before the pour</summary>
+    <ul>
+      <li><strong>Which Ten Plus grille.</strong> The marked-up tech sheet is a 5/8″ Hendrick grille in a 3/4″ frame. FG-1 is a 1-1/8″ SS280 in a 1-1/4″ frame. Get one picked in writing, with its recess depth, before the depression is formed.</li>
+      <li><strong>Depression depth.</strong> CS needs 25 mm (Addai, Sep 17). Ten Plus 5/8″ needs 19 mm minimum, so it still fits a 25 mm depression on shims and grout. SS280 needs 32 mm and doesn't fit 25 mm without grinding. If the pour can't wait, a 32 mm blockout keeps all three open: CS and Hendrick both allow building a deep recess back up with self-levelling grout.</li>
+      <li><strong>Load rating.</strong> Spec 2.3.2 wants 1000 lb per wheel. FG-1 states it; the Hendrick sheet gives nothing for 5/8″ 90V wire. Get it in writing for the support spacing they'll use.</li>
+      <li><strong>What the Ten Plus submittal leaves out.</strong> No vinyl cushion support (2.3.6), no 16 ga galvanized drain pan on the 5/8″ option (2.3.7), no finish stated (No. 4, 2.3.4), and 304L in place of Type 304. The architect accepts these in writing, or Ten Plus adds them.</li>
+      <li><strong>Flatness.</strong> The Hendrick sheet lists 0.125″ [3] standard flatness in all planes, and Hendrick's own site says welded wedge wire can come out wavy. Ask what they'll hold on a grille that has to sit flush with the floor.</li>
+      <li><strong>Hold-downs on FG-1.</strong> Note 3 says the hidden hold-down anchors are installed on site by the G.C. Unless Addai's price covers them, that's Matheson labour.</li>
+      <li><strong>FG-1 conflicts.</strong> The notes give a 0.090″ wire, section A1 shows 2 mm (0.080″). The notes also give the wire height as 3 mm (0.15″), but 0.15″ is 3.8 mm. Ask for a corrected sheet.</li>
+      <li><strong>Where it's made.</strong> The tech sheet is Hendrick's (Carbondale PA, Elgin IL, Owensboro KY), with Ten Plus as distributor, and the Ten Plus price says current tariffs are included. So "no tariff, it's a Canadian company" doesn't hold.</li>
+      <li><strong>Radiant loops.</strong> Kolostat's Level 1 layout (SD 66 R2) draws no loops inside Entrance Vestibule 103 or the staff vestibule (118); they stop at the vestibule walls. Check the as-installed photos before anchoring near those walls.</li>
+      <li><strong>Lead time.</strong> Addai quoted 12–15 weeks of production for CS (Sep 30); Kathy's Dec 7 note says 8–10 weeks. Either way the frames won't be here for the pour, so form a blockout, grout the frames in later, and protect the recess (spec 3.3.1).</li>
+    </ul>
+  </details>
+
+  <footer class="legend" aria-label="Legend">
+    <span style="--c: var(--mcl)"><i></i>MCL / Matheson (recess, protection)</span>
+    <span style="--c: var(--add)"><i></i>Addai West Flooring (frames, grout, grilles)</span>
+    <span style="--c: var(--hold)"><i></i>Hold / to confirm</span>
+  </footer>
+  <p class="notes">Schematic. One corner of a vestibule recess is drawn, cut on two faces so the layers show; the real recess sizes come from the approved layouts. Depths in the 3D view are drawn 3× so they read; the section is to scale. CS's build-up under the grid (shims, grout bed, cushions) is drawn generically: confirm it on CS's shop drawing. Support-bar spacing is drawn at 1″ for all three. Sources: spec 12 48 16; Addai West Flooring emails Jul–Nov 2026 and quote Nov 13, 2026; Ten Plus FG-1 (SS280, 2022) and the marked-up resistance-welded tech sheet; Hendrick entrance grille installation instructions; CS installer checklist and labour guide; CS tariff bulletin Sep 9, 2026; Kolostat SD 66 R2. Not a substitute for the approved shop drawings or the manufacturers' instructions.</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const VIDEO = !!window.__VIDEO;
+  if (VIDEO) document.body.classList.add("video");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ======================= geometry (mm): x across the vestibule, y up (0 = finished floor), z along the traffic
+  // One corner of the recess, cut at x = XC and z = ZC so the build-up shows on both faces.
+  const EX = 3, Y = v => v * EX;        // depths drawn 3x in 3D
+  const XC = 1400, ZC = 1050, RX0 = 260, RZ0 = 220, SLAB_B = -95;
+  const PITCH = 5.969, WIRE_W = 2.29, WIRE_H = 3.81, BAR_T = 1.78, BAR_P = 25.4;
+  // camera: target, yaw (0 = looking from +z), pitch, distance (mm)
+  const cv = (t, yaw, pitch, d) => { const y = yaw * Math.PI / 180, p = pitch * Math.PI / 180; return [[t[0] - Math.sin(y) * Math.cos(p) * d, t[1] + Math.sin(p) * d, t[2] + Math.cos(y) * Math.cos(p) * d], t]; };
+  const VW = {
+    wide: cv([RX0 + 430, -170, RZ0 + 400], -38, 31, 2350),
+    hi: cv([RX0 + 430, -150, RZ0 + 400], -30, 50, 2200),
+    corner: cv([RX0 + 150, Y(-14), RZ0 + 170], -40, 38, 1100),
+    front: cv([RX0 + 110, Y(-16), ZC - 40], -24, 17, 620),
+    anchor: cv([RX0 + 260, -90, ZC - 260], -32, 24, 1050),
+    frontW: cv([RX0 + 330, Y(-14), ZC - 60], -20, 24, 1250),
+    side: cv([XC - 40, Y(-16), RZ0 + 90], -78, 19, 640),
+    sideW: cv([XC - 60, Y(-14), RZ0 + 330], -72, 25, 1300)
+  };
+
+  // ======================= the three grilles
+  const SYS = [
+    { id: "cs-gridline", sheet: "SK-EG-01A", c: "add",
+      tag: "CS GridLine® G6 · specified<br>Vest 103 + 118 · spec 12 48 16",
+      intro: ["CS GridLine G6", "Specified · 25 mm depression · 9 steps"],
+      done: "CS GridLine G6, flush",
+      poster: ["CS GridLine G6 in a 25 mm depression: level-base frame, drain pan and grout bed, then vinyl cushions under a 5/8″ stainless grid, flush with the floor.", "Play it to see the 9 steps, from the blockout to the grid."],
+      posterRef: "Spec 12 48 16 · Addai Sep 17, 2026 · CS installer checklist",
+      sectSub: "CS GridLine G6 in the 25 mm depression. CS's frame and the build-up under the grid are drawn generically: confirm them on CS's shop drawing.",
+      aria: "3D cutaway of a CS GridLine G6 grille going into a 25 mm slab depression, step by step",
+      steps: [
+        { title: "Form the 25 mm depression", who: "Matheson", c: "mcl", dur: 10, cam: VW.wide,
+          lines: ["Block out Vest 103 + 118 in the pour, 25 mm deep (Addai, Sep 17)", "Size and location from CS's layout and field measurements", "Straight, smooth side walls; strip the blockout once it's cured"],
+          hold: "The depth waits on the product: CS needs 25 mm, Ten Plus SS280 needs 32 mm.",
+          ref: "Spec 12 48 16 §1.4, §1.7 · Addai email Sep 17 · Kathy Dec 7" },
+        { title: "Check the recess", who: "Matheson + Addai", c: "mcl", dur: 8, cam: VW.hi,
+          lines: ["Clean, dry, flat and smooth: grind the high spots, grout the low ones", "Same depth everywhere, and right for GridLine G6", "Width, length and both diagonals checked before the frame comes"],
+          ref: "Spec §3.1 · CS installer checklist" },
+        { title: "Set the level-base frame", who: "Addai", c: "add", dur: 9, cam: VW.corner,
+          lines: ["Level-base frame: the frame CS lists for GridLine G6", "Single lengths; hairline joints pinned straight", "Shimmed flush with the finished floor; plumb, square and braced"],
+          ref: "Spec §2.3.5, §2.4.2 · CS installer resource center" },
+        { title: "Anchor the frame", who: "Addai", c: "add", dur: 8, cam: VW.anchor,
+          lines: ["Anchors through the frame's base leg into the slab", "Recheck flush, plumb and square as they go in", "Kolostat's Level 1 layout draws no radiant loops in either vestibule"],
+          hold: "Check the as-installed loop photos before drilling near the vestibule walls.",
+          ref: "CS installation instructions · Kolostat SD 66 R2" },
+        { title: "Set the drain pan", who: "Addai", c: "add", dur: 7, cam: VW.wide,
+          lines: ["16 ga [1.52] galvanized steel pan, bottom coated", "Shimmed and anchored inside the frame", "An outlet only where the drawings show a drain"],
+          hold: "Spec 2.3.7 wants a drain pan: confirm how CS fits it in the 25 mm.",
+          ref: "Spec §2.3.7, §3.1.2" },
+        { title: "Grout the bed", who: "Addai", c: "add", dur: 9, cam: VW.frontW,
+          lines: ["Waterproof self-levelling grout, mixed wet so it runs under the pan", "Screeded off the frame's base legs: smooth and level", "Gap between frame and slab grouted flush; full cure before the grids"],
+          ref: "Level-base frame method · CS installer checklist" },
+        { title: "Protect the recess", who: "Matheson", c: "mcl", dur: 7, cam: VW.wide,
+          lines: ["Plywood or fiberboard filler in the recess", "Plywood over the frames as protective flooring", "Kept in place until construction traffic ends"],
+          ref: "Spec §3.3.1" },
+        { title: "Vinyl cushions", who: "Addai", c: "add", dur: 7, cam: VW.hi,
+          lines: ["Protection off, bed vacuumed", "CS's vinyl cushion supports laid on the level bed", "They carry the grid so it sits flush and doesn't rock"],
+          ref: "Spec §2.3.6" },
+        { title: "Lay the GridLine G6 grids", who: "Addai", c: "add", dur: 10, cam: VW.wide,
+          lines: ["5/8″ Type 304, 0.090″ × 0.150″ wires at 0.145″, No. 4 finish", "Wires across the traffic; joints symmetrical, out of the traffic lanes", "Flush with frame and floor, doors still clear, 1000 lb per wheel"],
+          ref: "Spec §2.3.2–2.3.4, §2.4.1, §3.2.1" }
+      ],
+      list: [
+        ["Matheson blocks out the grille recesses at Vestibules 103 and 118 in the slab pour. Addai's Sep 17 email gives 25 mm as the depression depth for the CS product.", "Size and location come from CS's approved layout and field measurements (spec 1.4 asks for the recesses to be coordinated, 1.7 for field measurements on the shop drawings).", "Form straight, smooth side walls: the frame lines up off them. Strip the blockout once the concrete has cured.", "Kathy, Dec 7: the frames won't be here in time to cast in, with an 8–10 week lead time. A formed blockout means the pour doesn't wait for them."],
+        ["Free of debris and moisture.", "Flat and smooth: grind the high spots flush and bring low spots up with grout. Self-levelling grout can also raise a recess that came out too deep.", "Depth the same everywhere and right for GridLine G6.", "Width, length and both diagonals checked against the layout; side walls straight and smooth. Spec 3.1: go ahead only once anything wrong is fixed."],
+        ["CS lists only level-base frames for GridLine G6.", "Frame members in single lengths where they fit, otherwise the fewest pieces, with hairline joints spliced by straight connecting pins (spec 2.4.2).", "Set it centred in the recess and shim it so the top is flush with the finished floor and the flooring around it (spec 3.2.1).", "Plumb and square, braced if needed so it stays square while the grout goes in."],
+        ["Anchor the frame through its base leg once it's shimmed, plumb and square. Use the anchors and spacing in CS's instructions.", "Recheck the top against the finished floor as the anchors go in.", "Kolostat's Level 1 radiant layout (SD 66 R2) draws no loops inside Entrance Vestibule 103 or the staff vestibule (118): they stop at the vestibule walls. Check the as-installed photos before drilling near those walls."],
+        ["Manufacturer's standard drain pan, 1.52 mm (16 ga) galvanized steel sheet, with the bottom coated as the manufacturer recommends (spec 2.3.7).", "Shim and anchor it inside the frame.", "Spec 3.1.2 asks for any drain roughing-in to be checked before the pan goes in. Add an outlet only where the drawings show a drain."],
+        ["Clean the recess of dirt, oily film and debris.", "Waterproof self-levelling grout, mixed wet so it flows back under the pan.", "Pour and level it using the frame's base legs inside the opening as screed points. It has to be smooth and level, or the grid won't sit right and becomes a trip hazard.", "Grout the gap between the frame and the concrete, finished flush with the slab, and let it cure fully before the grids go in."],
+        ["Spec 3.3.1: once the frames are in, fill the recess with temporary plywood or fiberboard and cover the frames with plywood protective flooring.", "Keep it there until construction traffic has ended and the project is near Substantial Performance.", "The grids go in last."],
+        ["Lift the protection and vacuum the bed.", "Lay the manufacturer's standard vinyl cushion support system on the level bed (spec 2.3.6), at CS's spacing.", "The cushions carry the grid evenly, so it sits flush and quiet without rocking."],
+        ["GridLine G6: Type 304 stainless, 5/8″ [16] deep, electronically welded 0.090″ × 0.150″ wires spaced 0.145″ apart, No. 4 finish (spec 2.3.3, 2.3.4).", "Wires run across the traffic. Sections are as large as CS allows for lifting out to clean, with any joints placed symmetrically and out of the main traffic lanes (spec 2.4.1).", "Tops flush with the frame and the adjoining floor, at the height that cleans best, with clearance for any door that swings over it (spec 3.2.1).", "Rated for 1000 lb [4.45 kN] per wheel (spec 2.3.2). CS budgets about 10 hours per 100 ft² to install GridLine on level-base frames, material only."]
+      ],
+      build: buildCS, sect: sectCS, posterCam: VW.wide },
+
+    { id: "tenplus-5-8", sheet: "SK-EG-01B", c: "ten",
+      tag: "Ten Plus 5/8″ · as marked up<br>Hendrick resistance-welded · Vest 103 + 118",
+      intro: ["Ten Plus 5/8″ grille", "As marked up · 3/4″ frame · 10 steps"],
+      done: "Ten Plus 5/8″, screwed down",
+      poster: ["The marked-up Ten Plus option: a 5/8″ Hendrick wedge-wire grille in a 3/4″ frame on a grout bed, held down by hidden tabs, shown in the 25 mm depression planned for CS.", "Play it to see the 10 steps, from the blockout to the plywood cover."],
+      posterRef: "Ten Plus tech sheet markup · Hendrick installation instructions",
+      sectSub: "Ten Plus 5/8″ (Hendrick, as marked up) in the 25 mm depression planned for CS. It needs 19 mm minimum, so the frame sits on about 6 mm of shims and grout.",
+      aria: "3D cutaway of the Ten Plus 5/8 inch grille going into the slab depression on a grout bed with hidden mounting tabs, step by step",
+      steps: [
+        { title: "Form the recess", who: "Matheson", c: "mcl", dur: 10, cam: VW.wide,
+          lines: ["At least grille + frame deep: 3/4″ [19]. Shown in the 25 mm pour planned for CS", "Size: the grille unit plus 1/16″ [1.6] each side", "Frame tops flush with the finished floor; strip forms after cure"],
+          hold: "Ten Plus also sent FG-1 at 1-1/4″ [32]. Confirm which grille before the pour.",
+          ref: "Hendrick installation instructions · Ten Plus tech sheet markup" },
+        { title: "Check + clean the recess", who: "Matheson + Addai", c: "mcl", dur: 7, cam: VW.hi,
+          lines: ["Flat and smooth: grind the high spots, grout the low ones", "Same depth throughout; width, length and diagonals per the layout", "Dirt, oily film and debris out"],
+          ref: "Hendrick · CS checklist · spec §3.1" },
+        { title: "Set the 3/4″ frame", who: "Addai", c: "add", dur: 9, cam: VW.corner,
+          lines: ["Level-base frame, ends mitered, pre-drilled and countersunk", "Set round the recess, shimmed up to the finished floor: about 6 mm here", "Finished-floor height, plumb and square checked before fastening"],
+          ref: "Hendrick · tech sheet: frame will be 3/4″" },
+        { title: "Anchor the frame", who: "Addai", c: "add", dur: 8, cam: VW.anchor,
+          lines: ["1/4″ flathead Tapcon, 1-1/4″ long, through the countersunk holes", "Height and square rechecked as they go in", "Kolostat's Level 1 layout draws no radiant loops in either vestibule"],
+          hold: "Check the as-installed loop photos before drilling near the vestibule walls.",
+          ref: "Hendrick · Kolostat SD 66 R2" },
+        { title: "Pour the grout bed", who: "Addai", c: "add", dur: 9, cam: VW.frontW,
+          lines: ["Waterproof self-levelling grout with acrylic fortifier", "Flush with the top of the frame's base leg, screeded off the legs", "Smooth and level, or the grille rocks; dry fully before grilles"],
+          ref: "Hendrick grout step" },
+        { title: "Protect the recess", who: "Matheson", c: "mcl", dur: 6, cam: VW.wide,
+          lines: ["Plywood or fiberboard filler in the recess", "Plywood over the frame until construction traffic ends", "Grilles go in near Substantial Performance"],
+          ref: "Spec §3.3.1" },
+        { title: "Test-fit the grilles", who: "Addai", c: "add", dur: 9, cam: VW.wide,
+          lines: ["Each section in its place per the shop drawing, evenly spaced", "Wires and supports line up across the joints", "Any cut needs Hendrick's OK; keep the stainless off carbon steel"],
+          hold: "The 5/8″ 90V sheet gives no load rating: get 1000 lb per wheel in writing.",
+          ref: "Hendrick · spec §2.3.2, §2.4.1" },
+        { title: "Mark + set lead anchors", who: "Addai", c: "add", dur: 9, cam: VW.hi,
+          lines: ["Each hidden-tab fastener spot marked on the grout bed", "Sections lifted out", "A lead anchor drilled in at every mark"],
+          ref: "Hendrick · tech sheet: hidden mounting tab system" },
+        { title: "Screw the grilles down", who: "Addai", c: "add", dur: 9, cam: VW.corner,
+          lines: ["Grilles back in; 10-24 button-head screw + stainless washer per tab", "1/8″ hex key down between the surface wires", "All started, then snugged from the centre out in a circle"],
+          ref: "Hendrick hidden mounting tab steps" },
+        { title: "Cover it", who: "Matheson", c: "mcl", dur: 7, cam: VW.wide,
+          lines: ["Plywood over the installed grille until jobsite work is done", "Top flush with the frame and the floor", "Doors that swing over it still clear"],
+          ref: "Hendrick protection · spec §3.2.1" }
+      ],
+      list: [
+        ["Hendrick: form a recess at least the grating height plus the frame thickness deep, 3/4″ [19] for this 5/8″ grille in its 3/4″ frame (\"frame will be 3/4″\" on the markup).", "Make it the overall size of the unit plus 1/16″ [1.6] on all sides, with the frame tops flush with the finished floor. Strip the forms once the concrete has cured.", "Drawn here in the 25 mm depression planned for CS: the 5/8″ option still fits it, sitting on about 6 mm of shims and grout.", "Ten Plus also sent FG-1, a 1-1/8″ grille in a 1-1/4″ frame that needs 32 mm. Settle which one before the pour."],
+        ["Free of debris and moisture, flat and smooth: grind high spots flush, raise low spots with grout.", "Same depth throughout; width, length and diagonals checked against the layout.", "Clean the recess of dirt, oily film and debris before the frame goes in."],
+        ["Assemble the level-base frame: its ends are mitered, pre-drilled and countersunk for quick assembly.", "Set it round the perimeter of the recess and shim it up to finished-floor height (about 6 mm in a 25 mm depression).", "Before fastening, check the finished-floor height and that the frame is plumb and square."],
+        ["Anchor the frame with 1/4″ flathead Tapcon screws; Hendrick recommends 1-1/4″ long.", "Recheck height and square as the screws go in.", "Kolostat's Level 1 radiant layout (SD 66 R2) draws no loops inside Entrance Vestibule 103 or the staff vestibule (118). Check the as-installed photos before drilling near the vestibule walls."],
+        ["Waterproof self-levelling grout: Quikrete #1585 with #8610 acrylic fortifier, or Vinylcrete with acrylic fortifier.", "Bring it up flush with the top of the frame's base leg, using the legs inside the opening as screed points.", "It has to be smooth and level, for the grille to line up and to avoid a trip hazard. Let it dry fully before the grilles go in."],
+        ["Spec 3.3.1: plywood or fiberboard filler in the recess and plywood over the frame.", "Keep it until construction traffic has ended and the job is near Substantial Performance."],
+        ["Test-fit every section at its location on the shop drawings: evenly spaced within the frame and to the sections beside it.", "Wires and supports have to line up across the joints.", "Don't modify a grille without Hendrick's approval or the warranty goes. If a cut is approved: grinder with a new wafer wheel (CGW 6 × .045 × 7/8), and deburr every bar and support end.", "Once out of the crates, the stainless must not touch carbon steel."],
+        ["With the sections lined up, mark every fastener location of the hidden mounting tabs on the grouted bed. Ten Plus's sheet puts the mounting areas 24″–36″ on centre.", "Lift the sections out.", "Drill at every mark and set the lead anchors in the grouted bed."],
+        ["Set the grilles back and fasten each tab with the 10-24 button-head cap screw and stainless washer supplied. Tape the screws to the back of the bracket to hold them if needed.", "Reach them with a 1/8″ hex key between the surface wires.", "Start every screw first, then snug them all from the centre outward in a circular pattern, one section at a time."],
+        ["Hendrick: cover the installed grille with plywood until the jobsite work is finished.", "Top flush with the frame and the adjoining floor (spec 3.2.1).", "Check clearance under any door that swings over it."]
+      ],
+      build: buildTP, sect: sectTP, posterCam: VW.wide },
+
+    { id: "tenplus-ss280", sheet: "SK-EG-01C", c: "ten",
+      tag: "Ten Plus SS280 · FG-1 typical detail<br>Vest 103 + 118 · spec 12 48 16",
+      intro: ["Ten Plus SS280", "FG-1 detail · 32 mm recess · 9 steps"],
+      done: "Ten Plus SS280, sealed",
+      poster: ["Ten Plus SS280 per typical detail FG-1: a 1-1/8″ grille on a pan in a 1-1/4″ stainless frame, hidden hold-downs, and backer rod and sealant in a 1/4″ joint. It needs a 32 mm recess.", "Play it to see the 9 steps."],
+      posterRef: "Ten Plus FG-1 notes and sections A1, A2, B1, B2",
+      sectSub: "Ten Plus SS280 per FG-1, in a 32 mm recess: 7 mm deeper than the 25 mm planned for CS.",
+      aria: "3D cutaway of the Ten Plus SS280 grille going into a 32 millimetre recess with a pan and hidden hold-downs, step by step",
+      steps: [
+        { title: "Form the 1-1/4″ recess", who: "Matheson", c: "mcl", dur: 10, cam: VW.wide,
+          lines: ["1-1/4″ [32] deep: FG-1's frame depth", "Size: the frame plus a 1/4″ [6] perimeter joint each side", "7 mm deeper than the 25 mm planned for CS"],
+          hold: "Poured at 25 mm, SS280 won't fit without grinding 7 mm out of the slab.",
+          ref: "Ten Plus FG-1 sections A1, B1" },
+        { title: "Check the recess", who: "Matheson + Addai", c: "mcl", dur: 7, cam: VW.hi,
+          lines: ["FG-1: grilles completely and uniformly supported by the slab", "So the recess floor itself has to be flat: no grout bed is drawn", "Depth, width, length and diagonals per the layout"],
+          ref: "FG-1 notes · spec §3.1" },
+        { title: "Set the frame", who: "Addai", c: "add", dur: 8, cam: VW.corner,
+          lines: ["Type 304 stainless angle frame, 1-1/4″ [32] deep", "Top flush with the finished floor", "The 1/4″ [6] joint to the slab held all round"],
+          ref: "FG-1 notes, sections A1 + B1" },
+        { title: "Screw the frame down", who: "Addai", c: "add", dur: 8, cam: VW.anchor,
+          lines: ["Frame comes pre-drilled and countersunk for Tapcon anchors", "Stainless screws into the slab, heads flush", "Kolostat's Level 1 layout draws no radiant loops in either vestibule"],
+          ref: "FG-1 notes + A1 · Kolostat SD 66 R2" },
+        { title: "Lay the pan", who: "Addai", c: "add", dur: 7, cam: VW.wide,
+          lines: ["FG-1 says \"with pan\" and draws it on the recess floor", "Gauge and material aren't stated", "Spec 2.3.7 wants 16 ga galvanized with a coated bottom"],
+          hold: "Confirm the pan meets spec 2.3.7.",
+          ref: "FG-1 notes · spec §2.3.7" },
+        { title: "Hold-down anchors", who: "Matheson (G.C.)", c: "mcl", dur: 8, cam: VW.corner,
+          lines: ["Hidden hold-down anchors about 2″ [50] in from the frame", "FG-1 note 3: installed on site by the G.C.", "How they lock the grille isn't shown on FG-1"],
+          hold: "That's Matheson labour unless Addai's price covers it.",
+          ref: "FG-1 note 3, section B1" },
+        { title: "Protect the recess", who: "Matheson", c: "mcl", dur: 6, cam: VW.wide,
+          lines: ["Plywood or fiberboard filler in the recess", "Plywood over the frame until construction traffic ends", "Grilles go in near Substantial Performance"],
+          ref: "Spec §3.3.1" },
+        { title: "Drop in the grilles", who: "Addai", c: "add", dur: 10, cam: VW.sideW,
+          lines: ["1-1/8″ [29] sections: 0.090″ wire, 0.145″ slot", "0.070″ × 1″ support bars at 1″ [25] o.c., welded to the wires", "Wires across the traffic; sections butt at the joints and lock down"],
+          hold: "FG-1 shows 0.080″ wire in section A1 and 0.090″ in the notes. Confirm.",
+          ref: "FG-1 notes 1–2, sections A1, A2, B2" },
+        { title: "Seal the perimeter", who: "Addai", c: "add", dur: 8, cam: VW.frontW,
+          lines: ["Backer rod into the 1/4″ [6] joint", "Sealant over it, flush with the floor", "Rated for 1000 lb wheel loads (FG-1)"],
+          ref: "FG-1 sections A1, B1" }
+      ],
+      list: [
+        ["FG-1's frame is 1-1/4″ [32] deep, so the recess is too.", "Size it to the frame's outside dimensions plus the 1/4″ [6] perimeter opening FG-1 shows on every side.", "That is 7 mm deeper than the 25 mm depression planned for CS. Poured at 25 mm, SS280 only fits after grinding the slab down."],
+        ["FG-1: grilles must be completely and uniformly supported by the slab below. No grout bed is drawn, so the recess floor itself has to come out flat.", "Grind high spots flush and raise low spots with grout.", "Depth the same everywhere; width, length and diagonals per the layout."],
+        ["Type 304 stainless angle frame, 32 mm [1-1/4″] deep, set with its top flush with the finished floor.", "Keep the 1/4″ [6] joint to the slab edge all round: it takes the backer rod and sealant at the end."],
+        ["The frame comes pre-drilled and countersunk for Tapcon anchors (FG-1 notes, section A1 shows a stainless screw).", "Heads finish flush in the countersinks.", "Kolostat's Level 1 radiant layout (SD 66 R2) draws no loops inside Entrance Vestibule 103 or the staff vestibule (118). Check the as-installed photos before drilling near those walls."],
+        ["FG-1 says \"with pan\" and draws it on the recess floor inside the frame, under the grille.", "It doesn't give the pan's gauge or material. Spec 2.3.7 asks for 16 ga [1.52] galvanized steel with the bottom coated."],
+        ["Hidden hold-down anchors sit about 2″ [50] in from the outside of the frame (section B1).", "FG-1 note 3: hidden hold-down anchors installed on site by the G.C. Unless Addai's price includes them, that's Matheson's labour and material.", "FG-1 doesn't show how the anchor engages the grille: get Ten Plus's install sheet."],
+        ["Spec 3.3.1: plywood or fiberboard filler in the recess and plywood over the frame.", "Keep it until construction traffic has ended and the job is near Substantial Performance."],
+        ["SS280 sections, 1-1/8″ [29] deep (28 mm in the sections): 0.090″ wide wedge wire with a 0.145″ [3.7] slot (note 1).", "0.070″ × 1″ stainless support bars at 1″ [25] on centre, welded to the wire (note 2).", "Wires across the traffic. Sections butt at the joints (section A2) and lock to the hidden hold-downs.", "FG-1's section A1 labels the wire 2 mm (0.080″), and the notes give its height as 3 mm (0.15″), which is really 3.8 mm. Get a corrected sheet."],
+        ["Backer rod into the 1/4″ [6] perimeter joint, then sealant over it, finished flush.", "FG-1: the system takes a 1000 lb minimum wheel load.", "Check clearance under any door that swings over the grille (spec 3.2.1)."]
+      ],
+      build: buildSS, sect: sectSS, posterCam: VW.wide }
+  ];
+
+  // ======================= math
+  const M = {
+    I() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    T(x, y, z) { const m = M.I(); m[12] = x; m[13] = y; m[14] = z; return m; },
+    S(x, y, z) { const m = M.I(); m[0] = x; m[5] = y; m[10] = z; return m; },
+    RY(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+    persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), m = new Float32Array(16); m[0] = t / a; m[5] = t; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; },
+    ortho(l, r, b, t, n, f) { const m = M.I(); m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n); m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n); return m; },
+    look(e, t, u) {
+      let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+      let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      const m = new Float32Array(16);
+      m[0] = xx; m[1] = yx; m[2] = zx; m[4] = xy; m[5] = yy; m[6] = zy; m[8] = xz; m[9] = yz; m[10] = zz;
+      m[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); m[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); m[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); m[15] = 1;
+      return m;
+    },
+    xf(m, p) { const x = p[0], y = p[1], z = p[2]; const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w]; }
+  };
+
+  // ======================= state shared by the scene builders
+  let STEPS = [], LIST = [], starts = [], TOTAL = 1, SYSI = 0;
+  let groups = [], objs = [], labels = [], dims = [], site = null;
+  const CAM_T = 1.7, INTRO_T = 2.8;
+
+  // ======================= timeline + groups
+  const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, inout: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    back: t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+  const tr = (s, a, b, p, f, t, e) => ({ s, a, b, p, f, t, e: e || "out" });
+  function grp(name, tracks, o) {
+    o = o || {};
+    const g = { name, tracks: (tracks || []).slice().sort((u, v) => (starts[u.s] + u.a) - (starts[v.s] + v.a)), pivot: o.pivot || [0, 0, 0], st: {} };
+    groups.push(g); return g;
+  }
+  function box(g, x0, y0, z0, x1, y1, z1, col, o) {
+    o = o || {};
+    const ob = { g, p: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], s: [Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)], col, mat: o.mat || 0,
+      a: o.a == null ? 1 : o.a, edge: o.edge == null ? 0.62 : o.edge, shadow: o.shadow !== false, em: o.em || 0, emc: o.emc || [1, 1, 1] };
+    objs.push(ob); return ob;
+  }
+  function val(g, prop, T, def) {
+    let v, found = false;
+    for (const k of g.tracks) {
+      if (k.p !== prop) continue;
+      found = true;
+      const A = starts[k.s] + k.a, B = starts[k.s] + k.b;
+      if (T < A) { if (v === undefined) v = k.f; break; }
+      if (T >= B) { v = k.t; continue; }
+      v = k.f + (k.t - k.f) * EASE[k.e]((T - A) / (B - A));
+      break;
+    }
+    return found ? v : def;
+  }
+  const dropIn = (s, a, b, dy, e) => [tr(s, a, b, "ty", dy, 0, e || "out"), tr(s, a, a + .2, "op", 0, 1, "lin")];
+  const slideIn = (s, a, b, dx, dz) => [tr(s, a, b, "tx", dx || 0, 0, "out"), tr(s, a, b, "tz", dz || 0, 0, "out"), tr(s, a, a + .25, "op", 0, 1, "lin")];
+  const popIn = (s, a, b) => [tr(s, a, b, "sc", 0.001, 1, "back"), tr(s, a, a + .06, "op", 0, 1, "lin")];
+  const fadeIn = (s, a, b) => [tr(s, a, b, "op", 0, 1, "lin")];
+  const growIn = (s, a, b, ax) => [tr(s, a, b, ax, 0.001, 1, "inout"), tr(s, a, a + .06, "op", 0, 1, "lin")];
+  const liftOut = (s, a, b, dy) => [tr(s, a, b, "ty", 0, dy || 450, "in"), tr(s, a + (b - a) * .55, b, "op", 1, 0, "lin")];
+  const spinIn = (s, a, b, dy) => [tr(s, a, b, "ty", dy, 0, "out"), tr(s, a, b, "ry", 1080, 0, "out"), tr(s, a, a + .2, "op", 0, 1, "lin")];
+
+  // colours (0..1)
+  const C = {
+    conc: [0.76, 0.76, 0.74], board: [0.66, 0.50, 0.32], ply: [0.80, 0.66, 0.44], fiber: [0.60, 0.52, 0.42], grout: [0.62, 0.63, 0.62],
+    ss: [0.80, 0.82, 0.84], ssD: [0.60, 0.62, 0.65], chrome: [0.86, 0.88, 0.90], galv: [0.70, 0.74, 0.77], alu: [0.84, 0.85, 0.86],
+    shim: [0.93, 0.74, 0.20], tapcon: [0.20, 0.38, 0.75], lead: [0.47, 0.48, 0.50], vinyl: [0.13, 0.14, 0.15], mark: [0.85, 0.16, 0.12],
+    green: [0.25, 0.75, 0.55], backer: [0.56, 0.60, 0.64], seal: [0.22, 0.23, 0.24], plate: [0.16, 0.17, 0.18], dark: [0.24, 0.26, 0.28]
+  };
+
+  // ======================= shared builders
+  // slab below the recess floor, the pour around the blockout, and the blockout itself
+  // see-through slab while the anchors go in, so the embedment shows
+  function xray(s) {
+    const dur = STEPS[s].dur;
+    for (const g of [site, pourG]) { g.tracks.push(tr(s, .2, 1.0, "op", 1, .34, "inout"), tr(s, dur - 1.1, dur - .3, "op", .34, 1, "inout")); g.tracks.sort((u, v) => (starts[u.s] + u.a) - (starts[v.s] + v.a)); }
+  }
+  let pourG = null;
+  function slabAndPour(D) {
+    site = grp("site");
+    box(site, 0, Y(SLAB_B), 0, XC, Y(-D), ZC, C.conc, { mat: 1, edge: 0 });
+    const pour = pourG = grp("pour", growIn(0, 1.5, 5.2, "gy"), { pivot: [0, Y(-D), 0] });
+    box(pour, 0, Y(-D), 0, RX0, 0, ZC, C.conc, { mat: 1, edge: 0 });
+    box(pour, RX0, Y(-D), 0, XC, 0, RZ0, C.conc, { mat: 1, edge: 0 });
+    const bo = grp("blockout", [...fadeIn(0, .3, 1.0), ...liftOut(0, 6.6, 7.8, 520)]);
+    box(bo, RX0 + 1, Y(-D), RZ0 + 1, XC, Y(5), ZC, C.board, { edge: .5 });
+  }
+  // depth pucks + a straightedge on the recess floor
+  function checkKit(s, D) {
+    const pts = [[RX0 + 170, RZ0 + 150], [RX0 + 640, RZ0 + 190], [RX0 + 300, RZ0 + 580], [RX0 + 880, RZ0 + 640]];
+    pts.forEach(([x, z], k) => {
+      const g = grp("chk" + k, [...popIn(s, 1.0 + k * .35, 1.5 + k * .35), tr(s + 1, .1, .6, "op", 1, 0, "lin")], { pivot: [x, Y(-D), z] });
+      box(g, x - 28, Y(-D), z - 28, x + 28, Y(-D) + 6, z + 28, C.green, { edge: 0, shadow: false, em: .9, emc: C.green });
+    });
+    const se = grp("straightedge", [...slideIn(s, 3.0, 4.4, 0, -380), ...liftOut(s, 6.0, 7.0, 260)]);
+    box(se, RX0 + 60, Y(-D), RZ0 + 340, XC - 40, Y(-D) + 26, RZ0 + 375, C.alu, { mat: 6, edge: .5 });
+    return pts;
+  }
+  // level-base / angle frame along the back wall and the left wall
+  function frames(s, a, f) {
+    const xo = RX0 + f.g, zo = RZ0 + f.g;
+    const gB = grp("frameB", dropIn(s, a, a + 1.4, 420)), gL = grp("frameL", dropIn(s, a + .5, a + 1.9, 420));
+    box(gB, xo, Y(f.fb), zo, XC, 0, zo + 3, C.ss, { mat: 6, edge: .55 });
+    box(gB, xo, Y(f.fb), zo, XC, Y(f.leg), zo + f.lw, C.ss, { mat: 6, edge: .55 });
+    box(gL, xo, Y(f.fb), zo, xo + 3, 0, ZC, C.ss, { mat: 6, edge: .55 });
+    box(gL, xo, Y(f.fb), zo, xo + f.lw, Y(f.leg), ZC, C.ss, { mat: 6, edge: .55 });
+  }
+  function shims(s, a, f, D) {
+    const xo = RX0 + f.g, zo = RZ0 + f.g; let k = 0;
+    for (let x = xo + 130; x < XC - 50; x += 300, k++) { const g = grp("shB" + k, popIn(s, a + k * .14, a + .45 + k * .14), { pivot: [x, Y(-D), zo + 18] }); box(g, x - 20, Y(-D), zo + 4, x + 20, Y(f.fb), zo + 32, C.shim, { edge: .45 }); }
+    for (let z = zo + 170; z < ZC - 50; z += 300, k++) { const g = grp("shL" + k, popIn(s, a + k * .14, a + .45 + k * .14), { pivot: [xo + 18, Y(-D), z] }); box(g, xo + 4, Y(-D), z - 20, xo + 32, Y(f.fb), z + 20, C.shim, { edge: .45 }); }
+  }
+  // countersunk screws through the frame's base leg
+  function frameScrews(s, a, f, col) {
+    const xo = RX0 + f.g, zo = RZ0 + f.g, m = Math.round(f.lw * .55), P = [];
+    for (let x = xo + 270; x < XC - 60; x += 450) P.push([x, zo + m]);
+    for (let z = zo + 240; z < ZC - 60; z += 450) P.push([xo + m, z]);
+    P.forEach(([x, z], k) => {
+      const t0 = a + k * .45, g = grp("fs" + k, spinIn(s, t0, t0 + 1.1, Y(16)), { pivot: [x, 0, z] });
+      box(g, x - 5.5, Y(f.leg) - 2, z - 5.5, x + 5.5, Y(f.leg) + .7, z + 5.5, C.chrome, { mat: 6, edge: .5 });
+      box(g, x - 3.2, Y(f.leg - 31.75), z - 3.2, x + 3.2, Y(f.leg) - 2, z + 3.2, col, { edge: .3 });
+    });
+    return P;
+  }
+  // temporary protection: filler in the recess + plywood over the frames; lifted off at the start of the next step
+  function protect(s, a, bedTop, inner) {
+    const f1 = grp("fill", [...slideIn(s, a, a + 1.3, -1500, 0), ...liftOut(s + 1, .2, 1.1, 420)]);
+    box(f1, inner, Y(bedTop) + .5, inner - RX0 + RZ0, XC, Y(-2), ZC, C.fiber, { edge: .45 });
+    const f2 = grp("ply", [...slideIn(s, a + 1.0, a + 2.3, -1500, 0), ...liftOut(s + 1, .1, 1.0, 520)]);
+    box(f2, RX0 - 140, 0, RZ0 - 140, XC, 12, ZC, C.ply, { edge: .5 });
+  }
+  // a welded wedge-wire grille section: support bars along z, wedge wires along x
+  function grille(g, x0, x1, z0, z1, gD) {
+    const bars = [];
+    // the shadowed bed seen down the slots; fades with the wire tops to one grey from far away (no moire)
+    box(g, x0, Y(-gD) + .4, z0, x1, Y(-gD) + 1.2, z1, [0.26, 0.27, 0.29], { mat: 7, edge: 0, shadow: false });
+    for (let x = x0 + 5; x <= x1 - BAR_T - 1; x += BAR_P) { box(g, x, Y(-gD), z0, x + BAR_T, Y(-WIRE_H), z1, C.ssD, { mat: 6, edge: 0, shadow: false }); bars.push(x); }
+    for (let z = z0 + 1; z + WIRE_W <= z1; z += PITCH) {
+      box(g, x0, Y(-1.5), z, x1, 0, z + WIRE_W, C.ss, { mat: 7, edge: 0, shadow: false });
+      box(g, x0, Y(-WIRE_H), z + .55, x1, Y(-1.5), z + WIRE_W - .55, C.ssD, { mat: 6, edge: 0, shadow: false });
+    }
+    return bars;
+  }
+  // the gap between two support bars nearest to x
+  const between = (bars, x) => { let best = bars[0]; for (const b of bars) if (Math.abs(b + BAR_P / 2 - x) < Math.abs(best + BAR_P / 2 - x)) best = b; return [best + BAR_T + .4, best + BAR_P - .4]; };
+
+  // ======================= CS GridLine G6
+  function buildCS() {
+    const D = 25, f = { g: 3, fb: -23, leg: -20, lw: 38 }, in0 = RX0 + 6;
+    slabAndPour(D);
+    const pts = checkKit(1, D);
+    shims(2, .4, f, D);
+    frames(2, 1.4, f);
+    const fs = frameScrews(3, .8, f, C.tapcon); xray(3);
+    const pan = grp("pan", dropIn(4, .6, 2.2, 320));
+    box(pan, in0 + 1, Y(-20), RZ0 + 7, XC, Y(-18.48), ZC, C.galv, { mat: 6, edge: .5 });
+    const gr = grp("grout", growIn(5, .8, 4.6, "gx"), { pivot: [RX0, 0, 0] });
+    box(gr, in0, Y(-D) + .3, RZ0 + 6, XC, Y(-20.05), ZC, C.grout, { mat: 1, edge: .25 });
+    const gg = grp("groutGap", growIn(5, 4.6, 6.0, "gy"), { pivot: [0, Y(-D), 0] });
+    box(gg, RX0 + .2, Y(-D), RZ0 + .2, XC, Y(-.15), RZ0 + 3, C.grout, { mat: 1, edge: 0 });
+    box(gg, RX0 + .2, Y(-D), RZ0 + .2, RX0 + 3, Y(-.15), ZC, C.grout, { mat: 1, edge: 0 });
+    protect(6, .5, -20, in0);
+    const cz = [RZ0 + 92, RZ0 + 692];
+    cz.forEach((z, k) => { const g = grp("cush" + k, slideIn(7, 1.6 + k * .7, 2.8 + k * .7, -900, 0)); box(g, in0 + 2, Y(-18.48), z - 12, XC, Y(-15.97) - .4, z + 12, C.vinyl, { edge: .3 }); });
+    const xJ = in0 + 560;
+    const pA = grp("gridA", dropIn(8, 1.0, 2.7, 340)), pB = grp("gridB", dropIn(8, 2.1, 3.8, 340));
+    grille(pA, in0 + 2, xJ, RZ0 + 8, ZC, 15.97); grille(pB, xJ + 4, XC, RZ0 + 8, ZC, 15.97);
+
+    // labels + dims
+    dim(0, 2.0, [RX0 + 6, Y(-D), ZC + 1], [RX0 + 6, 0, ZC + 1], "25 mm");
+    lab(0, 1.2, [RX0 + 650, Y(5), RZ0 + 520], "Blockout", "Vest 103 + 118 · size per CS layout", { off: [4, -5], until: 6.6 });
+    lab(0, 5.4, [RX0 - 40, 0, ZC - 120], "Slab poured around it", null, { off: [-6, -4] });
+    lab(0, 7.8, [RX0 + 640, Y(-D), RZ0 + 420], "25 mm depression", "Addai, Sep 17", { off: [5, -4] });
+    lab(1, 2.2, [pts[1][0], Y(-D) + 6, pts[1][1]], "Depth checked all over", "grind high spots · grout low ones", { off: [5, -5] });
+    lab(1, 4.6, [XC - 300, Y(-D) + 26, RZ0 + 358], "Flat + smooth", "width, length, diagonals", { off: [3, 4] });
+    lab(2, 3.2, [RX0 + 22, Y(-24), RZ0 + 470], "Shims", "top flush with the floor", { off: [-6, 3] });
+    lab(2, 4.2, [RX0 + 700, 0, RZ0 + 4.5], "CS level-base frame", "single lengths · pinned joints", { off: [3, -5] });
+    lab(3, 1.6, [fs[fs.length - 1][0], Y(-20), fs[fs.length - 1][1]], "Anchors through the base leg", "per CS instructions", { off: [5, -4] });
+    lab(3, 4.4, [RX0 + 300, Y(-45), ZC], "No radiant loops drawn here", "Kolostat SD 66 R2 · verify on site", { off: [4, -3], hold: true });
+    lab(4, 2.4, [RX0 + 700, Y(-18.48), RZ0 + 520], "Drain pan · 16 ga galvanized", "bottom coated · spec 2.3.7", { off: [4, -5] });
+    lab(5, 2.6, [RX0 + 520, Y(-22.5), ZC], "Self-levelling grout", "runs under the pan", { off: [4, 3] });
+    lab(5, 5.0, [RX0 + 25, Y(-20), ZC], "Screeded off the base legs", null, { off: [-5, -4] });
+    lab(6, 2.6, [RX0 + 600, 12, RZ0 + 500], "Plywood until traffic ends", "filler in the recess · spec 3.3.1", { off: [4, -5] });
+    lab(7, 3.2, [RX0 + 700, Y(-16), cz[0]], "Vinyl cushion supports", "level bed · spec 2.3.6", { off: [4, -5] });
+    lab(8, 3.0, [RX0 + 800, 0, RZ0 + 560], "GridLine G6 · 5/8″ · 304", "0.090″ wire · 0.145″ slot · No. 4", { off: [4, -5], keep: true });
+    lab(8, 4.4, [XC, 0, RZ0 + 230], "Wires run across the traffic", null, { off: [3, 4], keep: true, minor: true });
+    lab(8, 5.6, [xJ + 2, 0, RZ0 + 760], "Section joint", "out of the traffic lane", { off: [-6, 3], keep: true });
+  }
+
+  // ======================= Ten Plus 5/8" (Hendrick, as marked up)
+  function buildTP() {
+    const D = 25, f = { g: 1.6, fb: -19.05, leg: -15.9, lw: 38 }, in0 = RX0 + 4.6, gD = 15.9;
+    slabAndPour(D);
+    const pts = checkKit(1, D);
+    shims(2, .4, f, D);
+    frames(2, 1.4, f);
+    const fs = frameScrews(3, .8, f, C.tapcon); xray(3); xray(7);
+    const gr = grp("grout", growIn(4, .8, 4.6, "gx"), { pivot: [RX0, 0, 0] });
+    box(gr, in0, Y(-D) + .3, RZ0 + 4.6, XC, Y(-15.95), ZC, C.grout, { mat: 1, edge: .25 });
+    protect(5, .4, -15.95, in0);
+    const xJ = in0 + 560, z0 = RZ0 + 6.6;
+    const lift = (s) => [tr(s, .4, 1.6, "ty", 0, 300, "inout"), tr(s, 1.0, 1.8, "op", 1, .2, "inout")];
+    const back = (s) => [tr(s, .3, 1.7, "ty", 300, 0, "inout"), tr(s, .3, 1.0, "op", .2, 1, "inout")];
+    const pA = grp("gA", [...dropIn(6, 1.2, 2.9, 340), ...lift(7), ...back(8)]), pB = grp("gB", [...dropIn(6, 2.2, 3.9, 340), ...lift(7), ...back(8)]);
+    const bA = grille(pA, in0 + 2, xJ, z0, ZC, gD), bB = grille(pB, xJ + 4, XC, z0, ZC, gD);
+    // hidden mounting tabs (welded between two supports at the bottom), 3" in from the edges, 24" apart
+    const tabs = [];
+    [[pA, bA, in0 + 2 + 76], [pA, bA, xJ - 76], [pB, bB, xJ + 4 + 76]].forEach(([g, bars, x]) => {
+      const [x0, x1] = between(bars, x);
+      [z0 + 76, z0 + 76 + 610].forEach(z => { box(g, x0, Y(-gD), z - 19, x1, Y(-13.9), z + 19, C.ss, { mat: 6, edge: .5, shadow: false }); tabs.push([(x0 + x1) / 2, z]); });
+    });
+    tabs.forEach(([x, z], k) => {
+      const mk = grp("mk" + k, [...popIn(7, 2.0 + k * .18, 2.4 + k * .18), tr(8, .1, .5, "op", 1, 0, "lin")], { pivot: [x, Y(-15.95), z] });
+      box(mk, x - 9, Y(-15.95), z - 9, x + 9, Y(-15.95) + 2.5, z + 9, C.mark, { edge: 0, shadow: false, em: .8, emc: C.mark });
+      const la = grp("la" + k, growIn(7, 4.0 + k * .3, 4.8 + k * .3, "gy"), { pivot: [0, Y(-15.95), 0] });
+      box(la, x - 4.75, Y(-40.9), z - 4.75, x + 4.75, Y(-15.95) + .7, z + 4.75, C.lead, { edge: .35 });
+      const sc = grp("sc" + k, spinIn(8, 2.0 + k * .45, 3.1 + k * .45, Y(12)), { pivot: [x, 0, z] });
+      box(sc, x - 6, Y(-13.9), z - 6, x + 6, Y(-13.1), z + 6, C.chrome, { mat: 6, edge: .4, shadow: false });
+      box(sc, x - 4.75, Y(-13.1), z - 4.75, x + 4.75, Y(-10.6), z + 4.75, C.dark, { edge: .4, shadow: false });
+      box(sc, x - 2.4, Y(-40), z - 2.4, x + 2.4, Y(-13.9), z + 2.4, C.chrome, { mat: 6, edge: .2, shadow: false });
+    });
+    const cover = grp("cover", [...slideIn(9, .8, 2.4, -1600, 0), tr(9, 4.4, 5.6, "op", 1, .3, "inout")]);
+    box(cover, RX0 - 140, 0, RZ0 - 140, XC, 12, ZC, C.ply, { edge: .5 });
+
+    dim(0, 2.0, [RX0 + 6, Y(-D), ZC + 1], [RX0 + 6, 0, ZC + 1], "25 mm shown");
+    lab(0, 1.2, [RX0 + 650, Y(5), RZ0 + 520], "Blockout", "grille unit + 1/16″ each side", { off: [4, -5], until: 6.6 });
+    lab(0, 7.8, [RX0 + 640, Y(-D), RZ0 + 420], "19 mm minimum", "grille 5/8″ + 1/8″ frame leg", { off: [5, -4] });
+    lab(1, 2.2, [pts[1][0], Y(-D) + 6, pts[1][1]], "Depth + flatness checked", "dirt and oily film out", { off: [5, -5] });
+    lab(2, 3.2, [RX0 + 22, Y(-22), RZ0 + 470], "Shims · about 6 mm here", "frame top to finished floor", { off: [-6, 3] });
+    lab(2, 4.2, [RX0 + 700, 0, RZ0 + 3], "3/4″ level-base frame", "mitered · pre-drilled · countersunk", { off: [3, -5] });
+    lab(3, 1.6, [fs[fs.length - 1][0], Y(-15.9), fs[fs.length - 1][1]], "1/4″ flathead Tapcon", "1-1/4″ long", { off: [5, -4] });
+    lab(3, 4.4, [RX0 + 300, Y(-45), ZC], "No radiant loops drawn here", "Kolostat SD 66 R2 · verify on site", { off: [4, -3], hold: true });
+    lab(4, 2.4, [RX0 + 520, Y(-20.5), ZC], "Self-levelling grout bed", "Quikrete #1585 + #8610, or Vinylcrete", { off: [4, 3] });
+    lab(4, 5.0, [RX0 + 25, Y(-15.9), ZC], "Flush with the base leg", null, { off: [-5, -4] });
+    lab(5, 2.4, [RX0 + 600, 12, RZ0 + 500], "Plywood until traffic ends", "spec 3.3.1", { off: [4, -5] });
+    lab(6, 3.6, [RX0 + 800, 0, RZ0 + 560], "5/8″ grille · 304L · 90V wire", "0.145″ slot · 61.7% open", { off: [4, -5] });
+    lab(6, 5.2, [xJ + 2, 0, RZ0 + 760], "Wires + supports line up", "across every joint", { off: [-6, 3] });
+    lab(7, 2.6, [tabs[2][0], Y(-15.95), tabs[2][1]], "Mark each tab", "24″–36″ o.c.", { off: [5, -4] });
+    lab(7, 5.0, [tabs[4][0], Y(-15.95), tabs[4][1]], "Lead anchors in the bed", null, { off: [5, 3] });
+    lab(8, 3.4, [tabs[2][0], 0, tabs[2][1]], "10-24 button-head + washer", "1/8″ hex key between the wires", { off: [5, -5] });
+    lab(8, 5.6, [RX0 + 500, 0, RZ0 + 380], "Snug from the centre out", null, { off: [-6, -4], minor: true });
+    lab(9, 2.6, [RX0 + 700, 12, RZ0 + 500], "Plywood until jobsite work is done", null, { off: [4, -5], keep: true });
+  }
+
+  // ======================= Ten Plus SS280 (FG-1)
+  function buildSS() {
+    const D = 32, f = { g: 6.35, fb: -32, leg: -28.6, lw: 28 }, gD = 28.6, xo = RX0 + 6.35, zo = RZ0 + 6.35, in0 = xo + 3;
+    slabAndPour(D);
+    const pts = checkKit(1, D);
+    frames(2, .6, f);
+    const fs = frameScrews(3, .8, f, C.ss); xray(3); xray(5);
+    const pan = grp("pan", dropIn(4, .6, 2.2, 320));
+    box(pan, xo + f.lw, Y(-32), zo + f.lw, XC, Y(-28.6), ZC, C.galv, { mat: 6, edge: .5 });
+    const hd = [[xo + 50, zo + 300], [xo + 50, zo + 760], [xo + 430, zo + 50], [xo + 900, zo + 50]];
+    protect(6, .4, -28.6, in0);
+    const xJ = in0 + 560;
+    const pA = grp("gA", dropIn(7, 1.0, 2.8, 340)), pB = grp("gB", dropIn(7, 2.0, 3.8, 340));
+    const bA = grille(pA, in0 + 1.5, xJ, zo + 4.5, ZC, gD), bB = grille(pB, xJ + 4, XC, zo + 4.5, ZC, gD);
+    // hold-down plates sit on the pan between two support bars, about 2" in from the frame
+    hd.forEach(([x, z], k) => {
+      const [x0, x1] = between(x > xJ ? bB : bA, x), cx = (x0 + x1) / 2;
+      const g = grp("hd" + k, popIn(5, 1.0 + k * .5, 1.6 + k * .5), { pivot: [cx, Y(-28.6), z] });
+      box(g, x0, Y(-28.6), z - 20, x1, Y(-26.6), z + 20, C.plate, { edge: .4 });
+      const sc = grp("hs" + k, spinIn(5, 2.6 + k * .5, 3.6 + k * .5, Y(14)), { pivot: [cx, 0, z] });
+      box(sc, cx - 4, Y(-26.6), z - 4, cx + 4, Y(-25.4), z + 4, C.chrome, { mat: 6, edge: .4 });
+      box(sc, cx - 2.4, Y(-58), z - 2.4, cx + 2.4, Y(-26.6), z + 2.4, C.chrome, { mat: 6, edge: .2 });
+      hd[k] = [cx, z];
+    });
+    // backer rod + sealant in the 1/4" joint, left and back
+    const br = grp("backer", slideIn(8, .6, 2.0, 0, -900));
+    box(br, RX0 + .5, Y(-14), RZ0 + .5, RX0 + 5.85, Y(-8), ZC, C.backer, { edge: .3 });
+    box(br, RX0 + .5, Y(-14), RZ0 + .5, XC, Y(-8), RZ0 + 5.85, C.backer, { edge: .3 });
+    const se = grp("sealant", growIn(8, 2.6, 5.0, "gz"), { pivot: [0, 0, RZ0] });
+    box(se, RX0 + .3, Y(-8), RZ0 + .3, RX0 + 6.05, Y(-.6), ZC, C.seal, { edge: .3 });
+    const se2 = grp("sealant2", growIn(8, 3.4, 5.6, "gx"), { pivot: [RX0, 0, 0] });
+    box(se2, RX0 + .3, Y(-8), RZ0 + .3, XC, Y(-.6), RZ0 + 6.05, C.seal, { edge: .3 });
+
+    dim(0, 2.0, [RX0 + 8, Y(-D), ZC + 1], [RX0 + 8, 0, ZC + 1], "32 mm");
+    lab(0, 1.2, [RX0 + 650, Y(5), RZ0 + 520], "Blockout", "frame + 1/4″ joint each side", { off: [4, -5], until: 6.6 });
+    lab(0, 7.8, [RX0 + 640, Y(-D), RZ0 + 420], "1-1/4″ [32] deep", "7 mm more than CS's 25 mm", { off: [5, -4], hold: true });
+    lab(1, 2.2, [pts[1][0], Y(-D) + 6, pts[1][1]], "Floor of the recess flat", "the slab carries the grille", { off: [5, -5] });
+    lab(2, 3.0, [RX0 + 700, 0, RZ0 + 7.8], "304 stainless frame · 1-1/4″", "flush with the floor", { off: [3, -5] });
+    lab(2, 4.4, [RX0 + 3, 0, ZC - 150], "1/4″ [6] joint to the slab", null, { off: [-6, -3] });
+    lab(3, 1.6, [fs[fs.length - 1][0], Y(-28.6), fs[fs.length - 1][1]], "S.S. screw · countersunk", "frame pre-drilled for Tapcon", { off: [5, -4] });
+    lab(3, 4.4, [RX0 + 300, Y(-50), ZC], "No radiant loops drawn here", "Kolostat SD 66 R2 · verify on site", { off: [4, -3], hold: true });
+    lab(4, 2.4, [RX0 + 700, Y(-28.6), RZ0 + 520], "Pan · gauge not stated", "spec: 16 ga galvanized", { off: [4, -5], hold: true });
+    lab(5, 2.0, [hd[0][0], Y(-26.6), hd[0][1]], "Hidden hold-down · about 2″ in", "installed by the G.C. (FG-1 note 3)", { off: [5, -5], hold: true });
+    lab(6, 2.4, [RX0 + 600, 12, RZ0 + 500], "Plywood until traffic ends", "spec 3.3.1", { off: [4, -5] });
+    lab(7, 3.6, [RX0 + 800, 0, RZ0 + 560], "SS280 · 1-1/8″ deep", "0.090″ wire · 0.145″ slot", { off: [4, -5], keep: true });
+    lab(7, 5.2, [XC, Y(-16), RZ0 + 260], "0.070″ × 1″ bars at 1″ o.c.", "welded to the wire", { off: [4, 4], keep: true, minor: true });
+    lab(8, 2.0, [RX0 + 3, Y(-11), ZC], "Backer rod", null, { off: [-6, 3] });
+    lab(8, 4.6, [RX0 + 3, 0, ZC - 220], "Sealant, flush", "1/4″ [6] joint", { off: [-6, -4], keep: true });
+  }
+
+  // ======================= sections (to scale, mm). u = distance from the recess wall, y up from the finished floor
+  const fmt1 = v => (Math.round(v * 10) / 10).toString();
+  const sv = y => fmt1(-y);
+  const R = (u0, y0, u1, y1, f, s) => `<rect x="${fmt1(Math.min(u0, u1))}" y="${sv(Math.max(y0, y1))}" width="${fmt1(Math.abs(u1 - u0))}" height="${fmt1(Math.abs(y1 - y0))}" fill="${f}"${s ? ` stroke="${s}" stroke-width=".25"` : ""}/>`;
+  const PG = (pts, f, s) => `<polygon points="${pts.map(p => fmt1(p[0]) + "," + sv(p[1])).join(" ")}" fill="${f}"${s ? ` stroke="${s}" stroke-width=".25" stroke-linejoin="round"` : ""}/>`;
+  function slabSVG(D, bot) {
+    return PG([[-32, 0], [0, 0], [0, -D], [106, -D], [106, bot], [-32, bot]], "#ebe9e4", "#3d4349") + PG([[-32, 0], [0, 0], [0, -D], [106, -D], [106, bot], [-32, bot]], "url(#hc)") +
+      `<polyline points="-32,${sv(bot)} -22,${sv(bot)} -19,${sv(bot - 2)} -15,${sv(bot + 2)} -12,${sv(bot)} 106,${sv(bot)}" fill="none" stroke="#3d4349" stroke-width=".3"/>` +
+      `<line x1="-32" y1="0" x2="0" y2="0" stroke="#172027" stroke-width=".4"/>`;
+  }
+  function wiresSVG(u0, u1, gD) {
+    let h = R(u0, -gD, u1, -WIRE_H, "#d9dde1", "#4a5259");
+    for (let u = u0 + 1; u + WIRE_W <= u1; u += PITCH) h += PG([[u, 0], [u + WIRE_W, 0], [u + 1.72, -WIRE_H], [u + .57, -WIRE_H]], "#b9c0c7", "#2b3238");
+    return h;
+  }
+  function screwSVG(u, top, len, col) {
+    return PG([[u - 5, top], [u + 5, top], [u + 3.2, top - 2.2], [u - 3.2, top - 2.2]], "#cfd5da", "#2b3238") +
+      R(u - 3.2, top - 2.2, u + 3.2, top - len, col, "#2b3238") +
+      Array.from({ length: Math.floor((len - 4) / 2.6) }, (_, i) => `<line x1="${fmt1(u - 3.2)}" y1="${sv(top - 3.4 - i * 2.6)}" x2="${fmt1(u + 3.2)}" y2="${sv(top - 4.6 - i * 2.6)}" stroke="#2b3238" stroke-width=".22"/>`).join("");
+  }
+  const dV = (u, y0, y1, t, side) => { const x = side < 0 ? u - 1.4 : u + 1.4; return `<g class="dm"><line x1="${u}" y1="${sv(y0)}" x2="${u}" y2="${sv(y1)}"/><line x1="${u - 1.2}" y1="${sv(y0)}" x2="${u + 1.2}" y2="${sv(y0)}"/><line x1="${u - 1.2}" y1="${sv(y1)}" x2="${u + 1.2}" y2="${sv(y1)}"/><text x="${x}" y="${sv((y0 + y1) / 2)}" text-anchor="${side < 0 ? "end" : "start"}" dominant-baseline="central">${t}</text></g>`; };
+  const dH = (y, u0, u1, t) => `<g class="dm"><line x1="${u0}" y1="${sv(y)}" x2="${u1}" y2="${sv(y)}"/><line x1="${u0}" y1="${sv(y - 1.2)}" x2="${u0}" y2="${sv(y + 1.2)}"/><line x1="${u1}" y1="${sv(y - 1.2)}" x2="${u1}" y2="${sv(y + 1.2)}"/><text x="${(u0 + u1) / 2}" y="${sv(y + 1.8)}" text-anchor="middle">${t}</text></g>`;
+
+  function sectCS() {
+    const D = 25;
+    return { vb: "-44 -17 172 74", bot: -56, items: [
+      { s: 0, g: slabSVG(D, -56) },
+      { s: 0, g: dV(-30, 0, -D, "25", -1) },
+      { s: 5, g: R(0, -D, 106, -20.05, "#cfd0cd") + R(0, -D, 106, -20.05, "url(#hg)") + R(0, -D, 3, -.2, "#cfd0cd", "#3d4349") },
+      { s: 2, g: R(4, -D, 34, -23, "#f0c84a", "#3d4349") },
+      { s: 2, g: PG([[3, -23], [41, -23], [41, -20], [6, -20], [6, 0], [3, 0]], "#c9ced3", "#172027") },
+      { s: 3, g: screwSVG(24, -20, 31.75, "#3561b8") },
+      { s: 4, g: R(7, -20, 106, -18.48, "#aeb8c0", "#172027") },
+      { s: 7, g: R(78, -18.48, 102, -15.97, "#2a2c2e", "#111") },
+      { s: 8, g: wiresSVG(8, 106, 15.97) + dV(114, 0, -15.97, "15.9", 1) }
+    ], co: [
+      { n: 1, s: 0, t: "Slab, 25 mm depression", d: "Addai, Sep 17", at: [-14, -10], c: -24 },
+      { n: 2, s: 2, t: "Shims", d: "frame top flush with the floor", at: [20, -24], c: 12 },
+      { n: 3, s: 2, t: "CS level-base frame", d: "drawn generic", at: [4.5, -8], c: -2 },
+      { n: 4, s: 3, t: "Frame anchor", d: "per CS", at: [24, -34], c: 26 },
+      { n: 5, s: 4, t: "Drain pan", d: "16 ga [1.52] galvanized, bottom coated", at: [58, -19.2], c: 54 },
+      { n: 6, s: 5, t: "Self-levelling grout bed", d: "runs under the pan", at: [46, -23], c: 40 },
+      { n: 7, s: 7, t: "Vinyl cushion support", d: "spec 2.3.6", at: [90, -17.2], c: 96 },
+      { n: 8, s: 8, t: "GridLine G6 grid, 5/8″ [15.9]", d: "304 · 0.090″ × 0.150″ wire · 0.145″ slot", at: [70, -1], c: 70 }
+    ] };
+  }
+  function sectTP() {
+    const D = 25;
+    return { vb: "-44 -17 172 70", bot: -52, items: [
+      { s: 0, g: slabSVG(D, -52) },
+      { s: 0, g: dV(-30, 0, -D, "25", -1) },
+      { s: 4, g: R(0, -D, 106, -15.95, "#cfd0cd") + R(0, -D, 106, -15.95, "url(#hg)") },
+      { s: 2, g: R(3, -D, 35, -19.05, "#f0c84a", "#3d4349") + dV(-10, 0, -19.05, "19.1", -1) },
+      { s: 2, g: PG([[1.6, -19.05], [39.6, -19.05], [39.6, -15.9], [4.6, -15.9], [4.6, 0], [1.6, 0]], "#c9ced3", "#172027") },
+      { s: 3, g: screwSVG(22, -15.9, 31.75, "#3561b8") },
+      { s: 7, g: R(79.25, -40.9, 88.75, -15.95, "#8d9196", "#2b3238") },
+      { s: 6, g: wiresSVG(6.6, 106, 15.9) + R(65, -15.9, 103, -13.9, "#c9ced3", "#172027") + dV(114, 0, -15.9, "15.9", 1) },
+      { s: 8, g: R(81.6, -40, 86.4, -13.9, "#cfd5da", "#2b3238") + R(78, -13.9, 90, -13.1, "#e3e7ea", "#2b3238") + R(79.25, -13.1, 88.75, -10.6, "#3d4146", "#111") }
+    ], co: [
+      { n: 1, s: 0, t: "Slab, 25 mm depression shown", d: "19 mm minimum", at: [-14, -10], c: -24 },
+      { n: 2, s: 2, t: "Shims, about 6 mm", d: "frame to finished floor", at: [24, -22], c: 14 },
+      { n: 3, s: 2, t: "3/4″ [19.1] level-base frame", d: "mitered, countersunk", at: [3, -6], c: -4 },
+      { n: 4, s: 3, t: "1/4″ flathead Tapcon", d: "1-1/4″ long", at: [22, -30], c: 28 },
+      { n: 5, s: 4, t: "Self-levelling grout bed", d: "flush with the base leg", at: [52, -20], c: 42 },
+      { n: 6, s: 6, t: "5/8″ [15.9] grille", d: "304L · 90V wire · 0.145″ slot", at: [56, -1], c: 56 },
+      { n: 7, s: 6, t: "Hidden mounting tab", d: "welded between supports", at: [70, -14.9], c: 70 },
+      { n: 8, s: 7, t: "Lead anchor", d: "drilled into the bed", at: [88.75, -30], c: 98 },
+      { n: 9, s: 8, t: "10-24 button-head screw + SS washer", d: "1/8″ hex key", at: [84, -11.8], c: 84 }
+    ] };
+  }
+  function sectSS() {
+    const D = 32;
+    return { vb: "-44 -17 172 82", bot: -64, items: [
+      { s: 0, g: slabSVG(D, -64) },
+      { s: 0, g: dV(-30, 0, -D, "32", -1) },
+      { s: 2, g: PG([[6.35, -32], [34.35, -32], [34.35, -28.6], [9.35, -28.6], [9.35, 0], [6.35, 0]], "#c9ced3", "#172027") + dH(2.5, 0, 6.35, "6.35") },
+      { s: 3, g: screwSVG(20, -28.6, 31.75, "#cfd5da") },
+      { s: 4, g: R(34.35, -32, 106, -28.6, "#aeb8c0", "#172027") },
+      { s: 7, g: wiresSVG(11.35, 106, 28.6) + dV(114, 0, -28.6, "28.6", 1) },
+      { s: 5, g: R(36.35, -28.6, 76.35, -26.6, "#26292c", "#111") + R(54, -58, 58.7, -26.6, "#cfd5da", "#2b3238") + R(52.7, -26.6, 60, -25.4, "#cfd5da", "#2b3238") },
+      { s: 8, g: `<circle cx="3.17" cy="11" r="3.0" fill="#9aa3ab" stroke="#2b3238" stroke-width=".25"/>` + PG([[0, -7.6], [6.35, -7.6], [6.35, -.4], [3.17, -1.6], [0, -.4]], "#3b3e41", "#111") }
+    ], co: [
+      { n: 1, s: 0, t: "Slab, 1-1/4″ [32] recess", d: "7 mm deeper than CS's 25", at: [-14, -12], c: -26 },
+      { n: 2, s: 2, t: "304 stainless frame, 1-1/4″", d: "1/4″ [6.35] joint to the slab", at: [8, -18], c: 24 },
+      { n: 3, s: 3, t: "S.S. screw, countersunk", d: "frame pre-drilled for Tapcon", at: [20, -44], c: 34 },
+      { n: 4, s: 4, t: "Pan", d: "gauge and material not stated", at: [90, -30.3], c: 98 },
+      { n: 5, s: 5, t: "Hidden hold-down anchor", d: "about 2″ [50] in · by the G.C.", at: [60, -27.6], c: 48 },
+      { n: 6, s: 7, t: "SS280 grille, 1-1/8″ [28.6]", d: "0.090″ wire · 0.070″ × 1″ bars at 1″", at: [76, -1], c: 76 },
+      { n: 7, s: 8, t: "Backer rod", d: "in the 1/4″ joint", at: [3.2, -12.5], c: -12 },
+      { n: 8, s: 8, t: "Sealant", d: "flush with the floor", at: [4.5, -2.5], c: 14 }
+    ] };
+  }
+  const SECT_DEFS = `<defs><pattern id="hc" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M1.2 2.4l1.5-.7.2 1.4z M5.6 6.3l1.3.5-1 .9z M6.8 1.6h.02 M2.4 7h.02 M4.2 4.5h.02 M8 5h.02" fill="none" stroke="#6b7177" stroke-width=".28" stroke-linecap="round"/></pattern>` +
+    `<pattern id="hg" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".2" fill="#868b8f"/></pattern></defs>`;
+  function drawSection(i, post) {
+    const X = SYS[SYSI].sectData;
+    let h = SECT_DEFS;
+    for (const it of X.items) { if (!post && it.s > i) continue; h += `<g class="${!post && it.s === i ? "cur" : ""}">${it.g}</g>`; }
+    const CY = -11;   // callout row, 11 mm above the finished floor
+    for (const c of X.co) {
+      if (!post && c.s > i) continue;
+      const on = !post && c.s === i;
+      h += `<g class="co${on ? " on" : ""}"><line x1="${c.c}" y1="${fmt1(CY + 3.1)}" x2="${fmt1(c.at[0])}" y2="${sv(c.at[1])}"/><circle cx="${c.c}" cy="${CY}" r="3.1"/><text x="${c.c}" y="${fmt1(CY + .2)}">${c.n}</text></g>`;
+    }
+    const bot = X.bot;
+    h += `<g class="dm"><line x1="86" y1="${sv(bot - 4)}" x2="96" y2="${sv(bot - 4)}"/><line x1="86" y1="${sv(bot - 3)}" x2="86" y2="${sv(bot - 5)}"/><line x1="96" y1="${sv(bot - 3)}" x2="96" y2="${sv(bot - 5)}"/><text x="98" y="${sv(bot - 4)}" dominant-baseline="central">10 mm</text></g>`;
+    const svg = $("sect"); svg.setAttribute("viewBox", X.vb.replace(/(\S+)$/, v => String(+v + 8))); svg.innerHTML = h;
+    $("callouts").innerHTML = X.co.map(c => `<li class="${post || c.s < i ? "" : c.s === i ? "cur" : "later"}"><span class="cn">${c.n}</span><span><b>${esc(c.t)}</b>${c.d ? " · " + esc(c.d) : ""}</span></li>`).join("");
+  }
+
+  // ======================= GL
+  const canvas = $("gl"), stage = $("stage"), stageWrap = $("stageWrap");
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  const ovl = $("ovl"), ovsvg = $("ovsvg"), cap = $("cap");
+  let P_MAIN = null, P_DEPTH = null, P_LINE = null, CUBE = null, EDGES = null, INST = null, shTex = null, shFB = null;
+  const IST = 32; let instData = new Float32Array(IST * 1024);
+  const SHS = 2048;
+  const LD = (() => { const v = [0.55, -1.0, -0.38]; const l = Math.hypot(...v); return v.map(x => x / l); })();
+  const LCTR = [720, -40, 560];
+  const LVP = M.mul(M.ortho(-1250, 1250, -1250, 1250, 100, 9000), M.look([LCTR[0] - LD[0] * 4000, LCTR[1] - LD[1] * 4000, LCTR[2] - LD[2] * 4000], LCTR, [0, 1, 0]));
+  function initGL() {
+    function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    function prog(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "aPos"); gl.bindAttribLocation(p, 1, "aNor"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const info = gl.getActiveUniform(p, k); u[info.name] = gl.getUniformLocation(p, info.name); } return { p, u }; }
+    const VS = `#version 300 es
+    layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+    layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+    layout(location=6) in vec4 iCol; layout(location=7) in vec4 iSzA; layout(location=8) in vec4 iEm;
+    uniform mat4 uVP, uLVP;
+    out vec3 vW; out vec3 vN; out vec4 vL; out vec3 vLoc; out vec3 vLocN;
+    flat out vec4 vCol; flat out vec4 vSzA; flat out vec4 vEm;
+    void main(){
+      mat4 Mo = mat4(iM0, iM1, iM2, iM3);
+      vec4 w = Mo*vec4(aPos,1.0); vW = w.xyz;
+      vN = normalize(transpose(inverse(mat3(Mo)))*aNor);
+      vL = uLVP*w; vLoc = aPos; vLocN = aNor; vCol = iCol; vSzA = iSzA; vEm = iEm;
+      gl_Position = uVP*w;
+    }`;
+    const FS = `#version 300 es
+    precision highp float; precision highp sampler2DShadow;
+    in vec3 vW; in vec3 vN; in vec4 vL; in vec3 vLoc; in vec3 vLocN;
+    flat in vec4 vCol; flat in vec4 vSzA; flat in vec4 vEm;
+    uniform vec3 uEye; uniform vec3 uLD; uniform sampler2DShadow uSh; uniform float uShOn; uniform vec3 uFog; uniform vec2 uCut;
+    out vec4 o;
+    float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    float nz(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
+    void main(){
+      vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+      vec3 base = vCol.rgb; int mat = int(vCol.w + 0.5);
+      float specK = 0.10; float shin = 40.0;
+      if (mat==1){
+        float g = nz(vW.xz*0.012)*0.5 + nz(vW.xz*0.05)*0.3 + nz(vW.xz*0.35)*0.2; base *= 0.90 + 0.16*g; specK = 0.04;
+        bool cx = abs(vW.x - uCut.x) < 0.8 && abs(n.x) > 0.5; bool cz = abs(vW.z - uCut.y) < 0.8 && abs(n.z) > 0.5;
+        if (cx || cz) { vec2 q = cx ? vec2(vW.z, vW.y / 3.0) : vec2(vW.x, vW.y / 3.0); float a = smoothstep(0.66, 0.74, nz(q*0.55)); float b = smoothstep(0.70, 0.78, nz(q*0.21 + 9.0)); base *= 0.93 + 0.06*nz(q*0.9) - 0.16*a - 0.20*b; }
+      }
+      else if (mat==6){ base *= 0.92 + 0.12*nz(vW.xz*0.08 + vW.y*0.05); specK = 0.35; shin = 30.0; }
+      else if (mat==7){ float fw = max(fwidth(vW.x), fwidth(vW.z)); float k = smoothstep(0.45, 1.6, fw); base = mix(base, vec3(0.64, 0.66, 0.68), k); specK = mix(0.30, 0.08, k); shin = 30.0; }
+      float sh = 1.0;
+      if (uShOn > 0.5) {
+        vec3 pc = vL.xyz / vL.w * 0.5 + 0.5;
+        if (pc.x > 0.0 && pc.x < 1.0 && pc.y > 0.0 && pc.y < 1.0 && pc.z < 1.0) {
+          float bias = 0.0012; vec2 ts = vec2(1.0/float(textureSize(uSh, 0).x));
+          float s = texture(uSh, vec3(pc.xy + vec2(-0.75,-0.75)*ts, pc.z - bias)) + texture(uSh, vec3(pc.xy + vec2(0.75,-0.75)*ts, pc.z - bias))
+                  + texture(uSh, vec3(pc.xy + vec2(-0.75,0.75)*ts, pc.z - bias)) + texture(uSh, vec3(pc.xy + vec2(0.75,0.75)*ts, pc.z - bias));
+          sh = 0.35 + 0.65*(s*0.25);
+        }
+      }
+      float dif = max(dot(n, -uLD), 0.0);
+      vec3 hemi = mix(vec3(0.70,0.71,0.73), vec3(1.0,1.0,1.0), n.y*0.5+0.5);
+      vec3 V = normalize(uEye - vW); vec3 H = normalize(V - uLD);
+      float sp = pow(max(dot(n,H),0.0), shin) * specK * sh;
+      vec3 col = base*(0.58*hemi + 0.62*dif*sh) + sp + vEm.rgb*vEm.w;
+      float d = length(uEye - vW);
+      col = mix(col, uFog, smoothstep(9000.0, 20000.0, d));
+      o = vec4(col, vSzA.w);
+    }`;
+    const DVS = `#version 300 es
+    layout(location=0) in vec3 aPos;
+    layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+    uniform mat4 uLVP; void main(){ gl_Position = uLVP*mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0); }`;
+    const DFS = `#version 300 es
+    precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`;
+    const LVS = `#version 300 es
+    layout(location=0) in vec3 aPos;
+    layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+    layout(location=6) in vec4 iCol; layout(location=9) in vec4 iMisc;
+    uniform mat4 uVP; flat out vec4 vC;
+    void main(){ gl_Position = uVP*mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0); vC = vec4(iCol.rgb*iMisc.y, iMisc.x); }`;
+    const LFS = `#version 300 es
+    precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vC; }`;
+    P_MAIN = prog(VS, FS); P_DEPTH = prog(DVS, DFS); P_LINE = prog(LVS, LFS);
+    const cubeF = [], cubeN = [], cubeI = [];
+    const faces = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]],
+                   [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]],
+                   [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]];
+    faces.forEach(([nn, vs], f) => { vs.forEach(v => { cubeF.push(...v); cubeN.push(...nn); }); const b = f * 4; cubeI.push(b, b + 1, b + 2, b, b + 2, b + 3); });
+    const edgeP = [0,0,0, 1,0,0, 1,0,0, 1,0,1, 1,0,1, 0,0,1, 0,0,1, 0,0,0, 0,1,0, 1,1,0, 1,1,0, 1,1,1, 1,1,1, 0,1,1, 0,1,1, 0,1,0, 0,0,0, 0,1,0, 1,0,0, 1,1,0, 1,0,1, 1,1,1, 0,0,1, 0,1,1];
+    function vao(pos, nor, idx) {
+      const v = gl.createVertexArray(); gl.bindVertexArray(v);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      if (nor) { const bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nor), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+      if (idx) { const bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); }
+      gl.bindVertexArray(null); return v;
+    }
+    CUBE = vao(cubeF, cubeN, cubeI); EDGES = vao(edgeP, null, null); INST = gl.createBuffer();
+    [CUBE, EDGES].forEach(v => {
+      gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+      [[2, 0], [3, 4], [4, 8], [5, 12], [6, 16], [7, 20], [8, 24], [9, 28]].forEach(([l, off]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, IST * 4, off * 4); gl.vertexAttribDivisor(l, 1); });
+      gl.bindVertexArray(null);
+    });
+    shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHS, SHS);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    shFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shTex, 0);
+    gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  let glOK = !!gl;
+  if (glOK) { try { initGL(); } catch (e) { glOK = false; } }
+  if (!glOK) { $("glFail").hidden = false; }
+  function fillInst(arr, trans) {
+    const n = arr.length;
+    if (instData.length < n * IST) instData = new Float32Array(n * IST * 2);
+    for (let k = 0; k < n; k++) {
+      const it = arr[k], o = it.o, b = k * IST;
+      instData.set(it.m, b);
+      instData[b + 16] = o.col[0]; instData[b + 17] = o.col[1]; instData[b + 18] = o.col[2]; instData[b + 19] = o.mat;
+      instData[b + 20] = o.s[0]; instData[b + 21] = o.s[1]; instData[b + 22] = o.s[2]; instData[b + 23] = it.a;
+      instData[b + 24] = o.emc[0]; instData[b + 25] = o.emc[1]; instData[b + 26] = o.emc[2]; instData[b + 27] = Math.max(o.em, o.g.st.em || 0);
+      instData[b + 28] = trans ? o.edge * Math.min(1, it.a * 2.2) : o.edge; instData[b + 29] = trans ? 0.4 : 0.42; instData[b + 30] = 0; instData[b + 31] = 0;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+    gl.bufferData(gl.ARRAY_BUFFER, instData.subarray(0, Math.max(1, n) * IST), gl.STREAM_DRAW);
+    return n;
+  }
+
+  // ======================= labels + dims (overlay)
+  const badgeEl = $("badge"), outroEl = $("outro");
+  function lab(step, a, at, text, sub, o) {
+    o = o || {};
+    const el = document.createElement("div");
+    el.className = "lbl" + (o.hold ? " hold" : "") + (o.big ? " big" : "") + (o.minor ? " minor" : "");
+    el.style.setProperty("--c", "var(--" + (o.c || STEPS[step].c) + ")");
+    el.innerHTML = esc(text) + (sub ? "<small>" + esc(sub) + "</small>" : "");
+    el.style.opacity = 0;
+    ovl.appendChild(el);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", o.hold ? "#c3322c" : "#13202b"); ln.setAttribute("stroke-width", "1.4"); ln.style.opacity = 0;
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("fill", o.hold ? "#c3322c" : "#13202b"); dot.setAttribute("r", "3.2"); dot.style.opacity = 0;
+    ovsvg.appendChild(ln); ovsvg.appendChild(dot);
+    labels.push({ step, a, at, off: o.off || [-6, -4], el, ln, dot, keep: !!o.keep, until: o.until == null ? null : o.until });
+  }
+  function dim(step, a, p1, p2, text, o) {
+    o = o || {};
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", "#13202b"); ln.setAttribute("stroke-width", "1.6");
+    const t1 = document.createElementNS("http://www.w3.org/2000/svg", "line"), t2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    [t1, t2].forEach(t => { t.setAttribute("stroke", "#13202b"); t.setAttribute("stroke-width", "2.2"); });
+    g.appendChild(ln); g.appendChild(t1); g.appendChild(t2); g.style.opacity = 0; ovsvg.appendChild(g);
+    const el = document.createElement("div"); el.className = "dimt"; el.textContent = text; el.style.opacity = 0; ovl.appendChild(el);
+    dims.push({ step, a, p1, p2, g, ln, t1, t2, el, keep: !!o.keep });
+  }
+
+  // ======================= render
+  let stageW = 960, stageH = 540, dpr = 1, lensShift = -0.12, camScale = 1;
+  let uyaw = 0, upitch = 0, uzoom = 1;
+  const PROJ = { vp: null };
+  function drift(i, tau) { return (i === STEPS.length - 1 ? 0.03 : 0.009) * tau; }
+  function rotAbout(p, t, a) { const dx = p[0] - t[0], dz = p[2] - t[2], c = Math.cos(a), s = Math.sin(a); return [t[0] + dx * c + dz * s, p[1], t[2] - dx * s + dz * c]; }
+  function stepAt(t) { for (let i = STEPS.length - 1; i >= 0; i--) if (t >= starts[i]) return i; return 0; }
+  function userView(p, t) {
+    if (!uyaw && !upitch && uzoom === 1) return p;
+    const dx = p[0] - t[0], dy = p[1] - t[1], dz = p[2] - t[2], r0 = Math.hypot(dx, dy, dz), r = r0 * uzoom;
+    const yaw = Math.atan2(dx, dz) + uyaw * Math.PI / 180;
+    const pit = clamp(Math.asin(clamp(dy / r0, -1, 1)) + upitch * Math.PI / 180, 0.06, 1.45);
+    return [t[0] + Math.sin(yaw) * Math.cos(pit) * r, t[1] + Math.sin(pit) * r, t[2] + Math.cos(yaw) * Math.cos(pit) * r];
+  }
+  function camAt(T) {
+    const pc = poster && SYS[SYSI].posterCam;
+    if (pc) return { p: userView(pc[0].slice(), pc[1]), t: pc[1].slice() };
+    const i = stepAt(T), tau = T - starts[i];
+    const c1 = STEPS[i].cam;
+    let p = c1[0].slice(), t = c1[1].slice();
+    const moving = i > 0 && tau < CAM_T;
+    if (moving) {
+      const c0 = STEPS[i - 1].cam, k = EASE.inout(tau / CAM_T);
+      p = c0[0].map((v, j) => v + (c1[0][j] - v) * k); t = c0[1].map((v, j) => v + (c1[1][j] - v) * k);
+      p = rotAbout(p, t, drift(i - 1, STEPS[i - 1].dur) * (1 - k));
+    }
+    const a = drift(i, tau);
+    p = rotAbout(p, t, moving ? a * EASE.inout(tau / CAM_T) : a);
+    if (camScale !== 1) p = t.map((v, j) => v + (p[j] - v) * camScale);
+    return { p: userView(p, t), t };
+  }
+  function groupMatrix(g, T) {
+    const st = g.st;
+    st.op = val(g, "op", T, 1); st.tx = val(g, "tx", T, 0); st.ty = val(g, "ty", T, 0); st.tz = val(g, "tz", T, 0);
+    st.sc = val(g, "sc", T, 1); st.ry = val(g, "ry", T, 0); st.em = val(g, "em", T, 0);
+    st.gx = val(g, "gx", T, 1); st.gy = val(g, "gy", T, 1); st.gz = val(g, "gz", T, 1);
+    const pv = g.pivot;
+    let m = M.T(st.tx + pv[0], st.ty + pv[1], st.tz + pv[2]);
+    if (st.ry) m = M.mul(m, M.RY(st.ry * Math.PI / 180));
+    const s = st.sc;
+    if (s !== 1 || st.gx !== 1 || st.gy !== 1 || st.gz !== 1) m = M.mul(m, M.S(s * st.gx, s * st.gy, s * st.gz));
+    g.m = M.mul(m, M.T(-pv[0], -pv[1], -pv[2]));
+  }
+  function objMatrix(o) {
+    const m = M.mul(o.g.m, M.T(o.p[0], o.p[1], o.p[2]));
+    return M.mul(m, M.S(Math.max(o.s[0], .01), Math.max(o.s[1], .01), Math.max(o.s[2], .01)));
+  }
+  function draw(T) {
+    const cam = camAt(T);
+    const aspect = stageW / stageH;
+    const proj = M.persp(36 * Math.PI / 180, aspect, 40, 30000);
+    proj[9] = lensShift;
+    const VP = M.mul(proj, M.look(cam.p, cam.t, [0, 1, 0]));
+    PROJ.vp = VP;
+    if (glOK) {
+      for (const g of groups) groupMatrix(g, T);
+      const list = [];
+      for (const o of objs) {
+        const a = o.a * o.g.st.op;
+        if (a <= 0.004) continue;
+        const m = objMatrix(o);
+        const c = M.xf(m, [.5, .5, .5]);
+        const d = Math.hypot(c[0] - cam.p[0], c[1] - cam.p[1], c[2] - cam.p[2]);
+        list.push({ o, m, a, d, k: o.g === site ? 1e9 : d });
+      }
+      const opaque = list.filter(it => it.a >= .995).sort((a, b) => a.k - b.k);
+      const trans = list.filter(it => it.a < .995).sort((a, b) => b.d - a.d);
+      const casters = list.filter(it => it.o.shadow && it.a >= .9);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.viewport(0, 0, SHS, SHS);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
+      gl.useProgram(P_DEPTH.p); gl.uniformMatrix4fv(P_DEPTH.u.uLVP, false, LVP); gl.bindVertexArray(CUBE);
+      let n = fillInst(casters, false);
+      if (n) gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+      gl.colorMask(true, true, true, true);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.905, 0.918, 0.926, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(P_MAIN.p);
+      const u = P_MAIN.u;
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uLVP, false, LVP);
+      gl.uniform3fv(u.uEye, cam.p); gl.uniform3fv(u.uLD, LD); gl.uniform3fv(u.uFog, [0.905, 0.918, 0.926]); gl.uniform2fv(u.uCut, [XC, ZC]);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.uniform1i(u.uSh, 0); gl.uniform1f(u.uShOn, 1);
+      gl.polygonOffset(1, 2);
+      gl.enable(gl.CULL_FACE);
+      gl.bindVertexArray(CUBE);
+      n = fillInst(opaque, false);
+      if (n) gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+      gl.disable(gl.CULL_FACE); gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.useProgram(P_LINE.p); gl.uniformMatrix4fv(P_LINE.u.uVP, false, VP); gl.bindVertexArray(EDGES);
+      if (n) gl.drawArraysInstanced(gl.LINES, 0, 24, n);
+      if (trans.length) {
+        n = fillInst(trans, true);
+        gl.useProgram(P_MAIN.p); gl.bindVertexArray(CUBE);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.useProgram(P_LINE.p); gl.bindVertexArray(EDGES);
+        gl.drawArraysInstanced(gl.LINES, 0, 24, n);
+      }
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    }
+    overlay(T);
+  }
+  function toScreen(p) {
+    const q = M.xf(PROJ.vp, p);
+    return { x: (q[0] * .5 + .5) * stageW, y: (1 - (q[1] * .5 + .5)) * stageH, behind: q[3] <= 0 };
+  }
+  function winOp(step, a, T, keep) {
+    const s0 = starts[step], s1 = s0 + STEPS[step].dur;
+    let op = 0;
+    if (T >= s0 + a) op = Math.min(1, (T - s0 - a) / .35);
+    if (!keep) { if (T > s1 - .5) op = Math.min(op, Math.max(0, (s1 - .1 - T) / .4)); if (T >= s1) op = 0; }
+    return op;
+  }
+  let lf = 14;
+  function overlay(T) {
+    const intro = $("intro");
+    const io = T < INTRO_T ? 1 : Math.max(0, 1 - (T - INTRO_T) / .5);
+    intro.style.opacity = poster ? 0 : io;
+    const chrome = poster ? 1 : 1 - io;
+    const oo = VIDEO ? Math.max(0, Math.min(1, (T - (TOTAL - 2.4)) / .5)) : 0;
+    outroEl.style.opacity = oo;
+    badgeEl.style.opacity = chrome; cap.style.opacity = stageWrap.classList.contains("narrow") ? 1 : chrome;
+    const narrow = stageWrap.classList.contains("narrow");
+    const topY = badgeEl.offsetTop + badgeEl.offsetHeight + 6;
+    const botY = narrow ? stageH - 6 : stageH - cap.offsetHeight - stageH * 0.026 - 8;
+    for (const L of labels) {
+      let op = poster ? (L.step === STEPS.length - 1 && L.keep ? 1 : 0) : winOp(L.step, L.a, T, L.keep);
+      if (!poster && L.until != null) op = Math.min(op, Math.max(0, 1 - (T - starts[L.step] - L.until) / .35));
+      op *= 1 - oo;
+      const s = op > 0 ? toScreen(L.at) : null;
+      if (s && s.behind) op = 0;
+      L.el.style.opacity = op; L.ln.style.opacity = op * .85; L.dot.style.opacity = op;
+      if (op <= 0) continue;
+      const ox = L.off[0] * lf, oy = L.off[1] * lf;
+      const w = L.el.offsetWidth, h = L.el.offsetHeight;
+      let x = s.x + ox, y = s.y + oy;
+      let bx = ox < 0 ? x - w : x, by = oy < 0 ? y - h : y;
+      bx = Math.max(6, Math.min(stageW - w - 6, bx)); by = Math.max(topY, Math.min(botY - h, by));
+      L.el.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)";
+      const ex = Math.max(bx, Math.min(s.x, bx + w)), ey = Math.max(by, Math.min(s.y, by + h));
+      L.ln.setAttribute("x1", ex); L.ln.setAttribute("y1", ey); L.ln.setAttribute("x2", s.x); L.ln.setAttribute("y2", s.y);
+      L.dot.setAttribute("cx", s.x); L.dot.setAttribute("cy", s.y);
+    }
+    for (const Dm of dims) {
+      const op = poster ? 0 : winOp(Dm.step, Dm.a, T, Dm.keep);
+      Dm.g.style.opacity = op; Dm.el.style.opacity = op;
+      if (op <= 0) continue;
+      const a = toScreen(Dm.p1), b = toScreen(Dm.p2);
+      Dm.ln.setAttribute("x1", a.x); Dm.ln.setAttribute("y1", a.y); Dm.ln.setAttribute("x2", b.x); Dm.ln.setAttribute("y2", b.y);
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * 7, ny = dx / l * 7;
+      Dm.t1.setAttribute("x1", a.x - nx); Dm.t1.setAttribute("y1", a.y - ny); Dm.t1.setAttribute("x2", a.x + nx); Dm.t1.setAttribute("y2", a.y + ny);
+      Dm.t2.setAttribute("x1", b.x - nx); Dm.t2.setAttribute("y1", b.y - ny); Dm.t2.setAttribute("x2", b.x + nx); Dm.t2.setAttribute("y2", b.y + ny);
+      const w = Dm.el.offsetWidth, h = Dm.el.offsetHeight;
+      Dm.el.style.transform = "translate(" + Math.round((a.x + b.x) / 2 - w / 2 - Math.abs(nx) * 2.6 - w / 2) + "px," + Math.round((a.y + b.y) / 2 - h / 2) + "px)";
+    }
+  }
+
+  // ======================= UI
+  const stepsOl = $("steps"), segs = $("segs");
+  let segFills = [], stepLis = [];
+  const fmtT = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  let shown = "", T = 0, playing = false, speed = 1, lastTs = null, raf = 0, stopEach = false, stopAt = 0, poster = !VIDEO;
+  const tabs = [...document.querySelectorAll("#sysTabs [role=tab]")];
+  function build(k) {
+    cancelAnimationFrame(raf); playing = false;
+    SYSI = k; const S = SYS[k];
+    STEPS = S.steps; LIST = S.list;
+    starts = []; let acc = 0; for (const s of STEPS) { starts.push(acc); acc += s.dur; } TOTAL = acc;
+    groups = []; objs = []; labels = []; dims = []; site = null; ovl.innerHTML = ""; ovsvg.innerHTML = "";
+    S.build();
+    S.sectData = S.sect();
+    stepsOl.innerHTML = ""; segs.innerHTML = ""; segFills = []; stepLis = [];
+    STEPS.forEach((s, i) => {
+      const li = document.createElement("li");
+      li.className = "step"; li.style.setProperty("--c", "var(--" + s.c + ")");
+      li.innerHTML = '<button class="step-head" type="button" aria-expanded="false"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(s.title) + '</span><span class="w">' + esc(s.who) + '</span></button>' +
+        '<div class="step-body" hidden><ul>' + LIST[i].map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
+        (s.hold ? '<p class="hold"><b>Hold</b>' + esc(s.hold) + "</p>" : "") + '<p class="ref">' + esc(s.ref) + "</p></div>";
+      li.querySelector(".step-head").addEventListener("click", () => { goStep(i, true); try { stageWrap.scrollIntoView({ block: "nearest", behavior: reduceMQ.matches ? "auto" : "smooth" }); } catch (e) { } });
+      stepsOl.appendChild(li); stepLis.push(li);
+      const b = document.createElement("button"); b.className = "seg"; b.type = "button";
+      b.style.setProperty("--g", s.dur); b.style.setProperty("--c", "var(--" + s.c + ")");
+      b.setAttribute("aria-label", "Step " + (i + 1) + ": " + s.title);
+      b.innerHTML = "<i></i><span>" + (i + 1) + "</span>";
+      b.addEventListener("click", () => goStep(i, true));
+      segs.appendChild(b); segFills.push(b.firstChild);
+    });
+    $("tag").innerHTML = S.tag; $("introH").textContent = S.intro[0]; $("introP").textContent = S.intro[1];
+    $("skNo").textContent = S.sheet; $("sectSub").textContent = S.sectSub;
+    canvas.setAttribute("aria-label", S.aria);
+    tabs.forEach((t, j) => { t.setAttribute("aria-selected", j === k ? "true" : "false"); t.toggleAttribute("focusgroupstart", j === k); });
+    $("bench").setAttribute("aria-labelledby", "tab-" + k);
+    poster = !VIDEO; T = VIDEO ? 0 : TOTAL; stopAt = TOTAL; shown = "";
+    window.__total = TOTAL; window.__starts = starts.slice(); window.__durs = STEPS.map(s => s.dur);
+    render(T); setPlay();
+  }
+  function updateUI(t) {
+    const i = stepAt(t);
+    for (let k = 0; k < STEPS.length; k++) {
+      const p = poster ? 1 : Math.max(0, Math.min(1, (t - starts[k]) / STEPS[k].dur));
+      segFills[k].style.width = (p * 100) + "%"; segFills[k].parentNode.classList.toggle("lit", p >= .5);
+    }
+    $("clock").textContent = poster ? "Step " + STEPS.length + " of " + STEPS.length + " · done" : "Step " + (i + 1) + " of " + STEPS.length + " · " + fmtT(Math.min(t, TOTAL)) + " / " + fmtT(TOTAL);
+    const key = SYSI + "|" + poster + "|" + i;
+    if (key !== shown) {
+      shown = key;
+      const s = STEPS[i], S = SYS[SYSI];
+      stepLis.forEach((li, k) => { const on = !poster && k === i; li.classList.toggle("active", on); li.querySelector(".step-head").setAttribute("aria-expanded", on); li.querySelector(".step-body").hidden = !on; });
+      badgeEl.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      $("bNum").textContent = poster ? "✓" : String(i + 1);
+      $("bTitle").textContent = poster ? S.done : s.title;
+      $("bWho").textContent = poster ? "" : s.who;
+      cap.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      cap.innerHTML = poster
+        ? "<ul>" + S.poster.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul><div class="ref">' + esc(S.posterRef) + "</div>"
+        : "<ul>" + s.lines.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" + (s.hold ? '<div class="hold"><b>Hold</b>' + esc(s.hold) + "</div>" : "") + '<div class="ref">' + esc(s.ref) + "</div>";
+      drawSection(i, poster);
+    }
+    $("bigPlay").hidden = playing || !poster || VIDEO;
+  }
+  function render(t) { draw(t); updateUI(t); }
+  function setPlay() {
+    $("playText").textContent = playing ? "Pause" : (T >= TOTAL - .01 && !poster ? "Replay" : "Play");
+    $("playIcon").innerHTML = playing ? '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  }
+  const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTs !== null) T = Math.min(stopAt, T + (ts - lastTs) / 1000 * speed);
+    lastTs = ts; render(T);
+    if (T >= stopAt) { pause(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (T >= TOTAL - .01 || poster) T = 0;
+    poster = false;
+    if (reduceMQ.matches) { const i = stepAt(T); T = Math.min(TOTAL - .001, starts[i] + STEPS[i].dur - .001); playing = false; render(T); setPlay(); return; }
+    const i = stepAt(T);
+    stopAt = stopEach ? Math.min(TOTAL, starts[i] + STEPS[i].dur - .001) : TOTAL;
+    if (T >= stopAt - .01) { const j = Math.min(i + 1, STEPS.length - 1); stopAt = stopEach ? Math.min(TOTAL, starts[j] + STEPS[j].dur - .001) : TOTAL; }
+    playing = true; lastTs = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); setPlay(); render(T);
+  }
+  function pause() { playing = false; cancelAnimationFrame(raf); setPlay(); render(T); }
+  function goStep(i, auto) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i)); poster = false; cancelAnimationFrame(raf); playing = false;
+    if (reduceMQ.matches) { T = starts[i] + STEPS[i].dur - .001; render(T); setPlay(); return; }
+    T = starts[i]; render(T);
+    if (auto) { stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; playing = true; lastTs = null; raf = requestAnimationFrame(tick); }
+    setPlay();
+  }
+  function pick(k) {
+    k = (k + SYS.length) % SYS.length;
+    if (k !== SYSI || !STEPS.length) build(k);
+    try { const h = "#" + SYS[k].id; if (location.hash !== h) location.hash = h; } catch (e) { }
+  }
+  const fromHash = () => SYS.findIndex(s => "#" + s.id === String(location.hash || "").toLowerCase());
+  tabs.forEach(t => t.addEventListener("click", () => pick(+t.dataset.i)));
+  window.addEventListener("hashchange", () => { const k = fromHash(); if (k >= 0 && k !== SYSI) build(k); });
+  // roving focus where focusgroup isn't supported: arrows move focus, Enter / Space / click picks
+  function roving(bar, items, sel) {
+    if ("focusGroup" in HTMLElement.prototype) return;
+    const start = sel ? sel() : 0;
+    items().forEach((b, i) => (b.tabIndex = i === start ? 0 : -1));
+    bar.addEventListener("focusin", e => { const it = items(); if (it.includes(e.target)) it.forEach(b => (b.tabIndex = b === e.target ? 0 : -1)); });
+    bar.addEventListener("keydown", e => {
+      const it = items(), i = it.indexOf(document.activeElement); if (i < 0) return;
+      const rtl = getComputedStyle(bar).direction === "rtl";
+      let j = null;
+      if (e.key === "ArrowRight") j = (i + (rtl ? -1 : 1) + it.length) % it.length;
+      else if (e.key === "ArrowLeft") j = (i + (rtl ? 1 : -1) + it.length) % it.length;
+      else if (e.key === "Home") j = 0; else if (e.key === "End") j = it.length - 1;
+      if (j === null) return;
+      e.preventDefault(); it[j].focus();
+    });
+  }
+  roving($("sysTabs"), () => tabs, () => Math.max(0, tabs.findIndex(t => t.getAttribute("aria-selected") === "true")));
+  roving($("controls"), () => [...$("controls").querySelectorAll("button")]);
+
+  $("bigPlay").addEventListener("click", () => { poster = true; play(); });
+  $("play").addEventListener("click", () => (playing ? pause() : play()));
+  $("next").addEventListener("click", () => goStep(poster ? 0 : stepAt(T) + 1, true));
+  $("prev").addEventListener("click", () => { if (poster) return goStep(STEPS.length - 1, true); const i = stepAt(T); goStep(T - starts[i] > 1.5 ? i : i - 1, true); });
+  $("stopEach").addEventListener("click", e => { stopEach = !stopEach; e.currentTarget.setAttribute("aria-pressed", stopEach); if (playing) { const i = stepAt(T); stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; } });
+  $("speed").addEventListener("click", e => { speed = speed === 1 ? .5 : 1; e.currentTarget.textContent = speed === 1 ? "1×" : "½×"; });
+  const nudge = () => { if (!playing) render(T); };
+  $("turnL").addEventListener("click", () => { uyaw += 20; nudge(); });
+  $("turnR").addEventListener("click", () => { uyaw -= 20; nudge(); });
+  $("zoomIn").addEventListener("click", () => { uzoom = Math.max(.35, uzoom / 1.25); nudge(); });
+  $("zoomOut").addEventListener("click", () => { uzoom = Math.min(2.5, uzoom * 1.25); nudge(); });
+  $("viewReset").addEventListener("click", () => { uyaw = 0; upitch = 0; uzoom = 1; nudge(); });
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" }; try { canvas.setPointerCapture(e.pointerId); } catch (e2) { } });
+  canvas.addEventListener("pointermove", e => { if (!drag) return; uyaw -= (e.clientX - drag.x) * .3; if (!drag.touch) upitch = clamp(upitch + (e.clientY - drag.y) * .2, -40, 50); drag.x = e.clientX; drag.y = e.clientY; nudge(); });
+  const endDrag = () => { drag = null; }; canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("button, input, textarea, select, summary, [role=tab]")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); $("next").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); $("prev").click(); }
+    else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  });
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); glOK = false; });
+  canvas.addEventListener("webglcontextrestored", () => { try { initGL(); glOK = true; } catch (err) { } render(T); });
+  function measure() {
+    const r = stage.getBoundingClientRect();
+    stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
+    dpr = VIDEO ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(stageW * dpr); canvas.height = Math.round(stageH * dpr);
+    lf = Math.max(11, Math.min(24, stageW / 86));
+    stage.style.setProperty("--lf", lf + "px");
+    stage.style.setProperty("--tf", Math.max(14, Math.min(40, stageW / 50)) + "px");
+    stageWrap.style.setProperty("--cf", Math.max(12.5, Math.min(26, stageW / 74)) + "px");
+    stageWrap.classList.toggle("narrow", stageW < 640 && !VIDEO);
+    lensShift = stageWrap.classList.contains("narrow") ? 0 : -0.12;
+    camScale = stageWrap.classList.contains("narrow") ? 0.9 : 1;
+    if (STEPS.length) render(T);
+  }
+  const stageRO = new ResizeObserver(measure); stageRO.observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (STEPS.length) render(T); });
+  { const tb = $("cmp"), hd = [...tb.tHead.rows[0].cells].map(c => c.firstChild.textContent.trim());
+    for (const r of tb.tBodies[0].rows) { let i = 0; for (const c of r.cells) { if (c.tagName === "TD" && !c.dataset.l) c.dataset.l = hd[i] || ""; i += c.colSpan; } } }
+  window.__seek = t => { poster = false; playing = false; T = t; render(T); };
+  window.__pick = k => build(k);
+  measure();
+  const h0 = fromHash();
+  build(h0 >= 0 ? h0 : 0);
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
