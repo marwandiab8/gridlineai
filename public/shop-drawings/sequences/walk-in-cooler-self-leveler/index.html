@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Step-by-step 3D animation of the Walk-in Cooler #10 floor at Docksteader: chip out and cap the floor drain (RFI 336), patch, prep, prime and pour a self-levelling underlayment level to a quarter inch, cure, check and hand over to Norbec.">
+<title>Walk-in Cooler Self-Leveler Pour · Docksteader</title>
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: drawing-sheet header, then a 16:9 3D stage with an in-frame caption band (so the same frame works as a video), transport, step list, questions fold-out and legend. */
+:root {
+  --bg: #e8ecee;
+  --panel: #fbfcfc;
+  --ink: #172027;
+  --muted: #59656f;
+  --line: #c9d1d7;
+  --mcl: #8a4f1d;
+  --nor: #1f56c6;
+  --ref: #0d7a6f;
+  --ele: #a85d00;
+  --mec: #6d3fc0;
+  --hold: #c3322c;
+  --hold-f: #fdeceb;
+  --font-display: "Barlow Condensed", "Arial Narrow", "TeX Gyre Heros Cn", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+    --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --mec: #b69bff; --hold: #ff7064; --hold-f: #3b1715;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1216; --panel: #141b20; --ink: #e3e8ec; --muted: #93a0aa; --line: #29343c;
+  --mcl: #dca068; --nor: #82a8ff; --ref: #4fd1c0; --ele: #f0a646; --mec: #b69bff; --hold: #ff7064; --hold-f: #3b1715;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+.page { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.back { display: inline-block; margin: 0 0 10px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--nor); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.back:hover { opacity: .8; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 66ch; }
+.sheet-no { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; line-height: 1.6; }
+.sheet-no b { color: var(--ink); font-weight: 600; }
+
+.bench { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage-wrap { position: relative; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; background: #e7eaec; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-display); color: #13202b; }
+.ov #ovsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+  font-size: var(--lf, 14px); line-height: 1.15; padding: .28em .55em .3em .5em; background: rgba(255,255,255,.95); color: #13202b;
+  border-left: .32em solid var(--c, #1f56c6); border-radius: .25em; box-shadow: 0 .08em .3em rgba(0,0,0,.18); }
+.lbl small { display: block; font-size: .78em; font-weight: 500; color: #46525c; letter-spacing: .02em; }
+.lbl.hold { color: #b3261e; border-left-color: #c3322c; }
+.lbl.big { font-size: calc(var(--lf, 14px) * 1.9); font-family: var(--font-mono); letter-spacing: 0; border-left-color: #0d7a6f; }
+.dimt { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-weight: 600; font-size: calc(var(--lf, 14px) * .92); color: #13202b; background: rgba(255,255,255,.9); padding: .1em .35em; border-radius: .2em; white-space: nowrap; }
+.badge { position: absolute; top: 2.2%; left: 1.6%; display: flex; align-items: center; gap: .45em; font-family: var(--font-display); font-weight: 700;
+  font-size: var(--tf, 22px); letter-spacing: .03em; text-transform: uppercase; background: rgba(255,255,255,.94); padding: .12em .6em .12em .14em; border-radius: .35em; color: #13202b; }
+.badge .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--c, #13202b); color: #fff; font-size: .9em; flex: none; }
+.badge .w { font-family: var(--font-mono); font-weight: 600; font-size: .5em; color: var(--c, #59656f); letter-spacing: .06em; }
+.tag { position: absolute; top: 2.4%; right: 1.6%; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * .78); letter-spacing: .06em; text-transform: uppercase; color: #3d4a54; background: rgba(255,255,255,.88); padding: .25em .55em; border-radius: .25em; text-align: right; line-height: 1.45; }
+.compass { position: absolute; right: 1.8%; top: 14%; width: calc(var(--lf, 14px) * 3.6); height: calc(var(--lf, 14px) * 3.6); }
+.cap { position: absolute; left: 1.6%; right: 1.6%; bottom: 2.6%; display: grid; grid-template-columns: minmax(0, 1fr); gap: .25em;
+  font-family: var(--font-body); font-size: var(--cf, 14px); line-height: 1.32; color: #13202b; background: rgba(255,255,255,.95);
+  border-left: .35em solid var(--c, #1f56c6); border-radius: .3em; padding: .6em .9em .65em; box-shadow: 0 .1em .5em rgba(0,0,0,.16); pointer-events: none; }
+.cap ul { margin: 0; padding: 0 0 0 1.05em; display: grid; gap: .12em; }
+.cap .ref { font-family: var(--font-mono); font-size: .74em; color: #4b5863; letter-spacing: .03em; }
+.cap .hold { color: #b3261e; font-weight: 600; }
+.cap .hold b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; margin-right: .35em; }
+.intro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.intro div { background: rgba(255,255,255,.93); padding: .7em 1.2em .8em; border-radius: .35em; font-family: var(--font-display); color: #13202b; box-shadow: 0 .2em 1em rgba(0,0,0,.15); }
+.intro h2 { margin: 0; font-size: calc(var(--tf, 22px) * 2.1); line-height: 1; letter-spacing: .02em; font-weight: 700; text-transform: uppercase; }
+.intro p { margin: .35em 0 0; font-family: var(--font-mono); font-size: calc(var(--lf, 14px) * 1.05); letter-spacing: .05em; color: #3d4a54; text-transform: uppercase; }
+.big-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #172027;
+  padding: 10px 18px 10px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; pointer-events: auto; }
+.big-play svg { width: 18px; height: 18px; fill: currentColor; }
+.narrow .stage { aspect-ratio: 4 / 3; }
+.narrow .cap { position: static; margin-top: 8px; font-size: 13.5px; }
+.narrow .tag, .narrow .compass { display: none; }
+.narrow .badge { font-size: 14px; }
+.narrow .lbl.minor { display: none; }
+.transport { display: flex; flex-direction: column; gap: 8px; }
+.segs { display: flex; gap: 3px; height: 24px; }
+.seg { flex: var(--g) 1 0; min-width: 0; border: 0; padding: 0; cursor: pointer; background: var(--line); border-radius: 3px; position: relative; overflow: hidden; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink); }
+.seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
+.seg span { position: relative; }
+.seg.lit span { color: var(--panel); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.tbtn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.tbtn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); min-width: 96px; justify-content: center; }
+.tbtn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.controls .spacer { flex: 1 1 auto; }
+.clock { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.big-play:focus-visible, .tbtn:focus-visible, .seg:focus-visible, .step-head:focus-visible, .back:focus-visible, .rfi summary:focus-visible { outline: 3px solid var(--nor); outline-offset: 2px; }
+
+.steps-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.intro-p { margin: 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 6px; align-items: start; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.step.active { border-color: var(--c); box-shadow: inset 4px 0 0 var(--c); }
+.step-head { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
+.step-head .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--c); border: 2px solid var(--c); }
+.step.active .step-head .n { background: var(--c); color: var(--panel); }
+.step-head .t { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: .02em; line-height: 1.1; }
+.step-head .w { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); text-align: right; }
+.step-body { padding: 0 14px 12px 48px; font-size: 14px; }
+.step-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.step-body p { margin: 8px 0 0; font-size: 13.5px; }
+.step-body .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.step-body .hold { background: var(--hold-f); border-left: 4px solid var(--hold); padding: 5px 8px; border-radius: 3px; }
+.step-body b { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 14.5px; margin-right: 4px; }
+.step-body .hold b { color: var(--hold); }
+.rfi { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 6px; padding: 12px 18px; }
+.rfi summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: .02em; }
+.rfi ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 18px; height: 11px; border-radius: 2px; background: var(--c); display: inline-block; }
+.notes { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 120ch; }
+/* video mode: stage only, full frame */
+body.video { padding: 0; background: #000; }
+body.video .page > :not(.bench), body.video .transport, body.video .steps-col, body.video .big-play { display: none !important; }
+body.video .page { max-width: none; gap: 0; }
+body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+</style>
+
+</head>
+<body>
+<div class="page">
+  <header class="sheet-head">
+    <div>
+      <a class="back" href="/shop-drawings/#sequences">← Docksteader shop drawing portal</a>
+      <p class="eyebrow">Docksteader PRPS Reporting Station · MCL 2025-048 · RFI 336</p>
+      <h1>Walk-in cooler floor: drain cap and self-leveler pour</h1>
+      <p class="sub">Getting the Walk-in Cooler #10 depression ready for Norbec's floor. Chip out and cap the floor drain, patch, prime, then pour a self-levelling underlayment level to ¼″ and 5″ below the finished floor. 3D sequence built from RFI 336, spec 03 54 16 and Norbec's site requirements.</p>
+    </div>
+    <div class="sheet-no"><b>SK-WIC-02</b> animation<br>from RFI 336 · spec 03 54 16 · Dec 2026</div>
+  </header>
+
+  <main class="bench">
+    <section class="stage-col" aria-label="3D animation">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="3D model of the walk-in cooler depression: drain capped, slab patched, primed and levelled with self-levelling underlayment, step by step"></canvas>
+          <div class="ov" id="ov">
+            <svg id="ovsvg"></svg>
+            <div id="ovl"></div>
+            <div class="badge" id="badge"><span class="n" id="bNum">✓</span><span id="bTitle">Level, ready for the cooler</span><span class="w" id="bWho"></span></div>
+            <div class="tag">Walk-in cooler #10 depression · RFI 336<br>Docksteader Paramedic Services</div>
+            <svg class="compass" id="compass" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill="rgba(255,255,255,.9)" stroke="#13202b" stroke-width="2.5"/><g id="cneedle"><path d="M0 -22 L10 16 L0 9 L-10 16 Z" fill="#c3322c"/><text x="0" y="-27" font-family="Barlow Condensed, TeX Gyre Heros Cn, Arial Narrow, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#13202b">N</text></g></svg>
+            <div class="intro" id="intro"><div><h2>Self-leveler under the cooler</h2><p>Walk-in cooler #10 · RFI 336 · spec 03 54 16 · 10 steps</p></div></div>
+            <div class="intro" id="outro" style="opacity:0"><div><h2>Ready for the cooler floor</h2><p>Schematic from RFI 336 and spec 03 54 16 · not a substitute for the spec or the manufacturer's instructions</p></div></div>
+          </div>
+          <button class="big-play" id="bigPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="bigPlayText">Play the pour</span></button>
+        </div>
+        <div class="cap" id="cap" aria-live="polite"></div>
+      </div>
+      <div class="transport">
+        <div class="segs" id="segs"></div>
+        <div class="controls">
+          <button class="tbtn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>Back</button>
+          <button class="tbtn primary" id="play" type="button"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playText">Play</span></button>
+          <button class="tbtn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
+          <button class="tbtn" id="stopEach" type="button" aria-pressed="false" title="Pause at the end of every step">Stop at each step</button>
+          <button class="tbtn" id="speed" type="button" aria-label="Playback speed">1×</button>
+          <span class="spacer"></span>
+          <span class="clock" id="clock">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-col" aria-label="Steps">
+      <p class="intro-p">Press play to watch the depression get capped, patched and levelled, in order. Or pick a step to see it on its own. Each step lists what RFI 336, the spec and Norbec ask for. Colours show the trade. The cooler itself goes in after this: see the <a href="../walk-in-cooler-install/">walk-in cooler install sequence</a>.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </main>
+
+  <details class="rfi">
+    <summary>Settle before the pour</summary>
+    <ul>
+      <li><strong>Product and thickness.</strong> Not picked yet. Spec 03 54 16 names ARDEX V1200 as basis of design (Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL as equivalents). The base price assumes ⅜″ [10]. Set the thickness from a level survey of the depression.</li>
+      <li><strong>Depth.</strong> The underlayment needs ¼″ [6] minimum over the high spot and has to finish 5″ [127] below the finished floor outside. So the slab has to be at least 5¼″ down at its high spot, or the high spots get ground. A154 as revised by SI-020 shows 130 mm.</li>
+      <li><strong>Where the drain gets capped.</strong> RFI 336 asks Introba whether to cap at the drain or back at the branch. Locate the drain on M201 before Kolostat chips.</li>
+      <li><strong>Trap primer.</strong> Confirm whether a primer line feeds this drain, and cap it too.</li>
+      <li><strong>Evaporator condensate.</strong> Spec 11 41 23 (2.5.4.1, 2.6.1) asks for a condensate receptor, and the Bohn PT0078 is top-mounted. With the floor drain gone, settle where its condensate goes.</li>
+      <li><strong>Heat.</strong> Air and slab have to stay between 10 and 29 °C during the pour and for 48 h after. Confirm there's temporary heat in that area in December.</li>
+      <li><strong>Pre-install meeting.</strong> One week before the pour, with 72 h notice to the Consultant and Owner (spec 03 54 16). The moisture and adhesion tests come before the primer.</li>
+      <li><strong>T&amp;M.</strong> Kolostat's capping is time and material under RFI 336. T&amp;M sheets are signed by Marwan or Dhruv, and the cost is tracked separately.</li>
+      <li><strong>Schedule.</strong> The capping, patch and pour all have to be done and cured before Norbec ships, Dec 21 at the earliest. J&amp;J Refrigeration installs Dec 22 (to be confirmed). Norbec quoted one site visit, so a return trip for a floor that isn't ready costs extra.</li>
+    </ul>
+  </details>
+
+  <footer class="legend" aria-label="Legend">
+    <span style="--c: var(--mcl)"><i></i>MCL / Matheson (patch + level)</span>
+    <span style="--c: var(--mec)"><i></i>Kolostat (plumbing, T&amp;M)</span>
+    <span style="--c: var(--nor)"><i></i>Norbec / J&amp;J (cooler)</span>
+    <span style="--c: var(--hold)"><i></i>Hold / to confirm</span>
+  </footer>
+  <p class="notes">Schematic. The drain location, the pocket size and the depression's high and low spots are drawn to suit, and the out-of-level is drawn 3× so it shows. Depression size and depth come from Norbec shop drawing S-294496 rev 02 and RFI 336. The underlayment requirements come from spec 03 54 16, and the site requirements from Norbec's site-readiness list and Nov 26 site report. The south block wall is drawn see-through so the work stays visible. Not a substitute for the spec, the manufacturer's instructions or Introba's direction.</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const VIDEO = !!window.__VIDEO;
+  if (VIDEO) document.body.classList.add("video");
+
+  // ======================= steps
+  // camera: target, yaw (0 = from the south, 90 = from the west), pitch, distance (mm)
+  const cv = (t, yaw, pitch, d) => { const y = yaw * Math.PI / 180, p = pitch * Math.PI / 180; return [[t[0] - Math.sin(y) * Math.cos(p) * d, t[1] + Math.sin(p) * d, t[2] + Math.cos(y) * Math.cos(p) * d], t]; };
+  const STEPS = [
+    { title: "The depression today", who: "Survey", c: "mcl", dur: 9,
+      cam: cv([1350, -150, 1650], 50, 42, 9800),
+      lines: ["5″ [127] depression, 9′-1″ × 11′-1½″ [2769 × 3391], block walls N, E + S",
+              "The slab in it is ½″–¾″ out of level and rough (Norbec site visit, Nov 26)",
+              "A floor drain sits in the footprint, and RFI 336 caps it"],
+      hold: "The drain location is drawn to suit. Confirm it on M201 and on site.",
+      ref: "RFI 336 · Norbec site report Nov 26 · A154 / SI-020 · M201" },
+    { title: "Chip out to the drain", who: "Kolostat · T&M", c: "mec", dur: 8,
+      cam: cv([1350, -350, 1900], 58, 44, 4800),
+      lines: ["Chip out only what it takes to reach the drain below the slab",
+              "Time and material under RFI 336, cost tracked separately",
+              "Leave the rest of the depression alone and take the debris out"],
+      ref: "MCL email Dec 8 · RFI 336" },
+    { title: "Cap the drain + trap primer", who: "Kolostat · T&M", c: "mec", dur: 9,
+      cam: cv([1350, -440, 1900], 62, 36, 3500),
+      lines: ["Take the drain out and cap the line below the slab",
+              "Cap the trap primer line too",
+              "Leave the pocket clean for Matheson to patch"],
+      hold: "Cap point: at the drain or back at the branch. Introba to direct.",
+      ref: "RFI 336 resolution 1 · MCL email Dec 8 · M201" },
+    { title: "Patch the slab", who: "Matheson", c: "mcl", dur: 8,
+      cam: cv([1350, -300, 1900], 55, 46, 4600),
+      lines: ["Backfill and concrete the pocket back to the slab around it",
+              "Treat cracks and fill voids so the underlayment can't run into them",
+              "Plani/Patch or Feather Finish; Topcem or AM100 for thick spots"],
+      ref: "Spec 03 54 16 · RFI 336 resolution 2" },
+    { title: "Prep + test", who: "Matheson", c: "mcl", dur: 9,
+      cam: cv([1350, -150, 1650], 48, 40, 8600),
+      lines: ["Abrade it mechanically: no laitance, dust or anything that stops bond",
+              "Moisture test to ASTM F2170 and an adhesion test before priming",
+              "Pre-install meeting a week ahead, with 72 h notice to the Consultant + Owner"],
+      ref: "Spec 03 54 16 preparation" },
+    { title: "Prime", who: "Matheson", c: "mcl", dur: 7,
+      cam: cv([1350, -150, 1650], 54, 46, 8400),
+      lines: ["Prime the whole depression, patch included",
+              "Use the primer from the underlayment's own manufacturer",
+              "Coverage and dry time per the manufacturer"],
+      ref: "Spec 03 54 16 materials + preparation" },
+    { title: "Pour the self-leveler", who: "Matheson", c: "mcl", dur: 10,
+      cam: cv([700, -150, 1650], 64, 30, 9400),
+      lines: ["Cement-based, polymer-modified SLU to ASTM C1708, 4000 psi at 28 days, no gypsum",
+              "Basis of design ARDEX V1200: ¼″ [6] min. over the high spots, edges feathered",
+              "Top 5″ [127] below the finished floor outside, so the cooler floor lands flush"],
+      hold: "Product and thickness aren't picked yet. Confirm the slab leaves ¼″ [6] over the high spot.",
+      ref: "Spec 03 54 16 · Norbec site requirements · RFI 336 resolution 2" },
+    { title: "Cure 48 h", who: "MCL", c: "mcl", dur: 7,
+      cam: cv([600, 200, 1650], 70, 28, 9600),
+      lines: ["Air and slab 10–29 °C while it goes down and for 48 h after",
+              "Closed to all traffic while it cures",
+              "Cure to the manufacturer's instructions"],
+      ref: "Spec 03 54 16 site conditions + curing" },
+    { title: "Check level + tap test", who: "MCL · Norbec", c: "mcl", dur: 8,
+      cam: cv([1350, 300, 1650], 50, 34, 8800),
+      lines: ["Level within ¼″ across the whole footprint (Norbec's requirement)",
+              "Tap test: cut out and replace any area that sounds hollow",
+              "5″ [127] deep all round; clean, dry and clear for delivery"],
+      ref: "Norbec site readiness · spec 03 54 16 field quality control" },
+    { title: "Protect + hand over", who: "MCL → Norbec / J&J", c: "nor", dur: 10,
+      cam: cv([1350, -100, 1650], 52, 40, 9400),
+      lines: ["Cover it with plywood or Masonite until the cooler arrives",
+              "Norbec ships Dec 21 at the earliest; J&J Refrigeration installs Dec 22 (TBC)",
+              "1″ spacers and 4″ floor panels go straight on; no concrete around the box after"],
+      hold: "Delivery Dec 21 and install Dec 22 are still to be confirmed.",
+      ref: "Spec 03 54 16 protection · Norbec S-294496 rev 02 · RFI 336 schedule" }
+  ];
+  const LIST = [
+    ["Walk-in Cooler #10 depression, Level 1 East, Cylinder/Cooler Vestibule. Slab on grade, 9′-1″ × 11′-1½″ [2769 × 3391].", "5″ [127] below the finished floor outside: the 1″ spacers plus the 4″ floor panel. A154 as revised by SI-020 shows 130 mm.", "Norbec's site visit (Nov 26): the floor in the depression is ½″–¾″ out of level and rough. They recommend self-leveler before installation.", "A floor drain sits in the footprint. Norbec's panels are factory camlock with no field adjustment, and a drain trap that dries out under the box could let sewer gas into the air space under the floor. RFI 336 caps it."],
+    ["Kolostat chips out only what it takes to reach the drain below the slab.", "This is time and material under RFI 336. T&M sheets are signed by Marwan or Dhruv, and the cost is tracked separately.", "Leave the rest of the depression alone and take the debris out."],
+    ["Take the drain out and cap the line below the slab, at the point Introba directs.", "Cap any trap primer line that feeds the drain.", "Leave the area clean for Matheson to patch and level (MCL email, Dec 8)."],
+    ["Backfill and concrete the pocket back to the slab around it.", "Treat cracks and fill voids so the underlayment can't run into them.", "Patching products per spec: Mapei Plani/Patch or Ardex Feather Finish. Mapei Topcem or Ardex AM100 for thick screeds."],
+    ["Abrade the depression mechanically to remove laitance, dust and anything else that stops bond.", "Moisture test to ASTM F2170 (in-situ RH probes) and an adhesion test before priming.", "Pre-installation meeting one week before, with 72 h notice to the Consultant and Owner."],
+    ["Prime the whole depression, patch included, with the primer from the underlayment's own manufacturer.", "Coverage and dry time per the manufacturer.", "Keep the area clean and closed until the pour."],
+    ["Polymer-modified, portland-cement self-levelling underlayment to ASTM C1708, at least 27.6 MPa (4000 psi) at 28 days. Gypsum-based products aren't acceptable.", "Basis of design ARDEX V1200. Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL are equivalents.", "6 mm (¼″) minimum, feathered at the edges. The base price assumes 10 mm (⅜″). On thicker pours, add 3–9.5 mm aggregate where the manufacturer says to, and do the last lift without it.", "Mix with potable water at 21 °C or less, at the manufacturer's water ratio. Finish 5″ [127] below the finished floor outside."],
+    ["Air and substrate stay between 10 and 29 °C while it's placed and for 48 h after.", "Cure per the manufacturer and keep all traffic off.", "It has to be fully cured before the cooler is delivered."],
+    ["Level within ¼″ across the whole footprint (Norbec's site requirement).", "Tap test: cut out and replace any area that sounds hollow.", "5″ [127] below the finished floor all round. The area has to be clean, dry and clear of debris."],
+    ["Protect the underlayment with plywood or Masonite until the cooler arrives.", "Norbec's earliest ship date is Dec 21, and J&J Refrigeration installs Dec 22 (to be confirmed). The walls around it are finished first, and the box keeps a 2″ minimum air gap to the block walls.", "The 1″ galvanized spacers and 4″ floor panels go straight onto the underlayment. No concrete gets poured around the box once it's in.", "Norbec quoted one site visit. If the floor isn't ready, a return trip costs extra."]
+  ];
+  const starts = []; let acc = 0;
+  for (const s of STEPS) { starts.push(acc); acc += s.dur; }
+  const TOTAL = acc, CAM_T = 1.7, INTRO_T = 2.8;
+
+  // ======================= geometry (mm): x east, y up, z south; origin = cooler NW outer corner at finished floor
+  const W = 2692, L = 3289, PT = 102;
+  const DX0 = -25, DX1 = W + 51, DZ0 = -51, DZ1 = L + 51, DEP = 127;
+  const BW = 190, WALL_H = 3350;
+
+  // ======================= math
+  const M = {
+    I() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    T(x, y, z) { const m = M.I(); m[12] = x; m[13] = y; m[14] = z; return m; },
+    S(x, y, z) { const m = M.I(); m[0] = x; m[5] = y; m[10] = z; return m; },
+    RY(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+    RX(a) { const c = Math.cos(a), s = Math.sin(a), m = M.I(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+    persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), m = new Float32Array(16); m[0] = t / a; m[5] = t; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; },
+    ortho(l, r, b, t, n, f) { const m = M.I(); m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n); m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n); return m; },
+    look(e, t, u) {
+      let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+      let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      const m = new Float32Array(16);
+      m[0] = xx; m[1] = yx; m[2] = zx; m[4] = xy; m[5] = yy; m[6] = zy; m[8] = xz; m[9] = yz; m[10] = zz;
+      m[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); m[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); m[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); m[15] = 1;
+      return m;
+    },
+    xf(m, p) { const x = p[0], y = p[1], z = p[2]; const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w]; }
+  };
+
+  // ======================= GL
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  const stage = document.getElementById("stage"), stageWrap = document.getElementById("stageWrap");
+  if (!gl) {
+    stage.insertAdjacentHTML("beforeend", '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;font:600 16px var(--font-body);color:#13202b">This 3D view needs WebGL 2, which this browser doesn\'t offer.</p>');
+    return;
+  }
+  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function prog(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "aPos"); gl.bindAttribLocation(p, 1, "aNor"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let k = 0; k < n; k++) { const info = gl.getActiveUniform(p, k); u[info.name] = gl.getUniformLocation(p, info.name); } return { p, u }; }
+
+  const VS = `#version 300 es
+  layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  layout(location=6) in vec4 iCol; layout(location=7) in vec4 iSzA; layout(location=8) in vec4 iEm;
+  uniform mat4 uVP, uLVP;
+  out vec3 vW; out vec3 vN; out vec4 vL; out vec3 vLoc; out vec3 vLocN;
+  flat out vec4 vCol; flat out vec4 vSzA; flat out vec4 vEm;
+  void main(){
+    mat4 Mo = mat4(iM0, iM1, iM2, iM3);
+    vec4 w = Mo*vec4(aPos,1.0); vW = w.xyz;
+    vN = normalize(transpose(inverse(mat3(Mo)))*aNor);
+    vL = uLVP*w; vLoc = aPos; vLocN = aNor; vCol = iCol; vSzA = iSzA; vEm = iEm;
+    gl_Position = uVP*w;
+  }`;
+  const FS = `#version 300 es
+  precision highp float; precision highp sampler2DShadow;
+  in vec3 vW; in vec3 vN; in vec4 vL; in vec3 vLoc; in vec3 vLocN;
+  flat in vec4 vCol; flat in vec4 vSzA; flat in vec4 vEm;
+  uniform vec3 uEye; uniform vec3 uLD; uniform sampler2DShadow uSh; uniform float uShOn; uniform vec3 uFog;
+  out vec4 o;
+  float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+  float nz(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
+  void main(){
+    vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+    vec3 base = vCol.rgb; int mat = int(vCol.w + 0.5); vec3 sz = vSzA.xyz;
+    float specK = 0.10; float shin = 40.0;
+    vec3 lp = vLoc*sz;
+    if (mat==1){ float g = nz(vW.xz*0.012)*0.5 + nz(vW.xz*0.05)*0.3 + nz(vW.xz*0.35)*0.2; base *= 0.90 + 0.16*g; specK = 0.04; }
+    else if (mat==2){ vec2 p = abs(n.x)>0.5 ? vW.zy : vW.xy; float row = floor((p.y+300.0)/203.2); float off = mod(row,2.0)*203.2; float mx = mod(p.x+off, 406.4), my = mod(p.y+300.0, 203.2);
+      float j = max(1.0 - smoothstep(0.0, 9.0, min(mx, 406.4-mx)), 1.0 - smoothstep(0.0, 9.0, min(my, 203.2-my))); base *= mix(1.0, 0.80, j) * (0.95 + 0.07*nz(p*0.03)); specK = 0.03; }
+    else if (mat==3){ float a = (abs(vLocN.x)>0.5) ? lp.z : lp.x; if (abs(vLocN.y)>0.5) a = lp.x; float r = 0.5+0.5*sin(a*0.0628*3.14159); base *= 0.985 + 0.02*r; specK = 0.14; shin = 60.0; }
+    else if (mat==4){ float r = fract(lp.y/38.0); base *= mix(0.62, 1.0, smoothstep(0.15, 0.4, r)); specK = 0.18; }
+    else if (mat==5){ vec2 c = vec2(lp.z - sz.z*0.5, lp.y - sz.y*0.5); float d = length(c); float rings = smoothstep(0.35, 0.5, abs(fract(d/34.0)-0.5)); base = mix(vec3(0.16,0.18,0.2), base, rings*0.6); if (d > sz.y*0.5) base = vCol.rgb; specK = 0.08; }
+    else if (mat==6){ base *= 0.92 + 0.12*nz(vW.xz*0.08 + vW.y*0.05); specK = 0.35; shin = 30.0; }
+    float sh = 1.0;
+    if (uShOn > 0.5) {
+      vec3 pc = vL.xyz / vL.w * 0.5 + 0.5;
+      if (pc.x > 0.0 && pc.x < 1.0 && pc.y > 0.0 && pc.y < 1.0 && pc.z < 1.0) {
+        float bias = 0.0012; vec2 ts = vec2(1.0/float(textureSize(uSh, 0).x));
+        float s = texture(uSh, vec3(pc.xy + vec2(-0.75,-0.75)*ts, pc.z - bias)) + texture(uSh, vec3(pc.xy + vec2(0.75,-0.75)*ts, pc.z - bias))
+                + texture(uSh, vec3(pc.xy + vec2(-0.75,0.75)*ts, pc.z - bias)) + texture(uSh, vec3(pc.xy + vec2(0.75,0.75)*ts, pc.z - bias));
+        sh = 0.35 + 0.65*(s*0.25);
+      }
+    }
+    float dif = max(dot(n, -uLD), 0.0);
+    vec3 hemi = mix(vec3(0.70,0.71,0.73), vec3(1.0,1.0,1.0), n.y*0.5+0.5);
+    vec3 V = normalize(uEye - vW); vec3 H = normalize(V - uLD);
+    float sp = pow(max(dot(n,H),0.0), shin) * specK * sh;
+    vec3 col = base*(0.58*hemi + 0.62*dif*sh) + sp + vEm.rgb*vEm.w;
+    float d = length(uEye - vW);
+    col = mix(col, uFog, smoothstep(13000.0, 32000.0, d));
+    o = vec4(col, vSzA.w);
+  }`;
+  const DVS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  uniform mat4 uLVP; void main(){ gl_Position = uLVP*mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0); }`;
+  const DFS = `#version 300 es
+  precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`;
+  const LVS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=2) in vec4 iM0; layout(location=3) in vec4 iM1; layout(location=4) in vec4 iM2; layout(location=5) in vec4 iM3;
+  layout(location=6) in vec4 iCol; layout(location=9) in vec4 iMisc;
+  uniform mat4 uVP; flat out vec4 vC;
+  void main(){ gl_Position = uVP*mat4(iM0, iM1, iM2, iM3)*vec4(aPos,1.0); vC = vec4(iCol.rgb*iMisc.y, iMisc.x); }`;
+  const LFS = `#version 300 es
+  precision mediump float; flat in vec4 vC; out vec4 o; void main(){ o = vC; }`;
+  const P_MAIN = prog(VS, FS), P_DEPTH = prog(DVS, DFS), P_LINE = prog(LVS, LFS);
+
+  // unit cube
+  const cubeF = [], cubeN = [], cubeI = [];
+  const faces = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]],
+                 [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]],
+                 [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]];
+  faces.forEach(([nn, vs], f) => { vs.forEach(v => { cubeF.push(...v); cubeN.push(...nn); }); const b = f * 4; cubeI.push(b, b + 1, b + 2, b, b + 2, b + 3); });
+  const edgeP = [0,0,0, 1,0,0, 1,0,0, 1,0,1, 1,0,1, 0,0,1, 0,0,1, 0,0,0, 0,1,0, 1,1,0, 1,1,0, 1,1,1, 1,1,1, 0,1,1, 0,1,1, 0,1,0, 0,0,0, 0,1,0, 1,0,0, 1,1,0, 1,0,1, 1,1,1, 0,0,1, 0,1,1];
+  function vao(pos, nor, idx) {
+    const v = gl.createVertexArray(); gl.bindVertexArray(v);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    if (nor) { const bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nor), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+    if (idx) { const bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); }
+    gl.bindVertexArray(null); return v;
+  }
+  const CUBE = vao(cubeF, cubeN, cubeI), EDGES = vao(edgeP, null, null);
+  // per-instance data: model matrix (16), colour + material (4), size + alpha (4), emission (4), edge alpha + edge shade (4)
+  const IST = 32, INST = gl.createBuffer();
+  let instData = new Float32Array(IST * 512);
+  [CUBE, EDGES].forEach(v => {
+    gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+    [[2, 0], [3, 4], [4, 8], [5, 12], [6, 16], [7, 20], [8, 24], [9, 28]].forEach(([l, off]) => {
+      gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, IST * 4, off * 4); gl.vertexAttribDivisor(l, 1);
+    });
+    gl.bindVertexArray(null);
+  });
+  function fillInst(arr, trans) {
+    const n = arr.length;
+    if (instData.length < n * IST) instData = new Float32Array(n * IST * 2);
+    for (let k = 0; k < n; k++) {
+      const it = arr[k], o = it.o, b = k * IST;
+      instData.set(it.m, b);
+      instData[b + 16] = o.col[0]; instData[b + 17] = o.col[1]; instData[b + 18] = o.col[2]; instData[b + 19] = o.mat;
+      instData[b + 20] = o.s[0]; instData[b + 21] = o.s[1]; instData[b + 22] = o.s[2]; instData[b + 23] = it.a;
+      instData[b + 24] = o.emc[0]; instData[b + 25] = o.emc[1]; instData[b + 26] = o.emc[2]; instData[b + 27] = Math.max(o.em, o.g.st.em || 0);
+      instData[b + 28] = trans ? o.edge * Math.min(1, it.a * 2.2) : o.edge; instData[b + 29] = trans ? 0.4 : 0.42; instData[b + 30] = 0; instData[b + 31] = 0;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, INST);
+    gl.bufferData(gl.ARRAY_BUFFER, instData.subarray(0, Math.max(1, n) * IST), gl.STREAM_DRAW);
+    return n;
+  }
+  // shadow map
+  const SHS = 2048;
+  const shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHS, SHS);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  const shFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shTex, 0);
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const LD = (() => { const v = [0.62, -1.0, -0.30]; const l = Math.hypot(...v); return v.map(x => x / l); })();
+  const LCTR = [1300, 900, 1650];
+  const LVP = M.mul(M.ortho(-5200, 5200, -5200, 5200, 100, 16000), M.look([LCTR[0] - LD[0] * 7000, LCTR[1] - LD[1] * 7000, LCTR[2] - LD[2] * 7000], LCTR, [0, 1, 0]));
+
+  // ======================= timeline + groups
+  const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, inout: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    back: t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+  const tr = (s, a, b, p, f, t, e) => ({ s, a, b, p, f, t, e: e || "out" });
+  const groups = [], objs = [];
+  function grp(name, tracks, o) {
+    o = o || {};
+    const g = { name, tracks: (tracks || []).slice().sort((u, v) => (starts[u.s] + u.a) - (starts[v.s] + v.a)), pivot: o.pivot || [0, 0, 0], custom: o.custom || null, st: {} };
+    groups.push(g); return g;
+  }
+  function box(g, x0, y0, z0, x1, y1, z1, col, o) {
+    o = o || {};
+    const ob = { g, p: [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)], s: [Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)], col, mat: o.mat || 0,
+      a: o.a == null ? 1 : o.a, edge: o.edge == null ? 0.62 : o.edge, shadow: o.shadow !== false, em: o.em || 0, emc: o.emc || [1, 1, 1], tag: o.tag || null };
+    objs.push(ob); return ob;
+  }
+  function val(g, prop, T, def) {
+    let v, found = false;
+    for (const k of g.tracks) {
+      if (k.p !== prop) continue;
+      found = true;
+      const A = starts[k.s] + k.a, B = starts[k.s] + k.b;
+      if (T < A) { if (v === undefined) v = k.f; break; }
+      if (T >= B) { v = k.t; continue; }
+      v = k.f + (k.t - k.f) * EASE[k.e]((T - A) / (B - A));
+      break;
+    }
+    return found ? v : def;
+  }
+  const dropIn = (s, a, b, dy, e) => [tr(s, a, b, "ty", dy, 0, e || "out"), tr(s, a, a + .2, "op", 0, 1, "lin")];
+  const slideIn = (s, a, b, dx, dz) => [tr(s, a, b, "tx", dx || 0, 0, "out"), tr(s, a, b, "tz", dz || 0, 0, "out"), tr(s, a, a + .25, "op", 0, 1, "lin")];
+  const popIn = (s, a, b) => [tr(s, a, b, "sc", 0.001, 1, "back"), tr(s, a, a + .06, "op", 0, 1, "lin")];
+  const fadeIn = (s, a, b) => [tr(s, a, b, "op", 0, 1, "lin")];
+  const growIn = (s, a, b, ax) => [tr(s, a, b, ax, 0.001, 1, "inout"), tr(s, a, a + .06, "op", 0, 1, "lin")];
+  const ghost = (s, a, b, to) => [tr(s, a, b, "op", 1, to, "inout")];
+  const unghost = (s, a, b, from) => [tr(s, a, b, "op", from, 1, "inout")];
+
+  // colours (linear-ish sRGB 0..1)
+  const C = {
+    conc: [0.74, 0.74, 0.72], concD: [0.66, 0.66, 0.64], cmu: [0.80, 0.79, 0.76], panel: [0.95, 0.955, 0.94], galv: [0.74, 0.77, 0.79], galvD: [0.58, 0.61, 0.64],
+    ss: [0.80, 0.82, 0.84], dark: [0.24, 0.26, 0.28], chrome: [0.86, 0.88, 0.90], glass: [0.55, 0.70, 0.80], white: [0.97, 0.97, 0.96], ure: [0.92, 0.78, 0.35],
+    grout: [0.55, 0.55, 0.53], unit: [0.80, 0.82, 0.83], sil: [0.92, 0.95, 0.97], red: [0.80, 0.18, 0.15], orange: [0.95, 0.55, 0.12], pvc: [0.60, 0.63, 0.66],
+    nylon: [0.93, 0.92, 0.88], im4: [0.18, 0.2, 0.22], heat: [0.92, 0.33, 0.18], cold: [0.35, 0.62, 0.95], green: [0.25, 0.75, 0.55]
+  };
+
+  C.slu = [0.87, 0.86, 0.82]; C.primer = [0.30, 0.56, 0.88]; C.patch = [0.70, 0.69, 0.64]; C.gravel = [0.56, 0.52, 0.46];
+  C.copper = [0.82, 0.50, 0.26]; C.abs = [0.17, 0.18, 0.19]; C.capc = [0.62, 0.12, 0.10]; C.board = [0.60, 0.46, 0.30]; C.crack = [0.30, 0.30, 0.29];
+
+  // ---------- site (always): slab around the depression, block walls N + E, south wall drawn see-through
+  const site = grp("site");
+  box(site, -6500, -260, -3400, DX0, 0, 7400, C.conc, { mat: 1, edge: 0 });
+  box(site, DX0, -260, DZ1 + BW, 6500, 0, 7400, C.conc, { mat: 1, edge: 0 });
+  box(site, -3200, -260, DZ0 - BW, DX1 + BW, WALL_H, DZ0, C.cmu, { mat: 2, edge: 0 });
+  box(site, DX1, -260, DZ0 - BW, DX1 + BW, WALL_H, DZ1 + BW, C.cmu, { mat: 2, edge: 0 });
+  box(site, -3200, -260, DZ1, DX1, WALL_H, DZ1 + BW, C.cmu, { mat: 2, a: .17, edge: .45, shadow: false });
+
+  // ---------- the slab in the depression: a grid of cells, out of level (drawn EX times so it shows)
+  const EX = 3;
+  const PX0 = 1050, PX1 = 1650, PZ0 = 1600, PZ1 = 2200, DRX = 1350, DRZ = 1900;
+  const vOut = (x, z) => Math.max(0, Math.min(19, 9.5 + 5.5 * Math.sin(x / 820 + 0.4) + 4 * Math.cos(z / 640 - 0.3) + 5 * Math.exp(-((x - DRX) ** 2 + (z - DRZ) ** 2) / 600000)));
+  const topAt = (x, z) => -DEP - 6 - vOut(x, z) * EX;
+  const XS = [DX0, 275, 575, 875, PX0, DRX, PX1, 1950, 2250, 2500, DX1];
+  const ZS = [DZ0, 250, 550, 850, 1150, 1400, PZ0, DRZ, PZ1, 2500, 2800, 3050, DZ1];
+  const sub = grp("sub"), cells = [];
+  let chipN = 0;
+  for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < ZS.length - 1; j++) {
+    const x0 = XS[i], x1 = XS[i + 1], z0 = ZS[j], z1 = ZS[j + 1];
+    const top = topAt((x0 + x1) / 2, (z0 + z1) / 2);
+    const inPit = x0 >= PX0 && x1 <= PX1 && z0 >= PZ0 && z1 <= PZ1;
+    cells.push({ x0, x1, z0, z1, top, inPit, j });
+    if (inPit) {
+      const a = 1.0 + chipN * .55; chipN++;
+      const g = grp("chip" + chipN, [tr(1, a, a + 1.2, "ty", 0, 900, "in"), tr(1, a + .7, a + 1.2, "op", 1, 0, "lin")]);
+      box(g, x0, -420, z0, x1, top, z1, C.concD, { mat: 1, edge: .35 });
+    } else box(sub, x0, -420, z0, x1, top, z1, C.concD, { mat: 1, edge: .16 });
+  }
+  const pitTops = cells.filter(c => c.inPit).map(c => c.top);
+  const drTop = Math.min(...pitTops), pTop = pitTops.reduce((s, v) => s + v, 0) / pitTops.length;
+  const loTop = Math.min(...cells.map(c => c.top));
+  // granular base under the slab, with the chunk that comes out of the pocket
+  const grav = grp("grav");
+  [[DX0, DZ0, DX1, PZ0], [DX0, PZ1, DX1, DZ1], [DX0, PZ0, PX0, PZ1], [PX1, PZ0, DX1, PZ1]].forEach(([a, b, c, d]) => box(grav, a, -640, b, c, -420, d, C.gravel, { mat: 1, edge: 0 }));
+  box(grav, PX0, -640, PZ0, PX1, -560, PZ1, C.gravel, { mat: 1, edge: 0 });
+  const gravChunk = grp("gravChunk", [tr(1, 3.4, 4.6, "ty", 0, 800, "in"), tr(1, 4.0, 4.6, "op", 1, 0, "lin")]);
+  box(gravChunk, PX0, -560, PZ0, PX1, -420, PZ1, C.gravel, { mat: 1, edge: .3 });
+  // cracks (filled in step 4)
+  const crackCells = [[0, 2], [2, 9], [7, 1], [8, 10], [3, 5]];
+  const crackG = grp("cracks", [tr(3, 3.2, 4.0, "op", 1, 0, "lin")]);
+  const crackFill = grp("crackFill", fadeIn(3, 3.2, 4.0));
+  const crackAt = [];
+  crackCells.forEach(([i, j]) => {
+    const c = cells[i * (ZS.length - 1) + j], zm = (c.z0 + c.z1) / 2;
+    box(crackG, c.x0 + 30, c.top, zm - 7, c.x1 - 30, c.top + 2, zm + 7, C.crack, { edge: 0, shadow: false });
+    box(crackFill, c.x0 + 30, c.top, zm - 9, c.x1 - 30, c.top + 2, zm + 9, C.patch, { edge: 0, shadow: false });
+    crackAt.push([(c.x0 + c.x1) / 2, c.top, zm]);
+  });
+
+  // ---------- floor drain (steps 1-3): body + grate + tailpiece come out; the line below the slab gets capped
+  const drainG = grp("drain", [tr(2, 1.2, 2.6, "ty", 0, 900, "inout"), tr(2, 2.1, 2.6, "op", 1, 0, "lin")]);
+  box(drainG, DRX - 110, -330, DRZ - 110, DRX + 110, drTop - 4, DRZ + 110, C.abs, { edge: .4 });
+  box(drainG, DRX - 125, drTop - 4, DRZ - 125, DRX + 125, drTop + 3, DRZ + 125, C.chrome, { mat: 6, edge: .5 });
+  box(drainG, DRX - 32, -480, DRZ - 32, DRX + 32, -330, DRZ + 32, C.abs, { edge: .4 });
+  const pipeG = grp("pipe");
+  box(pipeG, DRX - 32, -560, DRZ - 32, DRX + 32, -480, DRZ + 32, C.abs, { edge: .4 });
+  box(pipeG, DRX - 32, -560, DRZ - 32, DX1 + 400, -500, DRZ + 32, C.abs, { edge: .4 });
+  box(pipeG, DRX - 9, -538, PZ0 - 900, DRX + 9, -520, PZ0 + 110, C.copper, { mat: 6, edge: .3 });
+  const primerTail = grp("primerTail", [tr(2, 1.2, 2.6, "ty", 0, 700, "inout"), tr(2, 2.1, 2.6, "op", 1, 0, "lin")]);
+  box(primerTail, DRX - 9, -538, PZ0 + 110, DRX + 9, -520, DRZ - 32, C.copper, { mat: 6, edge: .3 });
+  const capG = grp("cap", [...popIn(2, 3.0, 3.6), tr(2, 3.0, 3.6, "em", 0, .9, "lin"), tr(2, 7.6, 8.6, "em", .9, 0, "lin")], { pivot: [DRX, -480, DRZ] });
+  box(capG, DRX - 42, -480, DRZ - 42, DRX + 42, -452, DRZ + 42, C.capc, { edge: .5, emc: C.capc });
+  const pcapG = grp("pcap", [...popIn(2, 4.4, 5.0), tr(2, 4.4, 5.0, "em", 0, .9, "lin"), tr(2, 7.6, 8.6, "em", .9, 0, "lin")], { pivot: [DRX, -529, PZ0 + 120] });
+  box(pcapG, DRX - 16, -545, PZ0 + 110, DRX + 16, -513, PZ0 + 140, C.capc, { edge: .5, emc: C.capc });
+
+  // ---------- patch (step 4)
+  const patchG = grp("patch", growIn(3, .4, 2.6, "gy"), { pivot: [0, -560, 0] });
+  box(patchG, PX0, -560, PZ0, PX1, pTop, PZ1, C.patch, { mat: 1, edge: .3 });
+
+  // ---------- prep (step 5): floor grinder passes, then RH probes
+  const gx0 = 120, gz0 = 140;
+  const grinder = grp("grinder", [tr(4, .2, .6, "op", 0, 1, "lin"),
+    tr(4, .6, 2.0, "tx", 0, 2050, "inout"), tr(4, 2.0, 2.5, "tz", 0, 1300, "inout"), tr(4, 2.5, 3.9, "tx", 2050, 0, "inout"),
+    tr(4, 3.9, 4.4, "tz", 1300, 2600, "inout"), tr(4, 4.4, 5.8, "tx", 0, 2050, "inout"), tr(4, 5.8, 6.3, "op", 1, 0, "lin")]);
+  box(grinder, gx0, -132, gz0, gx0 + 480, -40, gz0 + 480, C.dark, { edge: .5 });
+  box(grinder, gx0 + 110, -40, gz0 + 110, gx0 + 370, 260, gz0 + 370, C.orange, { mat: 6, edge: .5 });
+  box(grinder, gx0 - 140, -40, gz0 + 225, gx0 + 110, 20, gz0 + 255, C.dark, { edge: .4 });
+  box(grinder, gx0 - 170, 20, gz0 + 222, gx0 - 140, 950, gz0 + 258, C.dark, { edge: .4 });
+  box(grinder, gx0 - 180, 930, gz0 + 60, gx0 - 130, 970, gz0 + 420, C.dark, { edge: .4 });
+  const probeAt = [[600, 700], [2100, 1300], [900, 2700]].map(([x, z]) => [x, topAt(x, z), z]);
+  probeAt.forEach((p, k) => { const g = grp("probe" + k, [...popIn(4, 6.4 + k * .3, 6.9 + k * .3), tr(5, .1, .4, "op", 1, 0, "lin")], { pivot: p }); box(g, p[0] - 22, p[1], p[2] - 22, p[0] + 22, p[1] + 90, p[2] + 22, C.cold, { edge: .4, em: .7, emc: C.cold, shadow: false }); });
+
+  // ---------- primer (step 6): row by row from the north, patch included
+  const rows = {};
+  cells.forEach(c => {
+    if (!rows[c.j]) rows[c.j] = grp("pr" + c.j, [...fadeIn(5, .5 + c.j * .32, 1.0 + c.j * .32), tr(5, .5 + c.j * .32, 1.0 + c.j * .32, "em", .8, .25, "lin")]);
+    const t = c.inPit ? pTop : c.top;
+    box(rows[c.j], c.x0, t, c.z0, c.x1, t + 3, c.z1, C.primer, { a: .78, edge: 0, shadow: false, emc: C.primer });
+  });
+
+  // ---------- pour (step 7): mix + pump outside on the west, the underlayment flows in from the west
+  const pumpG = grp("pump", [...fadeIn(6, .1, .6), tr(6, 8.4, 9.2, "op", 1, 0, "lin")]);
+  box(pumpG, -2500, 0, 1250, -1800, 1000, 1850, C.orange, { mat: 6, edge: .5 });
+  box(pumpG, -2450, 1000, 1300, -1850, 1180, 1800, C.dark, { edge: .5 });
+  box(pumpG, -1800, 0, 1530, DX0, 60, 1590, C.abs, { edge: .3 });
+  box(pumpG, DX0, -110, 1530, 320, -50, 1590, C.abs, { edge: .3 });
+  const sluG = grp("slu", growIn(6, .9, 6.2, "gx"), { pivot: [DX0, 0, 0] });
+  box(sluG, DX0, loTop - 2, DZ0, DX1, -DEP, DZ1, C.slu, { mat: 1, edge: .3 });
+  const sheen = grp("sheen", [tr(6, 1.4, 2.2, "op", 0, .35, "lin"), tr(7, 5.4, 6.6, "op", .35, 0, "lin"), tr(6, .9, 6.2, "gx", 0.001, 1, "inout")], { pivot: [DX0, 0, 0] });
+  box(sheen, DX0 + 10, -DEP, DZ0 + 10, DX1 - 10, -DEP + 1, DZ1 - 10, [0.75, 0.85, 0.95], { edge: 0, shadow: false, em: .4, emc: [0.8, 0.9, 1] });
+
+  // ---------- cure (step 8): barricade on the open west side, temporary heat
+  const barG = grp("barricade", [...fadeIn(7, .4, 1.2), tr(8, .1, .6, "op", 1, 0, "lin")]);
+  for (let z = 0; z <= 3300; z += 825) box(barG, -545, 0, z - 25, -495, 1000, z + 25, C.white, { edge: .5 });
+  box(barG, -527, 860, -25, -513, 920, 3325, C.red, { edge: 0, em: .5, emc: C.red, shadow: false });
+  const heaterG = grp("heater", [...fadeIn(7, .8, 1.4), tr(8, .1, .6, "op", 1, 0, "lin")]);
+  const heaterObj = box(heaterG, -1500, 0, 350, -1000, 650, 850, [0.72, 0.30, 0.16], { mat: 6, edge: .5, emc: C.heat });
+
+  // ---------- check (step 9): rotating laser, check points
+  const laserG = grp("laser", [...popIn(8, .3, .9), tr(8, 7.2, 7.8, "op", 1, 0, "lin")], { pivot: [1320, -DEP, 1650] });
+  box(laserG, 1300, -DEP, 1630, 1340, 1050, 1670, C.dark, { edge: .4 });
+  [[-260, 0], [130, -225], [130, 225]].forEach(([dx, dz]) => box(laserG, 1320 + dx - 15, -DEP, 1650 + dz - 15, 1320 + dx + 15, -DEP + 20, 1650 + dz + 15, C.dark, { edge: .3 }));
+  box(laserG, 1255, 1050, 1585, 1385, 1190, 1715, C.orange, { mat: 6, edge: .5 });
+  const beamG = grp("beam", [...fadeIn(8, 1.0, 1.4), tr(8, 1.0, 7.0, "ry", 0, 1440, "lin"), tr(8, 7.0, 7.6, "op", 1, 0, "lin")], { pivot: [1320, 1120, 1650] });
+  box(beamG, 1385, 1116, 1647, 2600, 1124, 1653, C.red, { a: .9, edge: 0, shadow: false, em: 1, emc: [1, .2, .15] });
+  const checkAt = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) checkAt.push([250 + i * 740, 250 + j * 950]);
+  checkAt.forEach(([x, z], k) => {
+    const g = grp("chk" + k, [...popIn(8, 2.0 + k * .22, 2.4 + k * .22), tr(9, .1, .6, "op", 1, 0, "lin")], { pivot: [x, -DEP, z] });
+    box(g, x - 35, -DEP, z - 35, x + 35, -DEP + 8, z + 35, C.green, { edge: 0, shadow: false, em: .9, emc: C.green });
+  });
+
+  // ---------- protect + hand over (step 10): boards, then spacers + floor panels
+  const boards = [[DX0 + 15, DZ0 + 15, 1360, 1680], [1370, DZ0 + 15, DX1 - 15, 1680], [DX0 + 15, 1690, 1360, DZ1 - 15], [1370, 1690, DX1 - 15, DZ1 - 15]];
+  boards.forEach(([x0, z0, x1, z1], k) => {
+    const g = grp("bd" + k, [...slideIn(9, .3 + k * .35, 1.2 + k * .35, -2600, 0), tr(9, 3.4 + k * .1, 3.9 + k * .1, "ty", 0, 500, "in"), tr(9, 3.6 + k * .1, 3.9 + k * .1, "op", 1, 0, "lin")]);
+    box(g, x0, -DEP, z0, x1, -DEP + 6, z1, C.board, { edge: .5 });
+  });
+  const spZ = [25, 560, 1100, 1645, 2190, 2730, 3264];
+  spZ.forEach((zc, k) => { const g = grp("sp" + k, dropIn(9, 4.2 + k * .22, 4.8 + k * .22, 520)); box(g, 0, -DEP, zc - 25, W, -DEP + 25, zc + 26, C.galv, { mat: 6, edge: .55 }); });
+  const fz = [0, 1096, 2193, L];
+  for (let k = 0; k < 3; k++) {
+    const a = 6.2 + k * .6;
+    const g = grp("fl" + k, [...slideIn(9, a, a + 1.0, -1800, 0), tr(9, 8.6, 9.4, "op", 1, .38, "inout")]);
+    box(g, 0, -PT, fz[k], W, 0, fz[k + 1], C.galv, { mat: 6, edge: .5 });
+  }
+
+  function customs(T) {
+    const s7 = starts[7];
+    heaterObj.em = T >= s7 + .8 && T < s7 + STEPS[7].dur ? .45 + .35 * Math.sin((T - s7) * 5) : 0;
+  }
+
+
+  // ======================= labels + dims (overlay)
+  const ovl = document.getElementById("ovl"), ovsvg = document.getElementById("ovsvg"), badgeEl = document.getElementById("badge"), outroEl = document.getElementById("outro");
+  const labels = [];
+  function lab(step, a, at, text, sub, o) {
+    o = o || {};
+    const el = document.createElement("div");
+    el.className = "lbl" + (o.hold ? " hold" : "") + (o.big ? " big" : "") + (o.minor ? " minor" : "");
+    el.style.setProperty("--c", "var(--" + (o.c || STEPS[step].c) + ")");
+    el.innerHTML = text + (sub ? "<small>" + sub + "</small>" : "");
+    ovl.appendChild(el);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", o.hold ? "#c3322c" : "#13202b"); ln.setAttribute("stroke-width", "1.4"); ln.setAttribute("opacity", ".8");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("fill", o.hold ? "#c3322c" : "#13202b"); dot.setAttribute("r", "3.2");
+    ovsvg.appendChild(ln); ovsvg.appendChild(dot);
+    labels.push({ step, a, at, off: o.off || [-6, -4], el, ln, dot, keep: !!o.keep, until: o.until == null ? null : o.until });
+  }
+  const dims = [];
+  function dim(step, a, p1, p2, text, o) {
+    o = o || {};
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", "#13202b"); ln.setAttribute("stroke-width", "1.6");
+    const t1 = document.createElementNS("http://www.w3.org/2000/svg", "line"), t2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    [t1, t2].forEach(t => { t.setAttribute("stroke", "#13202b"); t.setAttribute("stroke-width", "2.2"); });
+    g.appendChild(ln); g.appendChild(t1); g.appendChild(t2); ovsvg.appendChild(g);
+    const el = document.createElement("div"); el.className = "dimt"; el.textContent = text; ovl.appendChild(el);
+    dims.push({ step, a, p1, p2, g, ln, t1, t2, el, keep: !!o.keep });
+  }
+  // step 1
+  dim(0, 3.0, [DX0, 6, DZ1 + 60], [DX1, 6, DZ1 + 60], "9′-1″ [2769]");
+  dim(0, 3.4, [DX0 - 60, 6, DZ0], [DX0 - 60, 6, DZ1], "11′-1½″ [3391]");
+  dim(0, 3.8, [DX0 - 60, -DEP, DZ1 + 60], [DX0 - 60, 0, DZ1 + 60], "5″ [127]");
+  lab(0, 4.6, [425, topAt(425, 2925), 2925], "½″–¾″ out of level, rough", "drawn 3× here so it shows", { off: [-6, 3] });
+  lab(0, 5.8, [DRX, drTop, DRZ], "Floor drain in the footprint", "location drawn to suit · M201", { off: [4, -4], hold: true });
+  // step 2
+  lab(1, 2.6, [PX1, -300, PZ0], "Chip out only to reach the drain", "Kolostat · T&M · RFI 336", { off: [5, -4] });
+  lab(1, 5.0, [PX1, -530, DRZ], "Drain line below the slab", null, { off: [5, 3] });
+  // step 3
+  lab(2, 3.4, [DRX, -452, DRZ], "Capped below the slab", "at the drain or the branch: Introba", { off: [5, -4], hold: true });
+  lab(2, 5.0, [DRX, -513, PZ0 + 125], "Trap primer capped", null, { off: [-6, -3] });
+  // step 4
+  lab(3, 2.4, [DRX, pTop, DRZ], "Pocket backfilled + patched", "back to the slab around it", { off: [5, -4] });
+  lab(3, 4.2, crackAt[1], "Cracks + voids filled", "so the underlayment can't leak", { off: [-6, 3] });
+  // step 5
+  lab(4, 1.6, [2200, topAt(2200, 450), 450], "Mechanically abraded", "no laitance, dust or curing compound", { off: [4, -4] });
+  lab(4, 6.8, [probeAt[1][0], probeAt[1][1] + 90, probeAt[1][2]], "RH probes · ASTM F2170", "plus an adhesion test", { off: [4, -4] });
+  lab(4, 7.4, [DX0, 0, 300], "Pre-install meeting", "1 week ahead · 72 h notice", { off: [-6, -3], minor: true });
+  // step 6
+  lab(5, 2.0, [1000, topAt(1000, 1000), 1000], "Primer from the SLU maker", "whole depression, patch included", { off: [-6, -4] });
+  // step 7
+  lab(6, 1.2, [-2150, 1180, 1550], "Mix + pump", "potable water ≤ 21 °C", { off: [-3, -4] });
+  lab(6, 3.8, [1300, -DEP, 1650], "Self-levelling underlayment", "ASTM C1708 · basis ARDEX V1200", { off: [4, -5] });
+  lab(6, 5.4, [DX1 - 300, -DEP, 2400], "¼″ [6] min. over high spots", "edges feathered", { off: [5, 4] });
+  dim(6, 6.4, [DX0 - 60, -DEP, DZ1 + 60], [DX0 - 60, 0, DZ1 + 60], "5″ [127]");
+  lab(6, 7.0, [DX0, 0, DZ1], "Top 5″ below finished floor", "so the cooler floor lands flush", { off: [-5, 3] });
+  // step 8
+  lab(7, 1.4, [-1250, 650, 600], "10–29 °C air + slab", "during the pour and 48 h after", { off: [-4, -4] });
+  lab(7, 2.6, [-520, 900, 2500], "Closed to traffic", null, { off: [-5, 3] });
+  lab(7, 3.6, [1500, -DEP, 1700], "48 h", null, { big: true, off: [3, -4] });
+  // step 9
+  lab(8, 1.6, [1320, 1190, 1650], "Level within ¼″", "across the whole footprint · Norbec", { off: [4, -4] });
+  lab(8, 4.2, [checkAt[13][0], -DEP, checkAt[13][1]], "Tap test", "cut out + replace hollow spots", { off: [-6, 3] });
+  dim(8, 5.0, [DX0 - 60, -DEP, DZ1 + 60], [DX0 - 60, 0, DZ1 + 60], "5″ [127]");
+  // step 10
+  lab(9, 1.6, [700, -DEP + 6, 900], "Plywood or Masonite", "until the cooler arrives", { off: [-6, -4], until: 3.6 });
+  lab(9, 5.2, [1350, -DEP + 25, 1100], "1″ galv. spacers", "Norbec / J&J · Dec 22 (TBC)", { off: [-7, -5] });
+  lab(9, 7.6, [1200, 0, 2700], "4″ floor lands flush", "with the finished floor outside", { off: [4, -4], keep: true });
+  lab(9, 8.4, [DX0, 0, DZ1], "Level to ¼″ · 5″ [127] deep", null, { off: [-5, 3], keep: true });
+
+
+  // ======================= render
+  let stageW = 960, stageH = 540, dpr = 1, lensShift = -0.12, camScale = 1;
+  const PROJ = { vp: null };
+  function camAt(T) {
+    const i = stepAt(T), tau = T - starts[i];
+    const c1 = STEPS[i].cam;
+    let p = c1[0].slice(), t = c1[1].slice();
+    if (i > 0 && tau < CAM_T) {
+      const c0 = STEPS[i - 1].cam, k = EASE.inout(tau / CAM_T);
+      const d0 = drift(i - 1, STEPS[i - 1].dur);
+      p = c0[0].map((v, j) => v + (c1[0][j] - v) * k); t = c0[1].map((v, j) => v + (c1[1][j] - v) * k);
+      // blend from previous drift
+      const a0 = d0 * (1 - k);
+      p = rotAbout(p, t, a0);
+    }
+    const a = drift(i, tau);
+    if (!(i > 0 && tau < CAM_T)) p = rotAbout(p, t, a); else p = rotAbout(p, t, a * EASE.inout(tau / CAM_T));
+    if (camScale !== 1) p = t.map((v, j) => v + (p[j] - v) * camScale);
+    return { p, t };
+  }
+  function drift(i, tau) { return (i === STEPS.length - 1 ? 0.045 : 0.011) * tau; }
+  function rotAbout(p, t, a) { const dx = p[0] - t[0], dz = p[2] - t[2], c = Math.cos(a), s = Math.sin(a); return [t[0] + dx * c + dz * s, p[1], t[2] - dx * s + dz * c]; }
+  function stepAt(t) { for (let i = STEPS.length - 1; i >= 0; i--) if (t >= starts[i]) return i; return 0; }
+
+  function groupMatrix(g, T) {
+    const st = g.st;
+    st.op = val(g, "op", T, 1); st.tx = val(g, "tx", T, 0); st.ty = val(g, "ty", T, 0); st.tz = val(g, "tz", T, 0);
+    st.sc = val(g, "sc", T, 1); st.ry = val(g, "ry", T, 0); st.em = val(g, "em", T, 0);
+    st.gx = val(g, "gx", T, 1); st.gy = val(g, "gy", T, 1); st.gz = val(g, "gz", T, 1);
+    const rx = st.rx || 0;
+    const pv = g.pivot;
+    let m = M.T(st.tx + pv[0], st.ty + pv[1], st.tz + pv[2]);
+    if (st.ry) m = M.mul(m, M.RY(st.ry * Math.PI / 180));
+    if (rx) m = M.mul(m, M.RX(rx));
+    const s = st.sc;
+    if (s !== 1 || st.gx !== 1 || st.gy !== 1 || st.gz !== 1) m = M.mul(m, M.S(s * st.gx, s * st.gy, s * st.gz));
+    m = M.mul(m, M.T(-pv[0], -pv[1], -pv[2]));
+    g.m = m;
+  }
+  function objMatrix(o) {
+    const m = M.mul(o.g.m, M.T(o.p[0], o.p[1], o.p[2]));
+    return M.mul(m, M.S(Math.max(o.s[0], .01), Math.max(o.s[1], .01), Math.max(o.s[2], .01)));
+  }
+
+  function draw(T) {
+    customs(T);
+    const cam = camAt(T);
+    const aspect = stageW / stageH;
+    const proj = M.persp(36 * Math.PI / 180, aspect, 60, 40000);
+    proj[9] = lensShift;
+    const view = M.look(cam.p, cam.t, [0, 1, 0]);
+    const VP = M.mul(proj, view);
+    PROJ.vp = VP;
+    for (const g of groups) groupMatrix(g, T);
+    const list = [];
+    for (const o of objs) {
+      const a = o.a * o.g.st.op;
+      if (a <= 0.004) continue;
+      const m = objMatrix(o);
+      const c = M.xf(m, [.5, .5, .5]);
+      const d = Math.hypot(c[0] - cam.p[0], c[1] - cam.p[1], c[2] - cam.p[2]);
+      list.push({ o, m, a, d, k: o.g === site ? 1e9 : d });
+    }
+    const opaque = list.filter(it => it.a >= .995).sort((a, b) => a.k - b.k);
+    const trans = list.filter(it => it.a < .995).sort((a, b) => b.d - a.d);
+    const casters = list.filter(it => it.o.shadow && it.a >= .9);
+    // shadow pass
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.viewport(0, 0, SHS, SHS);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
+    gl.useProgram(P_DEPTH.p); gl.uniformMatrix4fv(P_DEPTH.u.uLVP, false, LVP); gl.bindVertexArray(CUBE);
+    let n = fillInst(casters, false);
+    if (n) gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+    gl.colorMask(true, true, true, true);
+    // main pass: opaque front to back, faces culled
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.905, 0.918, 0.926, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(P_MAIN.p);
+    const u = P_MAIN.u;
+    gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uLVP, false, LVP);
+    gl.uniform3fv(u.uEye, cam.p); gl.uniform3fv(u.uLD, LD); gl.uniform3fv(u.uFog, [0.905, 0.918, 0.926]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.uniform1i(u.uSh, 0); gl.uniform1f(u.uShOn, 1);
+    gl.polygonOffset(1, 2);
+    gl.enable(gl.CULL_FACE);
+    gl.bindVertexArray(CUBE);
+    n = fillInst(opaque, false);
+    if (n) gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+    gl.disable(gl.CULL_FACE); gl.disable(gl.POLYGON_OFFSET_FILL);
+    // edges of the opaque boxes (same instance data)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.useProgram(P_LINE.p); gl.uniformMatrix4fv(P_LINE.u.uVP, false, VP); gl.bindVertexArray(EDGES);
+    if (n) gl.drawArraysInstanced(gl.LINES, 0, 24, n);
+    // transparent boxes back to front, then their edges
+    if (trans.length) {
+      n = fillInst(trans, true);
+      gl.useProgram(P_MAIN.p); gl.bindVertexArray(CUBE);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, n);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.useProgram(P_LINE.p); gl.bindVertexArray(EDGES);
+      gl.drawArraysInstanced(gl.LINES, 0, 24, n);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    overlay(T, cam);
+  }
+
+  function toScreen(p) {
+    const q = M.xf(PROJ.vp, p);
+    return { x: (q[0] * .5 + .5) * stageW, y: (1 - (q[1] * .5 + .5)) * stageH, behind: q[3] <= 0 };
+  }
+  function winOp(step, a, T, keep) {
+    const s0 = starts[step], s1 = s0 + STEPS[step].dur;
+    let op = 0;
+    if (T >= s0 + a) op = Math.min(1, (T - s0 - a) / .35);
+    if (!keep) { if (T > s1 - .5) op = Math.min(op, Math.max(0, (s1 - .1 - T) / .4)); if (T >= s1) op = 0; }
+    return op;
+  }
+  let lf = 14;
+  function overlay(T, cam) {
+    const intro = document.getElementById("intro");
+    const io = T < INTRO_T ? 1 : Math.max(0, 1 - (T - INTRO_T) / .5);
+    intro.style.opacity = poster ? 0 : io;
+    const chrome = poster ? 1 : 1 - io;
+    const oo = VIDEO ? Math.max(0, Math.min(1, (T - (TOTAL - 2.4)) / .5)) : 0;
+    outroEl.style.opacity = oo;
+    badgeEl.style.opacity = chrome; cap.style.opacity = stageWrap.classList.contains("narrow") ? 1 : chrome;
+    const narrow = stageWrap.classList.contains("narrow");
+    const topY = badgeEl.offsetTop + badgeEl.offsetHeight + 6;
+    const botY = narrow ? stageH - 6 : stageH - cap.offsetHeight - stageH * 0.026 - 8;
+    for (const L of labels) {
+      let op = poster ? (L.step === STEPS.length - 1 && L.keep ? 1 : 0) : winOp(L.step, L.a, T, L.keep);
+      if (!poster && L.until != null) op = Math.min(op, Math.max(0, 1 - (T - starts[L.step] - L.until) / .35));
+      op *= 1 - oo;
+      L.el.style.opacity = op; L.ln.style.opacity = op * .85; L.dot.style.opacity = op;
+      if (op <= 0) continue;
+      const s = toScreen(L.at);
+      const ox = L.off[0] * lf, oy = L.off[1] * lf;
+      const w = L.el.offsetWidth, h = L.el.offsetHeight;
+      let x = s.x + ox, y = s.y + oy;
+      let bx = ox < 0 ? x - w : x, by = oy < 0 ? y - h : y;
+      bx = Math.max(6, Math.min(stageW - w - 6, bx)); by = Math.max(topY, Math.min(botY - h, by));
+      L.el.style.transform = "translate(" + Math.round(bx) + "px," + Math.round(by) + "px)";
+      const ex = Math.max(bx, Math.min(s.x, bx + w)), ey = Math.max(by, Math.min(s.y, by + h));
+      L.ln.setAttribute("x1", ex); L.ln.setAttribute("y1", ey); L.ln.setAttribute("x2", s.x); L.ln.setAttribute("y2", s.y);
+      L.dot.setAttribute("cx", s.x); L.dot.setAttribute("cy", s.y);
+    }
+    for (const Dm of dims) {
+      const op = poster ? 0 : winOp(Dm.step, Dm.a, T, Dm.keep);
+      Dm.g.style.opacity = op; Dm.el.style.opacity = op;
+      if (op <= 0) continue;
+      const a = toScreen(Dm.p1), b = toScreen(Dm.p2);
+      Dm.ln.setAttribute("x1", a.x); Dm.ln.setAttribute("y1", a.y); Dm.ln.setAttribute("x2", b.x); Dm.ln.setAttribute("y2", b.y);
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * 7, ny = dx / l * 7;
+      Dm.t1.setAttribute("x1", a.x - nx); Dm.t1.setAttribute("y1", a.y - ny); Dm.t1.setAttribute("x2", a.x + nx); Dm.t1.setAttribute("y2", a.y + ny);
+      Dm.t2.setAttribute("x1", b.x - nx); Dm.t2.setAttribute("y1", b.y - ny); Dm.t2.setAttribute("x2", b.x + nx); Dm.t2.setAttribute("y2", b.y + ny);
+      const w = Dm.el.offsetWidth, h = Dm.el.offsetHeight;
+      Dm.el.style.transform = "translate(" + Math.round((a.x + b.x) / 2 - w / 2 + nx * 2.2) + "px," + Math.round((a.y + b.y) / 2 - h / 2 + ny * 2.2) + "px)";
+    }
+    // compass
+    const c0 = toScreen(cam.t), c1 = toScreen([cam.t[0], cam.t[1], cam.t[2] - 1000]);
+    const ang = Math.atan2(c1.x - c0.x, -(c1.y - c0.y)) * 180 / Math.PI;
+    document.getElementById("cneedle").setAttribute("transform", "rotate(" + ang.toFixed(1) + ")");
+  }
+
+  // ======================= UI
+  const $ = id => document.getElementById(id);
+  const stepsOl = $("steps"), segs = $("segs"), cap = $("cap");
+  const segFills = [], stepLis = [];
+  STEPS.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.className = "step"; li.style.setProperty("--c", "var(--" + s.c + ")");
+    li.innerHTML = '<button class="step-head" type="button" aria-expanded="false"><span class="n">' + (i + 1) + '</span><span class="t">' + s.title + '</span><span class="w">' + s.who + '</span></button>' +
+      '<div class="step-body" hidden><ul>' + LIST[i].map(b => "<li>" + b + "</li>").join("") + "</ul>" +
+      (s.hold ? '<p class="hold"><b>Hold</b>' + s.hold + "</p>" : "") + '<p class="ref">' + s.ref + "</p></div>";
+    li.querySelector(".step-head").addEventListener("click", () => goStep(i, true));
+    stepsOl.appendChild(li); stepLis.push(li);
+    const b = document.createElement("button"); b.className = "seg"; b.type = "button";
+    b.style.setProperty("--g", s.dur); b.style.setProperty("--c", "var(--" + s.c + ")");
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + s.title);
+    b.innerHTML = "<i></i><span>" + (i + 1) + "</span>";
+    b.addEventListener("click", () => goStep(i, true));
+    segs.appendChild(b); segFills.push(b.firstChild);
+  });
+  const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  let shown = "", T = TOTAL, playing = false, speed = 1, lastTs = null, raf = 0, stopEach = false, stopAt = TOTAL, poster = !VIDEO;
+  function updateUI(t) {
+    const i = stepAt(t);
+    for (let k = 0; k < STEPS.length; k++) {
+      const p = Math.max(0, Math.min(1, (t - starts[k]) / STEPS[k].dur));
+      segFills[k].style.width = (p * 100) + "%"; segFills[k].parentNode.classList.toggle("lit", p >= .5);
+    }
+    $("clock").textContent = fmt(Math.min(t, TOTAL)) + " / " + fmt(TOTAL);
+    const key = poster + "|" + i;
+    if (key !== shown) {
+      shown = key;
+      const s = STEPS[i];
+      stepLis.forEach((li, k) => { const on = !poster && k === i; li.classList.toggle("active", on); li.querySelector(".step-head").setAttribute("aria-expanded", on); li.querySelector(".step-body").hidden = !on; });
+      const b = $("badge");
+      b.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      $("bNum").textContent = poster ? "✓" : String(i + 1);
+      $("bTitle").textContent = poster ? "Level, ready for the cooler" : s.title;
+      $("bWho").textContent = poster ? "" : s.who;
+      cap.style.setProperty("--c", poster ? "#13202b" : "var(--" + s.c + ")");
+      cap.innerHTML = poster
+        ? "<ul><li>Walk-in cooler #10 depression: drain capped below the slab, pocket patched, and a self-levelling underlayment poured level to ¼″, 5″ [127] below the finished floor.</li><li>Play it to see the 10 steps, from the chip-out to the cooler floor going on.</li></ul><div class=\"ref\">RFI 336 · spec 03 54 16 · Norbec site requirements</div>"
+        : "<ul>" + s.lines.map(x => "<li>" + x + "</li>").join("") + "</ul>" + (s.hold ? '<div class="hold"><b>Hold</b>' + s.hold + "</div>" : "") + '<div class="ref">' + s.ref + "</div>";
+    }
+    $("bigPlay").hidden = playing || !poster || VIDEO;
+  }
+  function render(t) { draw(t); updateUI(t); }
+  function setPlay() {
+    $("playText").textContent = playing ? "Pause" : (T >= TOTAL && !poster ? "Replay" : "Play");
+    $("playIcon").innerHTML = playing ? '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  }
+  const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTs !== null) T = Math.min(stopAt, T + (ts - lastTs) / 1000 * speed);
+    lastTs = ts; render(T);
+    if (T >= stopAt) { pause(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (T >= TOTAL || poster) T = 0;
+    poster = false;
+    if (reduceMQ.matches) { const i = stepAt(T); T = Math.min(TOTAL - .001, starts[i] + STEPS[i].dur - .001); playing = false; render(T); setPlay(); return; }
+    const i = stepAt(T);
+    stopAt = stopEach ? Math.min(TOTAL, starts[i] + STEPS[i].dur - .001) : TOTAL;
+    if (T >= stopAt - .01) { const j = Math.min(i + 1, STEPS.length - 1); stopAt = stopEach ? Math.min(TOTAL, starts[j] + STEPS[j].dur - .001) : TOTAL; }
+    playing = true; lastTs = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); setPlay(); render(T);
+  }
+  function pause() { playing = false; cancelAnimationFrame(raf); setPlay(); render(T); }
+  function goStep(i, auto) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i)); poster = false; cancelAnimationFrame(raf); playing = false;
+    if (reduceMQ.matches) { T = starts[i] + STEPS[i].dur - .001; render(T); setPlay(); return; }
+    T = starts[i] + (i === 0 ? 0 : 0); render(T);
+    if (auto) { stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; playing = true; lastTs = null; raf = requestAnimationFrame(tick); }
+    setPlay();
+  }
+  $("bigPlay").addEventListener("click", () => { poster = true; play(); });
+  $("play").addEventListener("click", () => (playing ? pause() : play()));
+  $("next").addEventListener("click", () => goStep(poster ? 0 : stepAt(T) + 1, true));
+  $("prev").addEventListener("click", () => { if (poster) return goStep(STEPS.length - 1, true); const i = stepAt(T); goStep(T - starts[i] > 1.5 ? i : i - 1, true); });
+  $("stopEach").addEventListener("click", e => { stopEach = !stopEach; e.currentTarget.setAttribute("aria-pressed", stopEach); if (playing) { const i = stepAt(T); stopAt = stopEach ? starts[i] + STEPS[i].dur - .001 : TOTAL; } });
+  $("speed").addEventListener("click", e => { speed = speed === 1 ? .5 : 1; e.currentTarget.textContent = speed === 1 ? "1×" : "½×"; });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("button, input, textarea, select, summary")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); $("next").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); $("prev").click(); }
+    else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  });
+  function measure() {
+    const r = stage.getBoundingClientRect();
+    stageW = Math.max(1, r.width); stageH = Math.max(1, r.height);
+    dpr = VIDEO ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(stageW * dpr); canvas.height = Math.round(stageH * dpr);
+    lf = Math.max(11, Math.min(24, stageW / 86));
+    stage.style.setProperty("--lf", lf + "px");
+    stage.style.setProperty("--tf", Math.max(14, Math.min(40, stageW / 50)) + "px");
+    stageWrap.style.setProperty("--cf", Math.max(12.5, Math.min(26, stageW / 74)) + "px");
+    stageWrap.classList.toggle("narrow", stageW < 640 && !VIDEO);
+    lensShift = stageWrap.classList.contains("narrow") ? 0 : -0.12;
+    camScale = stageWrap.classList.contains("narrow") ? 0.9 : 1;
+    render(T);
+  }
+  new ResizeObserver(measure).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render(T));
+  window.__seek = t => { poster = false; playing = false; T = t; render(T); };
+  window.__total = TOTAL; window.__starts = starts.slice(); window.__durs = STEPS.map(s => s.dur);
+  measure(); setPlay();
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

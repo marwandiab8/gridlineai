@@ -14,10 +14,11 @@ section **09 Construction Sequences** of `public/shop-drawings/index.html`, and 
 | Elevator, Schindler 3300 MRL from the ready hoistway to acceptance (13 steps, 3D WebGL) | `/shop-drawings/sequences/elevator-install/` | 2026-11-21 | Schindler shop dwgs WBS 11944614 sub 002 sheets 1/12–12/12 (submittal 14 21 23-1 R3, reviewed as noted by DSA Oct 22 2026), RFI 293, PC-082, RFI 325 R2 / PC-083, Alvin Hernandez critical items email (Nov 20 2026) |
 | Elevator temporary top landing platform at Level 2, from design sign-off to removal (12 steps, 3D WebGL) | `/shop-drawings/sequences/top-landing-platform/` | 2026-11-21 | Schindler shop dwg 3/12 (platform plan, notes 1–6, Section A-A), 1/12 note 35 and item 30, 4/12 barrier detail, O. Reg. 213/91 ss. 26.1, 26.3, 130, 134, 135 (consolidated Jan 1 2026) |
 | PC-035 structural steel changes (RJC NOPC-003), 14 work orders with one sequence each on a single page (5 to 11 steps each, 103 in all, 3D WebGL) | `/shop-drawings/sequences/pc-035-install/`, one work order at `#wo-01` to `#wo-14` | 2026-12-01 | PC-035 / RJC NOPC-003 (S201, S201A, S201B, S202A, S203A, S203B, S411, S502, S601, S711, S712), Steelcon FR01 field-work details and added steel list, RJC answers to RFI 19, RFI 200 and RFI 225, RFI 329 response, NOPC-004 S202A sleeve openings |
+| Walk-in cooler #10 floor depression, capping the floor drain and pouring a self-levelling underlayment level to ¼″ before Norbec's floor goes in (10 steps, 3D WebGL) | `/shop-drawings/sequences/walk-in-cooler-self-leveler/` | 2026-12-09 | RFI 336, MCL email on the drain cap (Dec 8 2026), spec 03 54 16 self-levelling underlayment (basis ARDEX V1200), Norbec site visit report (Nov 26 2026) and site requirements, Norbec S-294496 rev 02, M201 |
 
 ## 3D sequences
 
-The walk-in cooler, car wash, vehicle bay slab, elevator and top landing platform pages draw their models with WebGL 2 straight from the page script
+The walk-in cooler, walk-in cooler self-leveler, car wash, vehicle bay slab, elevator and top landing platform pages draw their models with WebGL 2 straight from the page script
 (boxes and cylinders, shadows, cutaway walls), with labels, dimensions and captions in an HTML overlay. The slab page
 adds heightfield meshes for the ground and slab layers (built in the page from the A151 falls), line meshes for the
 rebar mats and radiant tubing, and a clip plane that sweeps each layer in as it is placed. They still need no library
