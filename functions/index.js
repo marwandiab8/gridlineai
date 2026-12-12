@@ -10069,7 +10069,8 @@ exports.createLookaheadActivitiesReportCallable = onCall(
     memory: "512MiB",
   },
   async (request) => {
-    await getOperatorAccess(db, request);
+    // Kept: the report's temporary download link records who asked for it (createTemporaryReportAccessUrl).
+    const access = await getOperatorAccess(db, request);
     assertDashboardToken(request);
 
     const storagePath = String(request.data?.storagePath || "").trim();
