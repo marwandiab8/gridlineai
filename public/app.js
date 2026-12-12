@@ -1239,6 +1239,53 @@ function formatTodoMoment(value) {
   return esc(String(value));
 }
 
+/** The Toronto day a to-do is due ("YYYY-MM-DD"), or "" without a due date. */
+function todoDueDayKey(todo) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(todo?.dueDateKey || ""))) return todo.dueDateKey;
+  const value = todo?.dueBy;
+  if (!value) return "";
+  const date = typeof value?.toDate === "function" ? value.toDate() : new Date(value?.seconds ? value.seconds * 1000 : value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+}
+
+function todayTorontoKey() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+}
+
+/** Open before done; then overdue and soonest due first, undated last; newest first among equals. */
+function compareHomeTodos(a, b) {
+  const doneA = String(a.status || "").toLowerCase() === "completed";
+  const doneB = String(b.status || "").toLowerCase() === "completed";
+  if (doneA !== doneB) return doneA ? 1 : -1;
+  const dueA = todoDueDayKey(a);
+  const dueB = todoDueDayKey(b);
+  if (dueA !== dueB) {
+    if (!dueA) return 1;
+    if (!dueB) return -1;
+    return dueA < dueB ? -1 : 1;
+  }
+  const rank = { p1: 1, p2: 2, p3: 3, p4: 4 };
+  const pa = rank[String(a.priority || "").toLowerCase()] || 9;
+  const pb = rank[String(b.priority || "").toLowerCase()] || 9;
+  if (pa !== pb) return pa - pb;
+  const ca = parseDisplayDateTime(a.createdAt)?.getTime() || 0;
+  const cb = parseDisplayDateTime(b.createdAt)?.getTime() || 0;
+  return cb - ca;
+}
+
+/** "From Debrief: Site meeting with ALC (Dec 10)", linked to the conversation. */
+function renderTodoSourceLine(todo) {
+  if (String(todo.source || "") !== "debrief") return "";
+  const title = String(todo.sourceTitle || "a conversation").trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(todo.sourceDate || ""))
+    ? new Date(`${todo.sourceDate}T12:00:00Z`).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" })
+    : "";
+  const url = /^https:\/\/debrief2027\.web\.app\//.test(String(todo.sourceUrl || "")) ? todo.sourceUrl : "";
+  const label = `From Debrief: ${esc(title)}${date ? ` (${esc(date)})` : ""}`;
+  return `<div class="todo-subtitle small todo-source">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>` : label}</div>`;
+}
+
 function renderHomeTodos() {
   if (!homeTodosEl) return;
   renderTodoSearchHints();
@@ -1263,7 +1310,10 @@ function renderHomeTodos() {
   const visibleTodos = showCompletedHomeTodos
     ? homeTodosCache
     : homeTodosCache.filter((todo) => String(todo.status || "").trim().toLowerCase() !== "completed");
-  const filteredTodos = visibleTodos.filter((todo) => todoMatchesSearch(todo, homeTodoSearchQuery));
+  const filteredTodos = visibleTodos
+    .filter((todo) => todoMatchesSearch(todo, homeTodoSearchQuery))
+    .sort(compareHomeTodos);
+  const todayKey = todayTorontoKey();
   const hiddenCompletedCount = showCompletedHomeTodos ? 0 : totals.completed;
   const todoCards = filteredTodos
     .map((todo, index) => {
@@ -1277,12 +1327,18 @@ function renderHomeTodos() {
         : { mode: "none", customText: "" };
       const comments = Array.isArray(todo.comments) ? todo.comments : [];
       const expanded = expandedHomeTodoIds.has(String(todo.id || "").trim());
+      const dueKey = todoDueDayKey(todo);
+      const overdue = !!dueKey && dueKey < todayKey && String(status).toLowerCase() !== "completed";
+      const dueToday = dueKey === todayKey && String(status).toLowerCase() !== "completed";
       return `
-        <article class="todo-card todo-list-card${expanded ? " is-expanded" : ""}">
+        <article class="todo-card todo-list-card${expanded ? " is-expanded" : ""}${overdue ? " is-overdue" : ""}">
           <div class="todo-toolbar">
             <div>
               <div class="todo-pill ${esc(todoStatusClass(status))}">${esc(formatTodoStatusLabel(status))}</div>
+              ${overdue ? '<div class="todo-pill todo-pill-overdue">Overdue</div>' : dueToday ? '<div class="todo-pill todo-pill-today">Due today</div>' : ""}
+              ${String(todo.source || "") === "debrief" ? '<div class="todo-pill todo-pill-debrief">Debrief</div>' : ""}
               <h3 class="todo-title">${esc(todo.taskText || "")}</h3>
+              ${renderTodoSourceLine(todo)}
               <div class="todo-subtitle muted small">Task ${index + 1} · ${esc(todo.projectSlug || "home")} · ${due ? `relative ${esc(due)} · ` : ""}${fmtTime(todo.createdAt)}</div>
               <div class="todo-subtitle muted small">Created by ${esc(createdBy)}</div>
             </div>
@@ -3621,7 +3677,7 @@ function startAdminListeners() {
         query(
           collection(db, "projectTodos"),
           orderBy("createdAt", "desc"),
-          limit(100)
+          limit(500)
         ),
         (snap) => {
           setStatusOk();

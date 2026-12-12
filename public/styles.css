@@ -1507,6 +1507,28 @@ body {
   color: #7fd7a3;
 }
 
+.todo-pill-overdue {
+  color: #ff8f8f;
+  border-color: rgba(255, 143, 143, 0.35);
+}
+
+.todo-pill-today {
+  color: #f7c56b;
+}
+
+.todo-pill-debrief {
+  color: #c9b2ff;
+}
+
+.todo-card.is-overdue {
+  border-left: 3px solid #ff8f8f;
+}
+
+.todo-source a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .todo-meta {
   display: flex;
   flex-wrap: wrap;

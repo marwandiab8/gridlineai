@@ -233,6 +233,9 @@ test("parseTodoDateTimeInput accepts explicit sms todo datetime formats", () => 
   assert.match(parseTodoDateTimeInput("2026-05-30"), /^2026-05-30T/);
   assert.match(parseTodoDateTimeInput("2026-05-30 09:15"), /^2026-05-30T/);
   assert.match(parseTodoDateTimeInput("2026-05-30 9am"), /^2026-05-30T/);
+  // Toronto wall-clock time (EDT in May), not the server's UTC.
+  assert.equal(parseTodoDateTimeInput("2026-05-30 09:15"), "2026-05-30T13:15:00.000Z");
+  assert.equal(parseTodoDateTimeInput("2026-12-30"), "2026-12-30T22:00:00.000Z");
   assert.equal(
     parseTodoDateTimeInput("2026-05-30T13:15:00.000Z"),
     "2026-05-30T13:15:00.000Z"
@@ -592,6 +595,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "",
     tags: [],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.deepEqual(parseTodoListRequest('show me the todo "@home"'), {
     projectSlug: null,
@@ -599,6 +603,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "",
     tags: ["home"],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.deepEqual(parseTodoListRequest("show me my todos"), {
     projectSlug: null,
@@ -606,6 +611,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "",
     tags: [],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.deepEqual(parseTodoListRequest("showm me all open todo's"), {
     projectSlug: null,
@@ -613,6 +619,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "",
     tags: [],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.deepEqual(parseTodoListRequest("show me my completed p1 todos for docksteader"), {
     projectSlug: "docksteader",
@@ -620,6 +627,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "p1",
     tags: [],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.deepEqual(parseTodoListRequest("show me my in progress todos for this project", "home"), {
     projectSlug: "home",
@@ -627,6 +635,7 @@ test("parseTodoListRequest recognizes open and tagged todo list commands", () =>
     priority: "",
     tags: [],
     mineOnly: true,
+    when: { kind: "all" },
   });
   assert.equal(parseTodoListRequest("todo report pdf"), null);
   assert.equal(parseTodoListRequest("todo fix garage door"), null);
@@ -748,4 +757,35 @@ test("elevateProjectAccessWithApprovedMember does not elevate unrelated projects
 
   assert.equal(elevated.allowed, false);
   assert.equal(elevated.reason, "project_not_assigned_to_user");
+});
+
+test("parseTodoListRequest reads day, overdue and week lists, and plain todo words", () => {
+  const now = new Date("2026-12-12T15:00:00Z"); // Saturday Dec 12, 10:00 in Toronto
+  assert.deepEqual(parseTodoListRequest("todos", null, now).when, { kind: "all" });
+  assert.deepEqual(parseTodoListRequest("todo list", null, now).when, { kind: "all" });
+  assert.deepEqual(parseTodoListRequest("open todos", null, now).status, "open");
+  assert.deepEqual(parseTodoListRequest("todos today", null, now).when, { kind: "day", key: "2026-12-12" });
+  assert.deepEqual(parseTodoListRequest("what are my to-dos for tomorrow", null, now).when, {
+    kind: "day",
+    key: "2026-12-13",
+  });
+  const friday = parseTodoListRequest("todos for Friday", null, now);
+  assert.equal(friday.projectSlug, null);
+  assert.deepEqual(friday.when, { kind: "day", key: "2026-12-18" });
+  assert.deepEqual(parseTodoListRequest("overdue action items", null, now).when, { kind: "overdue" });
+  assert.deepEqual(parseTodoListRequest("todos by day", null, now).when, {
+    kind: "week",
+    fromKey: "2026-12-12",
+    toKey: "2026-12-18",
+  });
+  assert.equal(parseTodoListRequest("show me my todos for docksteader", null, now).projectSlug, "docksteader");
+  assert.equal(parseTodoListRequest("todo call Ali today", null, now), null);
+  assert.equal(parseHomeTodoCommand("todo today"), null);
+  assert.equal(parseHomeTodoCommand("todo list"), null);
+  assert.equal(parseHomeTodoCommand("todo call Ali today").taskText, "call Ali today");
+});
+
+test("numbered to-do replies bypass a pending todo draft", () => {
+  assert.equal(shouldBypassPendingTodo("done 2", "done 2"), true);
+  assert.equal(shouldBypassPendingTodo("todos today", "todos today"), true);
 });

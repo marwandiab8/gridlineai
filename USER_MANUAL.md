@@ -177,11 +177,40 @@ Capabilities include:
 - add comments
 - generate PDF / Excel todo reports
 
-Assistant-driven todo creation is also supported. Examples:
+The list is sorted by due date: overdue items are marked in red, items due today in yellow, and items that
+came from Debrief carry a "Debrief" badge with a link back to the conversation.
+
+### By text or voice
+
+One text adds a to-do. The due day, time, priority and tags are read from the same message:
 
 ```text
-todo fix gate @site by next week
+todo call Ali about the rebar by Friday 3pm p1 @site
+todo order salt tomorrow
+todo send RFI Dec 15 urgent
 ```
+
+Ask for the list the same way, by text or by calling and leaving a voice message:
+
+```text
+todos                  every open to-do: Overdue, Today, Tomorrow, Later, No date
+todos today            what is due today, plus anything overdue
+todos tomorrow
+todos Friday           or any day: "todos Dec 15", "what are my to-dos for Monday"
+overdue todos
+todos this week        grouped by day ("todos by day" shows the next 7 days)
+```
+
+The reply is numbered. Reply `done 2` to close the second item (`done 2 and 4`, `start 1`, `reopen 3` also
+work) for 24 hours after the list was sent. Dates are Toronto time.
+
+### Debrief action items
+
+Debrief's to-dos (both "mine" and "waiting on" ones, shown as "Waiting on Ali: ...") are copied into the
+same list automatically, as soon as they're made or changed, and in full every 6 hours. Closing one here
+ticks it in Debrief too, and ticking one in Debrief closes it here. Each is kept once however often it's
+sent. Ticked ones drop off two weeks after they were ticked. They are listed under the phone on the Debrief
+owner's Team member (approved phone).
 
 ## 8. Lookahead workflow
 

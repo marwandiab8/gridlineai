@@ -1,5 +1,5 @@
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentUpdated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret, defineString } = require("firebase-functions/params");
 const { createHash, randomUUID, randomBytes } = require("crypto");
@@ -37,6 +37,8 @@ const {
 } = require("./labourRepository");
 const { createLabourPortalHandler } = require("./labourPortal");
 const { createSiteLogisticsLabourHandler, normalizeSiteLogisticsIds } = require("./siteLogisticsLabour");
+const { createDebriefSyncHandler, statusToSendBack, sendStatusToDebrief } = require("./debriefTodos");
+const { torontoWallTimeToIso, torontoDateKey } = require("./todoAgenda");
 const { createSiteLogisticsTaskNotifyHandler } = require("./siteLogisticsTaskNotify");
 const { awaitInboundReply } = require("./inboundReplyTiming");
 const { generateLabourReportPdf } = require("./labourReportPdf");
@@ -249,6 +251,13 @@ function normalizeTodoDateTime(value) {
   if (value == null || value === "") return null;
   const raw = String(value || "").trim();
   if (!raw) return null;
+  // The dashboard's date pickers send Toronto wall-clock time with no zone ("2026-12-18T17:00"); read it as
+  // Toronto time, not the server's UTC. A date alone means 5 PM that day.
+  const wall = raw.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?$/);
+  if (wall) {
+    const iso = torontoWallTimeToIso(wall[1], wall[2] != null ? Number(wall[2]) : 17, wall[3] != null ? Number(wall[3]) : 0);
+    return Number.isFinite(new Date(iso).getTime()) ? iso : "";
+  }
   const date = new Date(raw);
   return Number.isFinite(date.getTime()) ? date.toISOString() : "";
 }
@@ -5034,6 +5043,38 @@ exports.siteLogisticsLabourHours = onRequest(
   createSiteLogisticsLabourHandler({ db, FieldValue, logger, audience: () => getPublicFunctionBaseUrl("siteLogisticsLabourHours") })
 );
 
+// Debrief's action items, sent by Debrief's server when they change and every few hours (debriefTodos.js).
+exports.debriefTodosSync = onRequest(
+  {
+    region: "northamerica-northeast1",
+    invoker: "public",
+    timeoutSeconds: 120,
+    memory: "256MiB",
+  },
+  createDebriefSyncHandler({ db, FieldValue, logger, audience: () => getPublicFunctionBaseUrl("debriefTodosSync") })
+);
+
+// A Debrief to-do completed or reopened here (text "done 2", the dashboard) is sent back to Debrief.
+exports.pushTodoStatusToDebrief = onDocumentUpdated(
+  {
+    document: `${COL_PROJECT_TODOS}/{todoId}`,
+    region: "northamerica-northeast1",
+    timeoutSeconds: 60,
+    memory: "256MiB",
+  },
+  async (event) => {
+    const after = event.data && event.data.after && event.data.after.data();
+    const change = statusToSendBack(after);
+    if (!change) return;
+    const status = await sendStatusToDebrief(change);
+    if (status === 200 || status === 404) {
+      // 404: Debrief no longer has it; stop trying. Its next full list removes the mirror.
+      await event.data.after.ref.update({ "debriefSynced.done": change.done });
+    }
+    logger.info("pushTodoStatusToDebrief", { todoId: event.params.todoId, done: change.done, status });
+  }
+);
+
 // Texts to labourers about tasks just added in Site Logistics; Site Logistics writes them, this sends them from our
 // Twilio number. Only Site Logistics' server can call it.
 exports.siteLogisticsTaskNotify = onRequest(
@@ -8374,6 +8415,7 @@ exports.createProjectTodoCallable = onCall(
       dueWindow: null,
       dueLabel: null,
       dueBy: dueBy || null,
+      dueDateKey: dueBy ? torontoDateKey(new Date(dueBy)) : null,
       startedAt: null,
       finishedAt: null,
       priority: priority || null,
@@ -8385,7 +8427,8 @@ exports.createProjectTodoCallable = onCall(
       dependencies,
       comments: [],
       subTodos: [],
-      createdByPhone: operator.approvedPhoneE164 || null,
+      // Signed in by email, the phone is on the member record; "todos" by text lists by this phone.
+      createdByPhone: operator.approvedPhoneE164 || operator.memberData?.approvedPhoneE164 || null,
       createdByEmail: operator.email || null,
       createdByName,
       source: "dashboard",
@@ -8525,7 +8568,10 @@ exports.updateProjectTodoCallable = onCall(
     } else {
       const nextStatus = status || String(todoData.status || "open").trim().toLowerCase() || "open";
       updates.status = nextStatus;
-      if (dueByInput !== undefined) updates.dueBy = dueBy;
+      if (dueByInput !== undefined) {
+        updates.dueBy = dueBy;
+        updates.dueDateKey = dueBy ? torontoDateKey(new Date(dueBy)) : null;
+      }
       if (startedAtInput !== undefined) {
         updates.startedAt = startedAt;
       } else if (nextStatus === "inprogress" && !todoData.startedAt) {

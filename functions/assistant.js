@@ -14,6 +14,7 @@ const COL_PROJECT_TODOS = "projectTodos";
 
 const { createSmsIssue, makeTitleFromBody, updateSmsIssueBody } = require("./issueRepository");
 const { getModels } = require("./aiConfig");
+const todoAgenda = require("./todoAgenda");
 const { completionText, chatCompletionWithFallback } = require("./openaiHelpers");
 const {
   parseStructuredLog,
@@ -1214,6 +1215,8 @@ function parseHomeTodoCommand(text) {
   if (!match) return null;
   const body = String(match[1] || "").replace(/\s+/g, " ").trim();
   if (/^report\b/i.test(body)) return null;
+  // "todo list", "todo today", "todos": a list request (parseTodoListRequest), not a new to-do.
+  if (body && todoAgenda.isOnlyListWords(body)) return null;
   if (!body) {
     return {
       error: 'After "xxx", add the task text. Example: xxx fix the garage door by next week',
@@ -1279,16 +1282,27 @@ function parseTodoReportRequest(text) {
   };
 }
 
-function parseTodoListRequest(text, fallbackProjectSlug = null) {
-  const raw = String(text || "").replace(/\s+/g, " ").trim();
+function parseTodoListRequest(text, fallbackProjectSlug = null, now = new Date()) {
+  const raw = todoAgenda.normalizeTodoWords(String(text || "").replace(/\s+/g, " ").trim());
   if (!raw) return null;
   if (!/\btodo(?:'s|s)?\b/i.test(raw)) return null;
-  if (/^(?:xxx|todo|add\s+todo|create\s+todo)\b/i.test(raw)) return null;
   if (/^(?:(?:please|can\s+you|could\s+you|i\s+need|i\s+want|get\s+me|send\s+me|text\s+me)\s+)?todo\s+report\b/i.test(raw)) {
     return null;
   }
+  // Without tags, priority and "for <project>", is everything left a word a list request uses?
+  const projectPhrase = raw.match(/\b(?:for|on)\s+(this project|[a-z0-9][a-z0-9-_]{1,79})\b/i);
+  const projectIsDay =
+    projectPhrase &&
+    (todoAgenda.findDayPhrase(projectPhrase[1], now, "list") || todoAgenda.isOnlyListWords(projectPhrase[1]));
+  const core = raw
+    .replace(/(?:^|\s|["'])@[a-z0-9][a-z0-9._-]{0,39}\b["']?/gi, " ")
+    .replace(/\b(?:completed|done|finished|closed|in[\s-]?progress)\b/gi, " ")
+    .replace(projectPhrase && !projectIsDay ? projectPhrase[0] : /$^/, " ");
+  const onlyListWords = todoAgenda.isOnlyListWords(core);
+  if (/^(?:xxx|todo|add\s+todo|create\s+todo)\b/i.test(raw) && !onlyListWords) return null;
 
   const looksLikeListRequest =
+    onlyListWords ||
     /^(?:(?:please\s+)?(?:showm?|shwo|list|read|give|text|send)\s+me|what(?:'s|\s+are)?|which|my\b|all\b|open\b|completed\b|done\b|in[\s-]?progress\b)/i.test(
       raw
     );
@@ -1303,7 +1317,7 @@ function parseTodoListRequest(text, fallbackProjectSlug = null) {
   const priorityMatch = raw.match(/\b(p[1-4])\b/i);
   const priority = priorityMatch ? String(priorityMatch[1] || "").trim().toLowerCase() : "";
   let projectSlug = null;
-  const projectMatch = raw.match(/\b(?:for|on)\s+(this project|[a-z0-9][a-z0-9-_]{1,79})\b/i);
+  const projectMatch = projectIsDay ? null : projectPhrase;
   if (projectMatch) {
     const requestedProject = String(projectMatch[1] || "").trim().toLowerCase();
     projectSlug =
@@ -1318,6 +1332,7 @@ function parseTodoListRequest(text, fallbackProjectSlug = null) {
     priority,
     tags,
     mineOnly: true,
+    when: todoAgenda.parseTodoAgendaWhen(raw, now),
   };
 }
 
@@ -1477,7 +1492,8 @@ function parseTodoDateTimeInput(value) {
   ) {
     return "";
   }
-  const iso = new Date(year, month - 1, day, hour, minute, 0, 0).toISOString();
+  // Toronto time, whatever clock the server runs on.
+  const iso = todoAgenda.torontoWallTimeToIso(`${match[1]}-${match[2]}-${match[3]}`, hour, minute);
   return Number.isFinite(new Date(iso).getTime()) ? iso : "";
 }
 
@@ -1936,6 +1952,7 @@ async function getOrCreateUser(db, phoneE164) {
     contextResetAt: d.contextResetAt || null,
     pendingDeficiencyIntake: d.pendingDeficiencyIntake || null,
     pendingTodoIntake: d.pendingTodoIntake || null,
+    lastTodoList: d.lastTodoList || null,
     pendingAssistantFollowUp: normalizePendingAssistantFollowUp(d.pendingAssistantFollowUp),
     pendingTimer: d.pendingTimer || null,
   };
@@ -2037,7 +2054,7 @@ async function callOpenAI(openaiApiKey, system, historyMessages, latestUserText,
 }
 
 const HELP_TEXT =
-  "Commands: help — ai check — status — start timer [for task] — stop timer — project <name> — reset — contact — daily log / daily summary — daily report (PDF) — update project notes:. Personal diary entries auto-save to journal unless you send an explicit AI question. Labourers can text hours (labour 8.0 framing cleanup) and ask for totals (e.g. how many hours this week). Log: log safety:, log delay:, log deficiency:, log issue:, log delivery:, log inspection:, log note:, log progress:, daily log: … — or shorthand (safety …, delay …, punch …). Every MMS photo is saved and linked. You can also call this number and press 1 to leave a recorded voice message.";
+  "Commands: help — ai check — status — start timer [for task] — stop timer — project <name> — reset — contact — daily log / daily summary — daily report (PDF) — update project notes:. Personal diary entries auto-save to journal unless you send an explicit AI question. Labourers can text hours (labour 8.0 framing cleanup) and ask for totals (e.g. how many hours this week). Log: log safety:, log delay:, log deficiency:, log issue:, log delivery:, log inspection:, log note:, log progress:, daily log: … — or shorthand (safety …, delay …, punch …). Every MMS photo is saved and linked. You can also call this number and press 1 to leave a recorded voice message. To-dos: todo call Ali by Friday p1 @site — todos — todos today / tomorrow / Friday / Dec 15 — overdue todos — todos this week — done 2.";
 
 function parseProjectCommand(text) {
   const m = text.trim().match(/^project\s+(\S+)/i);
@@ -2312,6 +2329,7 @@ function shouldBypassPendingTodo(trimmedBody, lower, channel = "") {
   if (parseManagementLabourPdfRequest(trimmedBody)) return true;
   if (parseLabourHoursBalanceQuery(trimmedBody)) return true;
   if (parseTodoListRequest(trimmedBody)) return true;
+  if (todoAgenda.parseTodoNumberAction(trimmedBody)) return true;
   if (parseTodoReportRequest(trimmedBody)) return true;
   if (parseTodoMutationRequest(trimmedBody)) return true;
   if (isDailyReportPdfRequest(trimmedBody) || isAnyDayRollupRequest(trimmedBody)) return true;
@@ -2368,6 +2386,7 @@ async function createTodoFromDraft({
     dueWindow: null,
     dueLabel: null,
     dueBy: draft.dueBy || null,
+    dueDateKey: draft.dueDateKey || (draft.dueBy ? todoAgenda.torontoDateKey(new Date(draft.dueBy)) : null),
     startedAt: null,
     finishedAt: null,
     priority: draft.priority || null,
@@ -2391,11 +2410,79 @@ async function createTodoFromDraft({
   return todoRef.id;
 }
 
+/**
+ * One message, one to-do: reads the due day, time, priority and tags out of the text and saves it at once.
+ * An open to-do of this phone with the same text is not saved twice. Returns { todoId, capture, duplicate }.
+ */
+async function createQuickTodo({
+  db,
+  phoneE164,
+  currentMemberAccess,
+  logAuthorFields,
+  relatedMessageId,
+  projectSlug,
+  text,
+  sourceText,
+  extraTags = [],
+  source = "sms_todo",
+  now = new Date(),
+}) {
+  const capture = todoAgenda.parseTodoQuickCapture(text, now);
+  if (!capture.taskText) capture.taskText = normalizeTodoTextValue(text, 500);
+  capture.tags = normalizeTodoTagsValue([...(capture.tags || []), ...(extraTags || [])]);
+  const existing = await loadTodoListForPhone(db, phoneE164, { status: "active", priority: "", tags: [] });
+  const key = normalizeTodoMatchText(capture.taskText);
+  const duplicate = existing.find((todo) => normalizeTodoMatchText(todo.taskText) === key);
+  if (duplicate) return { todoId: duplicate.id, capture, duplicate };
+  const todoId = await createTodoFromDraft({
+    db,
+    phoneE164,
+    currentMemberAccess,
+    logAuthorFields,
+    relatedMessageId,
+    source,
+    draft: {
+      projectSlug: projectSlug || HOME_TODO_PROJECT_SLUG,
+      taskText: capture.taskText,
+      sourceText: normalizeTodoTextValue(sourceText || text, 1000),
+      dueBy: capture.dueBy,
+      dueDateKey: capture.dueDateKey,
+      priority: capture.priority,
+      tags: capture.tags,
+      reminders: [],
+      sourceMessageId: relatedMessageId || null,
+    },
+  });
+  return { todoId, capture, duplicate: null };
+}
+
+/** "Saved: call Ali about the rebar. Due Fri Dec 18 at 3:00 PM, P1, @site." */
+function formatQuickTodoReply({ capture, duplicate }, now = new Date()) {
+  if (duplicate) {
+    return truncateSms(`Already on your list: ${String(duplicate.taskText || "").trim()}. Text "todos" to see them all.`);
+  }
+  const todayKey = todoAgenda.torontoDateKey(now);
+  const details = [];
+  if (capture.dueDateKey) {
+    const due = new Date(capture.dueBy);
+    const time = due.toLocaleTimeString("en-US", { timeZone: todoAgenda.TIME_ZONE, hour: "numeric", minute: "2-digit" });
+    const label = todoAgenda.formatDayLabel(capture.dueDateKey, todayKey);
+    details.push(`due ${label}${time === "5:00 PM" ? "" : ` at ${time}`}`);
+  } else {
+    details.push("no due date");
+  }
+  if (capture.priority) details.push(String(capture.priority).toUpperCase());
+  if (capture.tags && capture.tags.length) details.push(capture.tags.map((tag) => `@${tag}`).join(" "));
+  return truncateSms(
+    `Saved to-do: ${capture.taskText} (${details.join(", ")}). Add "by Friday", "p1" or "@tag" in the same text next time to set them.`
+  );
+}
+
 async function loadTodoListForPhone(db, phoneE164, request) {
   const snap = await db
     .collection(COL_PROJECT_TODOS)
     .where("createdByPhone", "==", phoneE164)
-    .limit(100)
+    .limit(1000)
     .get();
 
   const requestedTags = normalizeTodoTagsValue(request?.tags || []);
@@ -2418,6 +2505,87 @@ async function loadTodoListForPhone(db, phoneE164, request) {
     .sort(compareTodoListItems);
 
   return todos;
+}
+
+/** The fields that move a to-do to completed, open or in progress. */
+function buildTodoStatusUpdates(todo, action, email) {
+  const updates = {
+    updatedAt: FieldValue.serverTimestamp(),
+    updatedByEmail: email || null,
+  };
+  if (action === "completed") {
+    updates.status = "completed";
+    updates.finishedAt = todo.finishedAt || new Date().toISOString();
+    updates.completedAt = FieldValue.serverTimestamp();
+    updates.completedByEmail = email || null;
+  } else if (action === "open") {
+    updates.status = "open";
+    updates.finishedAt = null;
+    updates.completedAt = FieldValue.delete();
+    updates.completedByEmail = FieldValue.delete();
+  } else if (action === "inprogress") {
+    updates.status = "inprogress";
+    updates.startedAt = todo.startedAt || new Date().toISOString();
+    updates.finishedAt = null;
+    updates.completedAt = FieldValue.delete();
+    updates.completedByEmail = FieldValue.delete();
+  }
+  return updates;
+}
+
+/** Keeps the ids of a list just sent, in order, so "done 2" can find the second one. */
+async function saveLastTodoList(db, phoneE164, ids) {
+  await db.collection(COL_USERS).doc(phoneE164).set(
+    {
+      lastTodoList: { ids: (ids || []).slice(0, 60), atMs: Date.now() },
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
+/**
+ * "done 2", "start 1", "reopen 3": changes items of the last list sent to this phone.
+ * Only the phone's own to-dos can change. Returns { ok, replyText, todoIds }.
+ */
+async function applyTodoNumberAction({ db, phoneE164, currentMemberAccess, lastTodoList, action }) {
+  const ids = todoAgenda.lastListIds(lastTodoList);
+  if (!ids || !ids.length) {
+    return {
+      ok: false,
+      replyText: 'Text "todos" first to get a numbered list, then reply "done 2" to close the second one.',
+      todoIds: [],
+    };
+  }
+  const done = [];
+  const problems = [];
+  for (const number of action.numbers) {
+    const id = ids[number - 1];
+    if (!id) {
+      problems.push(`There is no number ${number} in the last list (it had ${ids.length}).`);
+      continue;
+    }
+    const ref = db.collection(COL_PROJECT_TODOS).doc(id);
+    const snap = await ref.get();
+    const todo = snap.exists ? { id, ...(snap.data() || {}) } : null;
+    if (!todo || todo.createdByPhone !== phoneE164) {
+      problems.push(`Number ${number} is no longer on your list.`);
+      continue;
+    }
+    await ref.set(buildTodoStatusUpdates(todo, action.action, currentMemberAccess.email || null), { merge: true });
+    done.push({ number, todo });
+  }
+  const verb = action.action === "completed" ? "Closed" : action.action === "open" ? "Reopened" : "Started";
+  const lines = done.map(({ number, todo }) => `${number}. ${String(todo.taskText || "").trim()}`);
+  const debriefNote =
+    done.some(({ todo }) => todo.source === "debrief") ? " Debrief is updated too." : "";
+  const replyText = [
+    lines.length ? `${verb}:\n${lines.join("\n")}${debriefNote ? `\n${debriefNote.trim()}` : ""}` : "",
+    ...problems,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return { ok: done.length > 0, replyText, todoIds: done.map(({ todo }) => todo.id) };
 }
 
 async function applyTodoMutationForPhone({
@@ -2459,30 +2627,14 @@ async function applyTodoMutationForPhone({
 
   const todo = match.best;
   const todoRef = db.collection(COL_PROJECT_TODOS).doc(todo.id);
-  const updates = {
-    updatedAt: FieldValue.serverTimestamp(),
-    updatedByEmail: currentMemberAccess.email || null,
-  };
-
-  if (mutation.action === "edit") {
-    updates.taskText = normalizeTodoTextValue(mutation.nextTaskText, 500);
-  } else if (mutation.action === "completed") {
-    updates.status = "completed";
-    updates.finishedAt = todo.finishedAt || new Date().toISOString();
-    updates.completedAt = FieldValue.serverTimestamp();
-    updates.completedByEmail = currentMemberAccess.email || null;
-  } else if (mutation.action === "open") {
-    updates.status = "open";
-    updates.finishedAt = null;
-    updates.completedAt = FieldValue.delete();
-    updates.completedByEmail = FieldValue.delete();
-  } else if (mutation.action === "inprogress") {
-    updates.status = "inprogress";
-    updates.startedAt = todo.startedAt || new Date().toISOString();
-    updates.finishedAt = null;
-    updates.completedAt = FieldValue.delete();
-    updates.completedByEmail = FieldValue.delete();
-  }
+  const updates =
+    mutation.action === "edit"
+      ? {
+          updatedAt: FieldValue.serverTimestamp(),
+          updatedByEmail: currentMemberAccess.email || null,
+          taskText: normalizeTodoTextValue(mutation.nextTaskText, 500),
+        }
+      : buildTodoStatusUpdates(todo, mutation.action, currentMemberAccess.email || null);
 
   await todoRef.set(updates, { merge: true });
   return {
@@ -3961,7 +4113,38 @@ async function buildReply({
     });
   }
 
-  const todoMutation = parseTodoMutationRequest(userMessageForAI, effectiveProjectSlug);
+  const numericMutation = parseTodoMutationRequest(userMessageForAI, effectiveProjectSlug);
+  const todoNumberAction =
+    todoAgenda.parseTodoNumberAction(userMessageForAI) ||
+    (numericMutation &&
+    numericMutation.action !== "edit" &&
+    /^#?\d{1,2}$/.test(stripTrailingTodoProjectPhrase(numericMutation.targetText))
+      ? {
+          action: numericMutation.action,
+          numbers: [Number(stripTrailingTodoProjectPhrase(numericMutation.targetText).replace("#", ""))],
+        }
+      : null);
+  // Other phones fall through: "done 2" from a labourer is not about to-dos.
+  if (todoNumberAction && currentMemberAccess && roleAtLeast(currentMemberAccess.role, "management")) {
+    const result = await applyTodoNumberAction({
+      db,
+      phoneE164,
+      currentMemberAccess,
+      lastTodoList: user.lastTodoList,
+      action: todoNumberAction,
+    });
+    return {
+      replyText: truncateSms(result.replyText),
+      outboundMeta: {
+        ...outboundMeta,
+        command: result.ok ? "todo_number_update" : "todo_number_update_failed",
+        todoIds: result.todoIds,
+        todoAction: todoNumberAction.action,
+      },
+    };
+  }
+
+  const todoMutation = numericMutation;
   if (todoMutation) {
     if (!currentMemberAccess || !roleAtLeast(currentMemberAccess.role, "management")) {
       return {
@@ -4366,6 +4549,23 @@ async function buildReply({
       };
     }
     const todos = await loadTodoListForPhone(db, phoneE164, todoListRequest);
+    if (todoListRequest.status === "active" || todoListRequest.status === "open") {
+      const agenda = todoAgenda.formatTodoAgendaReply(todos, todoListRequest.when || { kind: "all" });
+      await saveLastTodoList(db, phoneE164, agenda.ids);
+      return {
+        replyText: agenda.text,
+        outboundMeta: {
+          ...outboundMeta,
+          command: "todo_list_view",
+          projectSlug: todoListRequest.projectSlug || null,
+          todoListStatus: todoListRequest.status,
+          todoListWhen: todoListRequest.when || null,
+          todoListPriority: todoListRequest.priority || null,
+          todoListTags: todoListRequest.tags,
+          todoListCount: agenda.ids.length,
+        },
+      };
+    }
     return {
       replyText: truncateSms(formatTodoListReply({ todos, request: todoListRequest })),
       outboundMeta: {
@@ -4409,30 +4609,25 @@ async function buildReply({
         },
       };
     }
-    await savePendingTodoDraft(db, phoneE164, {
+    if (pendingTodoDraft) await clearPendingTodoDraft(db, phoneE164);
+    const quick = await createQuickTodo({
+      db,
+      phoneE164,
+      currentMemberAccess,
+      logAuthorFields,
+      relatedMessageId,
       projectSlug: HOME_TODO_PROJECT_SLUG,
-      projectName: "home",
-      taskText: homeTodoCommand.taskText,
-      sourceText: homeTodoCommand.rawText,
-      dueBy: null,
-      dueDateCaptured: false,
-      reminderRequested: null,
-      secondReminderWanted: null,
-      reminders: [],
-      priority: null,
-      priorityCaptured: false,
-      tags: homeTodoCommand.tags || [],
-      tagsCaptured: false,
-      sourceMessageId: relatedMessageId || null,
+      text: homeTodoCommand.rawText,
+      sourceText: trimmedBody,
     });
     return {
-      replyText: truncateSms(todoFieldPrompt("dueBy", { taskText: homeTodoCommand.taskText })),
+      replyText: formatQuickTodoReply(quick),
       outboundMeta: withRoutingDecision(
         {
           ...outboundMeta,
-          command: "todo_intake_started",
+          command: quick.duplicate ? "todo_duplicate" : "todo_created",
           projectSlug: HOME_TODO_PROJECT_SLUG,
-          pendingTodoIntake: true,
+          todoId: quick.todoId,
         },
         {
           stage: "deterministic",
@@ -5661,29 +5856,34 @@ async function buildReply({
           },
         };
       }
-      await savePendingTodoDraft(db, phoneE164, {
+      // The planner gives the task; the due day, time and priority come from what was said.
+      const spoken = todoAgenda.parseTodoQuickCapture(trimmedBody);
+      const planned = todoAgenda.parseTodoQuickCapture(aiActionPlan.todoText);
+      const quick = await createQuickTodo({
+        db,
+        phoneE164,
+        currentMemberAccess,
+        logAuthorFields,
+        relatedMessageId,
         projectSlug: todoProjectSlug,
-        projectName: effectiveProjectName || todoProjectSlug,
-        taskText: aiActionPlan.todoText,
+        text: [
+          planned.taskText || aiActionPlan.todoText,
+          spoken.dueDateKey && !planned.dueDateKey ? spoken.dueDateKey : "",
+          spoken.priority && !planned.priority ? spoken.priority : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
         sourceText: trimmedBody,
-        dueBy: null,
-        dueDateCaptured: false,
-        reminderRequested: null,
-        secondReminderWanted: null,
-        reminders: [],
-        priority: null,
-        priorityCaptured: false,
-        tags: [],
-        tagsCaptured: false,
-        sourceMessageId: relatedMessageId || null,
+        extraTags: spoken.tags,
+        source: "sms_todo_ai",
       });
       return {
-        replyText: truncateSms(todoFieldPrompt("dueBy", { taskText: aiActionPlan.todoText })),
+        replyText: formatQuickTodoReply(quick),
         outboundMeta: {
           ...withRoutingDecision(outboundMeta, plannerDecision),
-          command: "todo_intake_started",
+          command: quick.duplicate ? "todo_duplicate" : "todo_created",
           projectSlug: todoProjectSlug,
-          pendingTodoIntake: true,
+          todoId: quick.todoId,
         },
       };
     }
