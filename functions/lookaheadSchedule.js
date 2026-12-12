@@ -2,39 +2,20 @@ const fs = require("fs");
 const path = require("path");
 const ExcelJS = require("exceljs");
 
-function asTrimmedText(value) {
-  if (value == null) return "";
-  if (typeof value === "string") return value.replace(/\s+/g, " ").trim();
-  if (typeof value === "number" || typeof value === "boolean") return String(value).trim();
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "object") {
-    if (typeof value.text === "string") return value.text.replace(/\s+/g, " ").trim();
-    if (value.richText && Array.isArray(value.richText)) {
-      return value.richText.map((part) => String(part.text || "")).join("").replace(/\s+/g, " ").trim();
-    }
-    if (value.result != null) return asTrimmedText(value.result);
-    if (typeof value.formula === "string" && value.formula.trim() !== "") return "";
-  }
-  return String(value).replace(/\s+/g, " ").trim();
-}
+// The cell and date helpers and the Matheson header check, in lookaheadWeeklyCore.js: a byte-identical copy of
+// aigridline's functions/lookaheadWeeklyCore.js (its weekly-update page is aigridline-only). Keep the two in step.
+const lookaheadWeeklyCore = require("./lookaheadWeeklyCore");
+const { asTrimmedText, parseExcelDate, toDateKey, serialToDateKey, dateKeyToSerial, isWeekend, findMathesonHeaderRow } =
+  lookaheadWeeklyCore;
 
-function parseExcelDate(value) {
-  if (value == null || value === "") return null;
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime());
-  }
-  if (typeof value === "object" && value.result != null) {
-    return parseExcelDate(value.result);
-  }
-  const text = asTrimmedText(value);
-  if (!text) return null;
-  const parsed = new Date(text);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
-
-function toDateKey(value) {
-  const date = parseExcelDate(value);
-  return date ? date.toISOString().slice(0, 10) : null;
+/**
+ * Read a lookahead workbook for the weekly-update editor: sections, activity rows
+ * (row number, hidden flag, raw A–F values), the ActionByList, Zone Key names and Holidays.
+ * Separate from parseLookaheadWorksheet, which the SMS reports use.
+ */
+async function parseLookaheadForEditing(buffer) {
+  const JSZip = require("jszip");
+  return lookaheadWeeklyCore.parseLookaheadForEditing(JSZip, buffer);
 }
 
 function normalizeDateRange(startDateKey, endDateKey, fallbackStart, fallbackEnd) {
@@ -115,7 +96,299 @@ function buildScheduledDates(row, dateColumns, startDateKey, endDateKey) {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Matheson-branded "3 Week Look Ahead Schedule" layout
+//   Row 4 title "3 Week Look Ahead Schedule - Dec 14, 2026 to Jan 3, 2027",
+//   row 5 project line with the no-work days, a header row (Zone, Activity, Action By,
+//   Start, Finish, Work days, Status, Notes) followed by day columns, and a row of day
+//   labels ("M  14"). Section rows have the zone in A and B-H empty; activity rows
+//   repeat the zone in A. "P" in a day column marks a pour, ">" work past the window.
+// ---------------------------------------------------------------------------
+
+const MONTH_INDEX = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11,
+};
+
+const MATHESON_HEADERS = {
+  zone: ["zone"],
+  activity: ["activity", "activities"],
+  actionBy: ["actionby"],
+  start: ["start"],
+  finish: ["finish"],
+  workDays: ["workdays", "days", "duration"],
+  status: ["status"],
+  notes: ["notes", "note", "comments"],
+};
+const MATHESON_DEFAULT_COLUMNS = {
+  zone: 1, activity: 2, actionBy: 3, start: 4, finish: 5, workDays: 6, status: 7, notes: 8,
+};
+// A day-column mark for work that runs past the look-ahead window.
+const PAST_WINDOW_MARK = /^[>›»→]+$/;
+
+function monthIndex(name) {
+  const key = String(name || "").toLowerCase().replace(/\./g, "");
+  return MONTH_INDEX[key] ?? MONTH_INDEX[key.slice(0, 3)] ?? null;
+}
+
+function ymdKey(year, month, day) {
+  const d = new Date(Date.UTC(year, month, day));
+  if (d.getUTCMonth() !== month || d.getUTCDate() !== day) return null;
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(dateKey, days) {
+  return serialToDateKey(dateKeyToSerial(dateKey) + days);
+}
+
+/** Start/Finish cells: Excel serials (numbers) or ExcelJS dates. */
+function cellDateKey(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  if (typeof value === "number") return value > 20000 && value < 80000 ? serialToDateKey(value) : null;
+  if (typeof value === "object" && value.result != null) return cellDateKey(value.result);
+  const text = asTrimmedText(value);
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
+  if (/^\d{5}(\.\d+)?$/.test(text)) return cellDateKey(Number(text));
+  return null;
+}
+
+function cellNumber(value) {
+  if (typeof value === "number") return value;
+  if (value && typeof value === "object" && typeof value.result === "number") return value.result;
+  const text = asTrimmedText(value);
+  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;
+}
+
+/** "Dec 14, 2026 to Jan 3, 2027" (start year optional) anywhere in the text. */
+function parseTitleRange(text) {
+  const m =
+    /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?\s*(?:to|through|thru|–|—|-)\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})/i.exec(
+      String(text || "")
+    );
+  if (!m) return null;
+  const m1 = monthIndex(m[1]);
+  const m2 = monthIndex(m[4]);
+  if (m1 == null || m2 == null) return null;
+  const endYear = Number(m[6]);
+  const startYear = m[3] ? Number(m[3]) : m1 > m2 ? endYear - 1 : endYear;
+  const startDateKey = ymdKey(startYear, m1, Number(m[2]));
+  const endDateKey = ymdKey(endYear, m2, Number(m[5]));
+  return startDateKey && endDateKey ? { startDateKey, endDateKey } : null;
+}
+
+/** "Dec 25, Dec 28, Jan 1" after "no-work" / "holiday" / "shutdown", with years from the window. */
+function parseNoWorkDays(text, window) {
+  const source = String(text || "");
+  const at = source.search(/no[\s-]*work|holiday|shut\s*down/i);
+  if (at < 0 || !window.startDateKey) return [];
+  const out = [];
+  const re = /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/g;
+  re.lastIndex = at;
+  let m;
+  const startYear = Number(window.startDateKey.slice(0, 4));
+  const lo = addDays(window.startDateKey, -31);
+  const hi = addDays(window.endDateKey || window.startDateKey, 31);
+  while ((m = re.exec(source))) {
+    const month = monthIndex(m[1]);
+    if (month == null) continue;
+    const years = m[3] ? [Number(m[3])] : [startYear, startYear + 1];
+    const key = years.map((y) => ymdKey(y, month, Number(m[2]))).find((k) => k && k >= lo && k <= hi);
+    if (key && !out.includes(key)) out.push(key);
+  }
+  return out.sort();
+}
+
+function findMathesonColumns(headerRow, columnCount) {
+  const found = {};
+  for (let col = 1; col <= columnCount; col += 1) {
+    const key = asTrimmedText(headerRow.getCell(col).value).toLowerCase().replace(/[^a-z]/g, "");
+    if (!key) continue;
+    for (const [field, names] of Object.entries(MATHESON_HEADERS)) {
+      if (found[field] == null && names.includes(key)) found[field] = col;
+    }
+  }
+  return { ...MATHESON_DEFAULT_COLUMNS, ...found };
+}
+
+/**
+ * Day columns sit to the right of the named columns. Their label row holds real dates or
+ * text like "M  14"; text labels are dated by walking forward from the window start to the
+ * next matching day of the month, so 7-day and weekday-only grids both work.
+ */
+function inferMathesonDateColumns(worksheet, labelRowNumber, firstCol, windowStartKey) {
+  const labelRow = worksheet.getRow(labelRowNumber);
+  const out = [];
+  let cursor = windowStartKey;
+  for (let col = firstCol; col <= worksheet.columnCount; col += 1) {
+    const raw = labelRow.getCell(col).value;
+    const label = asTrimmedText(raw);
+    let dateKey = raw instanceof Date || typeof raw === "number" ? cellDateKey(raw) : null;
+    let weekdayLabel = "";
+    if (!dateKey) {
+      const m = /^([A-Za-z]{1,3})\.?\s*(\d{1,2})$/.exec(label);
+      if (!m || !cursor) continue;
+      weekdayLabel = m[1];
+      const day = Number(m[2]);
+      let probe = cursor;
+      for (let i = 0; i < 31 && Number(probe.slice(8, 10)) !== day; i += 1) probe = addDays(probe, 1);
+      if (Number(probe.slice(8, 10)) !== day) continue;
+      dateKey = probe;
+    }
+    cursor = addDays(dateKey, 1);
+    out.push({ columnNumber: col, dateKey, weekdayLabel, shortLabel: label });
+  }
+  return out;
+}
+
+function isWorkDay(dateKey, noWorkSet) {
+  return !isWeekend(dateKeyToSerial(dateKey)) && !noWorkSet.has(dateKey);
+}
+
+function parseMathesonWorksheet(worksheet, headerRowNumber, options = {}) {
+  const headerRow = worksheet.getRow(headerRowNumber);
+  const columns = findMathesonColumns(headerRow, worksheet.columnCount);
+  const topText = [];
+  for (let r = 1; r < headerRowNumber; r += 1) {
+    const row = worksheet.getRow(r);
+    const parts = [];
+    for (let c = 1; c <= worksheet.columnCount; c += 1) {
+      const text = asTrimmedText(row.getCell(c).value);
+      if (text) parts.push(text);
+    }
+    topText.push(parts.join(" "));
+  }
+  const title = topText.find((line) => /look\s*-?\s*ahead/i.test(line)) || "";
+  const titleRange = topText.map(parseTitleRange).find(Boolean) || null;
+
+  const labelRowNumber = headerRowNumber + 1;
+  const firstDayCol = Math.max(...Object.values(columns)) + 1;
+  const anchor = titleRange ? titleRange.startDateKey : options.startDateKey || null;
+  if (!anchor) {
+    throw new Error(
+      "Could not find the schedule dates in this Matheson look-ahead (expected a title like " +
+        '"3 Week Look Ahead Schedule - Dec 14, 2026 to Jan 3, 2027").'
+    );
+  }
+  const dateColumns = inferMathesonDateColumns(worksheet, labelRowNumber, firstDayCol, anchor);
+  const window = normalizeDateRange(
+    options.startDateKey || null,
+    options.endDateKey || null,
+    titleRange ? titleRange.startDateKey : dateColumns[0] ? dateColumns[0].dateKey : null,
+    titleRange ? titleRange.endDateKey : dateColumns.length ? dateColumns[dateColumns.length - 1].dateKey : null
+  );
+  const scheduleWindow = titleRange || window;
+  const noWorkDateKeys = topText.map((line) => parseNoWorkDays(line, scheduleWindow)).find((d) => d.length) || [];
+  const noWorkSet = new Set(noWorkDateKeys);
+  const includeHidden = options.includeHidden !== false;
+  const includeCompleted = options.includeCompleted === true;
+
+  const tasks = [];
+  let currentSection = "";
+  for (let rowNumber = labelRowNumber + 1; rowNumber <= worksheet.rowCount; rowNumber += 1) {
+    const row = worksheet.getRow(rowNumber);
+    const get = (field) => row.getCell(columns[field]).value;
+    const zone = asTrimmedText(get("zone"));
+    const activity = asTrimmedText(get("activity"));
+    const actionBy = asTrimmedText(get("actionBy"));
+    const startRaw = get("start");
+    const finishRaw = get("finish");
+    const workDaysRaw = get("workDays");
+    const status = asTrimmedText(get("status"));
+    const notes = asTrimmedText(get("notes"));
+    const restEmpty =
+      !activity && !actionBy && !asTrimmedText(startRaw) && !asTrimmedText(finishRaw) &&
+      !asTrimmedText(workDaysRaw) && !status && !notes;
+
+    if (zone && restEmpty) {
+      currentSection = zone;
+      continue;
+    }
+    if (!activity) continue;
+    if (!includeHidden && row.hidden) continue;
+
+    const statusLower = status.toLowerCase();
+    const completed = /^(complete|completed|done)$/.test(statusLower);
+    if (!includeCompleted && completed) continue;
+
+    let startDate = cellDateKey(startRaw);
+    let finishDate = cellDateKey(finishRaw);
+    if (startDate && finishDate && finishDate < startDate) [startDate, finishDate] = [finishDate, startDate];
+    const workDays = cellNumber(workDaysRaw);
+
+    const scheduledDates = [];
+    const pourDateKeys = [];
+    const windowColumns = dateColumns
+      .filter((col) => !(window.startDateKey && col.dateKey < window.startDateKey))
+      .filter((col) => !(window.endDateKey && col.dateKey > window.endDateKey))
+      .map((col) => ({ col, cellText: extractCellResult(row.getCell(col.columnNumber).value) }));
+    // ">" (the real Matheson file uses "›") marks work running past the window. It is a mark, not a work day:
+    // the real file puts it in the last day column, a Sunday. A row with a Start but no Finish that runs past
+    // the window takes the window's end as its finish.
+    const runsPastWindow = windowColumns.some(({ cellText }) => PAST_WINDOW_MARK.test(cellText));
+    const spanEnd = finishDate || (runsPastWindow && startDate ? window.endDateKey || startDate : startDate);
+    for (const { col, cellText } of windowColumns) {
+      if (/^p$/i.test(cellText)) pourDateKeys.push(col.dateKey);
+      const inSpan =
+        startDate && col.dateKey >= startDate && col.dateKey <= spanEnd &&
+        isWorkDay(col.dateKey, noWorkSet);
+      if (PAST_WINDOW_MARK.test(cellText) && !inSpan) continue;
+      if (!cellText && !inSpan) continue;
+      const marker = cellText || (col.dateKey === spanEnd ? "n" : "l");
+      scheduledDates.push({
+        dateKey: col.dateKey,
+        marker,
+        weekdayLabel: col.weekdayLabel,
+        shortLabel: col.shortLabel,
+      });
+    }
+
+    // Rows without dates (On hold, some Ongoing) are still on the issued look-ahead, so keep them.
+    const undated = !startDate && !finishDate;
+    const intersectsWindow =
+      undated || scheduledDates.length > 0 ||
+      overlapsWindow(startDate, finishDate, window.startDateKey, window.endDateKey);
+    if (!intersectsWindow) continue;
+
+    tasks.push({
+      rowNumber,
+      section: zone || currentSection || null,
+      activity,
+      actionBy: actionBy || null,
+      durationDays: workDays,
+      durationText: asTrimmedText(workDaysRaw) || null,
+      startDate,
+      finishDate,
+      hidden: row.hidden === true,
+      completed,
+      status: status || null,
+      onHold: /on\s*hold/.test(statusLower),
+      notes: notes || null,
+      pourDateKeys,
+      runsPastWindow,
+      scheduledDates,
+      scheduledDateKeys: scheduledDates.map((item) => item.dateKey),
+    });
+  }
+
+  return {
+    worksheetName: worksheet.name,
+    layout: "matheson",
+    title: title || null,
+    window,
+    noWorkDateKeys,
+    dateColumns,
+    taskCount: tasks.length,
+    tasks,
+  };
+}
+
+function detectMathesonWorksheet(worksheet) {
+  return findMathesonHeaderRow((r, c) => worksheet.getRow(r).getCell(c).value);
+}
+
 function parseLookaheadWorksheet(worksheet, options = {}) {
+  const mathesonHeaderRow = detectMathesonWorksheet(worksheet);
+  if (mathesonHeaderRow) return parseMathesonWorksheet(worksheet, mathesonHeaderRow, options);
   const dateColumns = inferDateColumns(worksheet);
   const window = normalizeDateRange(
     options.startDateKey || null,
@@ -187,10 +460,49 @@ function parseLookaheadWorksheet(worksheet, options = {}) {
   };
 }
 
+// The workbook without its drawings (pictures, shapes). ExcelJS 4.4 stops with "Cannot read properties of
+// undefined (reading 'anchors')" on a drawing it can't read, such as one written without the usual xdr:
+// prefix (the logo on the real Matheson look-ahead). Comment boxes (vmlDrawing) are kept.
+async function workbookWithoutDrawings(buffer) {
+  const JSZip = require("jszip");
+  const zip = await JSZip.loadAsync(buffer);
+  for (const name of Object.keys(zip.files)) {
+    if (/^xl\/drawings\/(_rels\/)?drawing\d+\.xml(\.rels)?$/.test(name)) zip.remove(name);
+  }
+  for (const name of Object.keys(zip.files)) {
+    if (/^xl\/worksheets\/[^/]+\.xml$/.test(name)) {
+      const xml = await zip.file(name).async("string");
+      zip.file(name, xml.replace(/<(\w+:)?drawing\b[^>]*\/>/g, ""));
+    } else if (/^xl\/worksheets\/_rels\/[^/]+\.rels$/.test(name)) {
+      const xml = await zip.file(name).async("string");
+      zip.file(name, xml.replace(/<Relationship\b[^>]*\/relationships\/drawing"[^>]*\/>/g, ""));
+    }
+  }
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+// Loads the .xlsx bytes. If ExcelJS can't read the file as it is, tries once more without its drawings,
+// which the look-ahead never needs; if that fails too, the first error is the one reported.
+async function loadLookaheadWorkbook(buffer) {
+  const workbook = new ExcelJS.Workbook();
+  try {
+    await workbook.xlsx.load(buffer);
+    return workbook;
+  } catch (err) {
+    let retry;
+    try {
+      retry = new ExcelJS.Workbook();
+      await retry.xlsx.load(await workbookWithoutDrawings(buffer));
+    } catch {
+      throw err;
+    }
+    return retry;
+  }
+}
+
 async function parseLookaheadWorkbookFile(filePath, options = {}) {
   const resolvedPath = path.resolve(filePath);
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(resolvedPath);
+  const workbook = await loadLookaheadWorkbook(await fs.promises.readFile(resolvedPath));
   return parseLookaheadWorkbook(workbook, {
     sourcePath: resolvedPath,
     fileName: path.basename(resolvedPath),
@@ -200,7 +512,10 @@ async function parseLookaheadWorkbookFile(filePath, options = {}) {
 
 function parseLookaheadWorkbook(workbook, options = {}) {
   const worksheetName = options.worksheetName || "3 Weeks Look Ahead Schedule";
-  const worksheet = workbook.getWorksheet(worksheetName) || workbook.worksheets[0];
+  const worksheet =
+    workbook.getWorksheet(worksheetName) ||
+    workbook.worksheets.find((ws) => detectMathesonWorksheet(ws)) ||
+    workbook.worksheets[0];
   if (!worksheet) {
     throw new Error(`No worksheet found in workbook`);
   }
@@ -213,8 +528,7 @@ function parseLookaheadWorkbook(workbook, options = {}) {
 }
 
 async function parseLookaheadWorkbookBuffer(buffer, options = {}) {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(buffer);
+  const workbook = await loadLookaheadWorkbook(buffer);
   return parseLookaheadWorkbook(workbook, options);
 }
 
@@ -372,7 +686,9 @@ function formatCrewscopeStyleSummary(parsed, options = {}) {
     tradeCounts.set(trade, (tradeCounts.get(trade) || 0) + 1);
   }
 
-  const criticalTasks = (parsed.tasks || []).filter((task) => /\bpour concrete\b/i.test(task.activity || ""));
+  const criticalTasks = (parsed.tasks || []).filter(
+    (task) => /\bpour concrete\b/i.test(task.activity || "") || (task.pourDateKeys || []).length > 0
+  );
   const coordinationNotes = buildCoordinationNotes(parsed.tasks || [], parsed.window);
 
   const lines = [];
@@ -391,7 +707,11 @@ function formatCrewscopeStyleSummary(parsed, options = {}) {
   if (criticalTasks.length) {
     lines.push("CRITICAL PATH");
     for (const task of criticalTasks) {
-      lines.push(`${compressScheduledDates(task)} ${normalizeActivityLabel(task.activity)}${task.section ? ` – ${task.section}` : ""}`);
+      const pourDays = task.pourDateKeys || [];
+      const when = pourDays.length
+        ? `[Pour ${pourDays.map(formatDayLabel).join(" & ")}]`
+        : compressScheduledDates(task);
+      lines.push(`${when} ${normalizeActivityLabel(task.activity)}${task.section ? ` – ${task.section}` : ""}`);
     }
     lines.push("");
   }
@@ -401,7 +721,8 @@ function formatCrewscopeStyleSummary(parsed, options = {}) {
     lines.push(`${section}:`);
     for (const task of tasks) {
       const trade = task.actionBy ? ` (${task.actionBy})` : "";
-      lines.push(`- ${normalizeActivityLabel(task.activity)} ${compressScheduledDates(task)}${trade}`.replace(/\s+/g, " ").trim());
+      const status = task.status && !/^planned$/i.test(task.status) ? ` – ${task.status}` : "";
+      lines.push(`- ${normalizeActivityLabel(task.activity)} ${compressScheduledDates(task)}${trade}${status}`.replace(/\s+/g, " ").trim());
     }
   }
   lines.push("");
@@ -506,8 +827,11 @@ module.exports = {
   toDateKey,
   inferDateColumns,
   parseLookaheadWorksheet,
+  parseTitleRange,
+  parseNoWorkDays,
   parseLookaheadWorkbookFile,
   parseLookaheadWorkbookBuffer,
+  parseLookaheadForEditing,
   formatTaskSummary,
   formatCrewscopeStyleSummary,
   parseCliArgs,
