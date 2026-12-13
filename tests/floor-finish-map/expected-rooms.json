@@ -1,0 +1,353 @@
+{
+ "1-101": {
+  "code": "EP-1",
+  "elevType": "flush"
+ },
+ "1-102": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-102A": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-102B": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-116": {
+  "code": "EP-1",
+  "elevType": "flush"
+ },
+ "1-117": {
+  "code": "EP-1",
+  "elevType": "flush"
+ },
+ "1-118": {
+  "code": "CS-1",
+  "elevType": "local"
+ },
+ "1-115": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-103": {
+  "code": "CS-1",
+  "elevType": "local"
+ },
+ "1-104": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-105": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-106": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-107": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "1-107A": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-108": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-109": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-110": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "1-111": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "1-112": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "1-113": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "1-114": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-119": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-120": {
+  "code": "MRM-1",
+  "altCode": "EP-2",
+  "elevType": "flush"
+ },
+ "1-120A": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-121": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-122": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-123": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-124": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-125": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-126": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-127": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-128": {
+  "code": "WRP",
+  "elevType": "local"
+ },
+ "1-129": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-130": {
+  "code": "EP-2",
+  "elevType": "flush"
+ },
+ "1-131": {
+  "code": "EP-2",
+  "altCode": "CS-1",
+  "elevType": "flush"
+ },
+ "1-131.1": {
+  "code": "EP-2",
+  "altCode": "CS-1",
+  "elevType": "flush"
+ },
+ "1-WIC-10": {
+  "code": "COOLER",
+  "elevType": "deep"
+ },
+ "1-133": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-133.1": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-134": {
+  "code": "EP-3",
+  "elevType": "flush"
+ },
+ "1-135": {
+  "code": "EP-3",
+  "elevType": "flush"
+ },
+ "1-136": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "1-138": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-141": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-201": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-202": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-203": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-204": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-205": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-206": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-207": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-208": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-209": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-210": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "2-211": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "2-212": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "2-213": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-214": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-214A": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-215": {
+  "code": "CPT",
+  "elevType": "local"
+ },
+ "2-215-A": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-216": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-217": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "2-220": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
+ "2-221": {
+  "code": "RSF-1",
+  "elevType": "slight"
+ },
+ "2-219": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "2-222": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-223": {
+  "code": "Conc",
+  "elevType": "flush"
+ },
+ "2-224": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-225": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "2-226": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-227": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-228": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "2-229": {
+  "code": "SRTC",
+  "elevType": "deep"
+ },
+ "2-230–233": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-234": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-235": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "2-236–239": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-240": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "3-142": {
+  "code": "CS-1",
+  "elevType": "flush"
+ },
+ "3-302": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-303": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-304": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-305": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-306": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-307": {
+  "code": "SRTC",
+  "elevType": "flush"
+ },
+ "3-308": {
+  "code": "CS-1",
+  "elevType": "flush"
+ }
+}

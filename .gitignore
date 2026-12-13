@@ -6,3 +6,5 @@ functions/env.*
 !.env.example
 env.gridlineai
 .agents/
+tests/floor-finish-map/screenshots/
+tests/floor-finish-map/qa-results.json

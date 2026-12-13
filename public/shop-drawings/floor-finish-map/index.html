@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docksteader PRPS — Floor Finish &amp; Concrete Slab Prep Map</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --local: #22d3ee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button { font: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top bar stays visible while scrolling on phones and tablets */
+    .topbar { position: sticky; top: 0; z-index: 30; }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group { min-width: 0; }
+    .title-group h1 {
+      font-size: clamp(0.98rem, 2.6vw, 1.15rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-group p { font-size: 0.78rem; color: var(--muted); }
+    .back-link { display: inline-block; font-size: 0.78rem; color: var(--accent); text-decoration: none; margin-bottom: 2px; }
+    .back-link:hover { text-decoration: underline; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .toolbar {
+      background: #131c31;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .toolbar input, .toolbar select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 16px; /* 16px stops iOS zooming on focus */
+      min-width: 0;
+    }
+    .toolbar input { flex: 1 1 220px; max-width: 360px; }
+    .toolbar select { flex: 1 1 200px; max-width: 320px; }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--accent); outline: none; }
+
+    .elev-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .plan-area {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .level-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .result-count { font-size: 0.8rem; color: var(--muted); }
+
+    /* Compass strip: reads like the plan, west on the left, east on the right */
+    .compass {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .compass .line { flex: 1; height: 1px; background: var(--border); margin: 0 10px; }
+
+    .wings-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 760px) {
+      .compass { display: flex; }
+      .wings-grid { grid-template-columns: repeat(var(--wings, 3), minmax(0, 1fr)); }
+    }
+
+    .wing-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .wing-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .wing-dir {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: var(--accent);
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .wing-header h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 759px) {
+      .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .room-tile {
+      position: relative;
+      border-radius: 9px;
+      padding: 9px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      width: 100%;
+      min-height: 92px;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .room-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+    .room-tile.selected { border-color: #ffffff; box-shadow: 0 0 0 3px var(--accent); }
+    .room-tile.dimmed { opacity: 0.18; }
+    .room-tile.dep-slight { border-style: dashed; border-color: #1e293b; }
+    .room-tile.dep-local { border-style: dotted; border-color: #0e7490; }
+    .room-tile.dep-deep { border-style: dashed; border-color: #991b1b; }
+    .room-tile.selected.dep-slight, .room-tile.selected.dep-local, .room-tile.selected.dep-deep { border-color: #ffffff; }
+
+    .room-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+
+    .room-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.16);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .code-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      padding: 2px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .room-name {
+      font-size: 0.82rem;
+      line-height: 1.2;
+      margin: 6px 0 4px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .dep-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .dep-flush { background: rgba(15, 23, 42, 0.12); color: #0f172a; }
+    .dep-slight-badge { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .dep-local-badge { background: #cffafe; color: #155e75; border: 1px solid #0891b2; }
+    .dep-deep-badge { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+
+    .flag-dot {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--warn);
+      color: #0f172a;
+      font-size: 0.75rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+    }
+
+    /* Legend */
+    .legend-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .legend-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      color: var(--text);
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+    }
+    .legend-item:hover, .legend-item.active { border-color: var(--accent); }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .legend-note { margin-top: 10px; font-size: 0.76rem; color: var(--muted); }
+
+    .sources {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Inspector */
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .insp-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .insp-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .insp-header h2 { font-size: 1.25rem; margin-top: 2px; }
+
+    .insp-close {
+      display: none;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .insp-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .insp-card h3 {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .insp-card.check { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
+    .insp-card.check h3 { color: #fcd34d; }
+
+    .elev-callout { padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; }
+    .elev-callout.flush { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--ok); color: #6ee7b7; }
+    .elev-callout.slight { background: rgba(245, 158, 11, 0.16); border: 1px solid var(--warn); color: #fcd34d; }
+    .elev-callout.local { background: rgba(34, 211, 238, 0.14); border: 1px solid var(--local); color: #a5f3fc; }
+    .elev-callout.deep { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--danger); color: #fca5a5; }
+
+    .prep-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+    .prep-list li { padding-left: 16px; position: relative; }
+    .prep-list li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-label { color: var(--muted); flex-shrink: 0; }
+    .meta-val { font-weight: 600; text-align: right; }
+
+    .sheet-backdrop { display: none; }
+
+    /* Desktop: plan and inspector scroll on their own */
+    @media (min-width: 981px) {
+      body { height: 100vh; overflow: hidden; }
+      .main-layout { overflow: hidden; }
+    }
+
+    /* Phone and tablet: inspector becomes a bottom sheet */
+    @media (max-width: 980px) {
+      .main-layout { grid-template-columns: minmax(0, 1fr); }
+      .inspector {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 80vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.5);
+        transform: translateY(105%);
+        transition: transform 0.22s ease;
+        z-index: 50;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .inspector.open { transform: translateY(0); }
+      .insp-close { display: inline-flex; }
+      .sheet-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.55);
+        z-index: 40;
+      }
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 10px 12px; }
+      .toolbar { padding: 8px 12px; }
+      .plan-area { padding: 12px; }
+      .tab-sub { display: none; }
+      .tab-btn { flex: 1 1 0; padding: 8px 10px; }
+      .tabs { width: 100%; }
+      .toolbar input, .toolbar select { max-width: none; flex-basis: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room-tile, .inspector { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <header>
+    <div class="title-group">
+      <a class="back-link" href="../">← Shop Drawing Portal</a>
+      <h1>Docksteader PRPS — Floor Finish &amp; Concrete Slab Prep Map</h1>
+      <p>Project 2025-048 / DSA 221033 • Ref. A053, A855, A152, A154, PC-074R1, RFI #115R1, #335, #336</p>
+    </div>
+    <div class="tabs" id="levelTabs" role="tablist" aria-label="Level">
+      <button class="tab-btn active" data-level="1" role="tab" aria-selected="true">Level 1 <span class="tab-sub">(SOG)</span></button>
+      <button class="tab-btn" data-level="2" role="tab" aria-selected="false">Level 2 <span class="tab-sub">(Topping)</span></button>
+      <button class="tab-btn" data-level="3" role="tab" aria-selected="false">Level 3 <span class="tab-sub">/ VB Roof</span></button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="searchInput" placeholder="Search room # or name (229, Cooler, Car Wash)" aria-label="Search rooms" autocomplete="off" />
+    <select id="finishFilter" aria-label="Filter by finish">
+      <option value="ALL">All finish types</option>
+    </select>
+    <div class="elev-pills" id="elevFilter" role="group" aria-label="Filter by slab elevation">
+      <button class="pill active" data-elev="ALL">All elevations</button>
+      <button class="pill" data-elev="flush">Flush (0 mm)</button>
+      <button class="pill" data-elev="slight">-20 mm</button>
+      <button class="pill" data-elev="local">Local recess / pit</button>
+      <button class="pill" data-elev="deep">Much lower (-75 / -127 mm)</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-layout">
+  <main class="plan-area">
+    <div class="level-banner" id="levelBanner"></div>
+    <div class="result-count" id="resultCount" aria-live="polite"></div>
+    <div class="compass" aria-hidden="true"><span>◀ West</span><span class="line"></span><span>East ▶</span></div>
+    <div class="wings-grid" id="wingsContainer"></div>
+    <div class="legend-box">
+      <div class="legend-title">Finish colour key (tap to filter)</div>
+      <div class="legend-items" id="legendContainer"></div>
+      <div class="legend-note"><strong style="color:var(--warn)">!</strong> = something on this room couldn't be confirmed from the drawings. Open the room to see what to check.</div>
+    </div>
+    <div class="sources">
+      Checked Dec 13, 2026 against A053 Room Finish Schedule (rev 30, Oct 10 2025), A855 Floor Finish Plans (rev 24 IFC), A152 and A154 Slab Edge Plans, PC-074R1, RFI #115R1, #335 and #336. Wing grouping follows the original map. Always confirm against the current drawings before a pour.
+    </div>
+  </main>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <aside class="inspector" id="inspectorPanel" aria-label="Room details">
+    <div class="insp-header">
+      <div>
+        <div class="insp-kicker">Concrete Prep Inspector</div>
+        <h2>Select any room on the floor plan</h2>
+      </div>
+    </div>
+    <div class="insp-card">
+      <p style="font-size:0.86rem; color:var(--muted);">
+        Tap any room to see its slab finish, how far the slab sits below the floor level, joint treatment and transition details.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const FINISH_TYPES = {
+    "CS-1": {
+      label: "CS-1 — Concrete Sealer",
+      short: "Sealed Concrete",
+      spec: "03 35 10",
+      color: "#cbd5e1",
+      prep: [
+        "Steel-troweled concrete finish (dense, smooth, uniform surface).",
+        "Tooled control joints per RFI #115R1 (DSA accepted tooled joints; joint layout and inserts to be submitted).",
+        "Joint filler: Euco QWICKjoint UVR per submittal 03 35 10-30.1 (MCL reviewed as noted Nov 27; still with DSA).",
+        "Cure and apply penetrating clear concrete sealer (CS-1) per Spec 03 35 10."
+      ]
+    },
+    "EP-1": {
+      label: "EP-1 — Epoxy Traffic Coating (Wet/Wash)",
+      short: "Wet Epoxy Coating",
+      spec: "07 18 16",
+      color: "#38bdf8",
+      prep: [
+        "Steel-troweled slab sloped 2%–5% toward floor/trench drains (A154 Note 10).",
+        "Mechanically grind/shot-blast concrete surface for coating adhesion; treat tooled joints (RFI #115R1) before coating.",
+        "Apply heavy-duty waterproof fluid-applied epoxy traffic coating (EP-1) and turn up at curbs/walls."
+      ]
+    },
+    "EP-2": {
+      label: "EP-2 — Epoxy Traffic Coating (Vehicular/Service)",
+      short: "Vehicle Epoxy Coating",
+      spec: "07 18 16",
+      color: "#60a5fa",
+      prep: [
+        "Steel-troweled slab; grind surface profile and treat tooled joints (RFI #115R1) before epoxy application.",
+        "Apply fluid-applied vehicular traffic coating (EP-2).",
+        "EP-2 to TL-04 transitions in the vehicle bay per Details 11 & 15/A855; apply WRP water repellent at bay perimeters where noted."
+      ]
+    },
+    "EP-3": {
+      label: "EP-3 — Polished Concrete w/ Epoxy Topcoat",
+      short: "Polished + Epoxy Topcoat",
+      spec: "03 35 43",
+      color: "#34d399",
+      prep: [
+        "High-flatness steel-troweled slab; complete 3×3 m Polished Concrete Mock-Up first (Ref. 01 40 00 / A154).",
+        "Multi-stage diamond mechanical grind and polish, followed by clear protective epoxy topcoat (EP-3).",
+        "Coordinate tooled joint layout (RFI #115R1) and color-matched joint filler."
+      ]
+    },
+    "SRTC": {
+      label: "SRTC — Service Room Traffic Coating",
+      short: "Service Waterproof Coating",
+      spec: "07 18 13",
+      color: "#a78bfa",
+      prep: [
+        "Steel-troweled slab finish; clean and prepare surface for waterproof traffic membrane.",
+        "Apply fluid-applied Service Room Traffic Coating (SRTC) across floor and upturn at base/curbs.",
+        "Set floor drains max 10 mm below surrounding surface (A154 Note 7)."
+      ]
+    },
+    "WRP": {
+      label: "WRP — Water Repellent Sealer",
+      short: "Water Repellent Sealer",
+      spec: "07 19 16",
+      color: "#94a3b8",
+      prep: [
+        "Heavy-duty steel-troweled concrete slab at loading dock.",
+        "Apply penetrating silane/siloxane water repellent sealer (WRP) per Spec 07 19 16.",
+        "Coordinate embedded steel channels, curb angles, and dock leveler pit shelf (deepened 54 mm, 1,600 to 1,654 mm, per PC-074R1)."
+      ]
+    },
+    "Conc": {
+      label: "Conc — Exposed Unsealed Concrete",
+      short: "Raw Concrete Slab",
+      spec: "03 30 00 (assumed)",
+      color: "#64748b",
+      prep: [
+        "Standard steel-troweled structural concrete slab.",
+        "No sealer or applied flooring required; install rubber wall base (RB-1)."
+      ]
+    },
+    "MRM-1": {
+      label: "MRM-1 / MRM-2 — Marmoleum Resilient Sheet",
+      short: "Marmoleum (Underlayment)",
+      spec: "09 65 18",
+      color: "#fbbf24",
+      prep: [
+        "Pour slab FLUSH with adjacent finished floor elevation (no structural slab depression).",
+        "Steel-troweled concrete, then cementitious self-leveling underlayment (transitions per A855 Details 6, 7, 9).",
+        "Install metal transition strips (TR-01 to concrete/carpet/epoxy, TR-02 to porcelain tile)."
+      ]
+    },
+    "CPT": {
+      label: "CPT-1 / 1A / 1B — Carpet Tile",
+      short: "Carpet Tile (Underlayment)",
+      spec: "09 68 13",
+      color: "#fb923c",
+      prep: [
+        "Pour slab FLUSH with adjacent finished floor elevation.",
+        "Steel-troweled concrete + cementitious self-leveling underlayment.",
+        "Carpet to resilient sheet transition per Detail 6/A855 (TR-01)."
+      ]
+    },
+    "TL-05": {
+      label: "TL-05 / TL-02 — Porcelain Floor Tile",
+      short: "Porcelain Tile (-20 mm)",
+      spec: "09 30 00",
+      color: "#f87171",
+      prep: [
+        "KEEP SLAB 20 mm LOWER (TOCS 4970 on Level 2) across full tile footprint (A154; Detail 7/A855).",
+        "Install cementitious self-leveling underlayment + anti-fracture membrane before setting porcelain tile.",
+        "Slope shower stalls 2%–5% to drains; install TR-02 transition strip at Marmoleum doorways."
+      ]
+    },
+    "RSF-1": {
+      label: "RSF-1 — Interlocking Rubber Sports Tile",
+      short: "Sports Rubber (-20 mm)",
+      spec: "09 65 66",
+      color: "#f472b6",
+      prep: [
+        "KEEP SLAB 20 mm LOWER (TOCS 4970; A152 \"20mm Local Slab Depression for Gym Flooring\") so sports flooring finishes flush with Corridor 2B (Detail 8/A855).",
+        "Smooth steel-troweled topping surface ready for sports flooring and acoustic underlayment.",
+        "A053 lists RSF-1 as a 30 mm interlocking rubber tile (Genie Mat FIT30). Confirm the installed thickness works with a 20 mm depression before the pour."
+      ]
+    },
+    "COOLER": {
+      label: "Walk-In Cooler #10 — Depressed Slab",
+      short: "Cooler Pit (-127 mm)",
+      spec: "Ref. Structural / RFI #336",
+      color: "#ef4444",
+      prep: [
+        "KEEP SLAB 127 mm (5 in.) LOWER than the surrounding Level 1 floor (A154: 127 mm deep local slab depression, Ref. Structural).",
+        "25 mm compressible fill, full depth of topping, at the slab pour break along the cooler walls (Detail 12/A855).",
+        "RFI #336: Kolostat removed and capped the floor drain below the slab and capped the trap primer (photo Dec 10). MCL then patches and levels the depression to Norbec's 1/4 in. tolerance before the panel install, scheduled Dec 22."
+      ]
+    }
+  };
+
+  const ROOMS = [
+    // LEVEL 1
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "101", name: "Vehicle Entry Vestibule", code: "EP-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Wet epoxy coating (EP-1); verify walk-off grille/threshold recess at exterior doors." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "102", name: "Vehicle Bay", code: "EP-2", elevType: "flush", elevText: "Flush (Sloped to Drains)", notes: "EP-2 vehicular epoxy + WRP water repellent sealer at bay perimeter. EP-2 to TL-04 transitions per Details 11 & 15/A855." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "102A", name: "Pit Stop", code: "EP-2", elevType: "flush", elevText: "Flush (SOG)", notes: "EP-2 vehicular epoxy traffic coating; coordinate trench/floor drains and bollards." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "102B", name: "Vehicle Inspection Area", code: "EP-2", elevType: "flush", elevText: "Flush (SOG)", notes: "EP-2 vehicular epoxy + WRP water repellent sealer at perimeter." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "116", name: "Bypass", code: "EP-1", elevType: "flush", elevText: "Flush (Sloped)", notes: "EP-1 wet/wash epoxy traffic coating; slope 2%–5% to drains." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "117", name: "Car Wash", code: "EP-1", elevType: "flush", elevText: "Flush (Sloped)", notes: "EP-1 wet/wash epoxy traffic coating; heavy slope to trench/floor drains." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "118", name: "Staff Vestibule (North)", code: "CS-1", elevType: "local", elevText: "Flush, local recess at walk-off grille", notes: "CS-1 sealed concrete with local slab depression for Walk-Off Metal Grille (Detail 13/A855).", check: "A855 Detail 13 shows the recessed grille, but neither A855 nor A154 gives the recess depth. Get it from the grille product data before forming." },
+    { level: "1", wing: "West Wing — Vehicle & Wash Bays", num: "115", name: "Stair B", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete + RB-1 rubber base." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "103", name: "Entrance Vestibule (West)", code: "CS-1", elevType: "local", elevText: "Flush, local recess at walk-off grille", notes: "CS-1 sealed concrete with local slab depression for recessed entrance grille/walk-off mat (Detail 14/A855).", check: "A855 Detail 14 shows the recessed grille, but neither A855 nor A154 gives the recess depth. Get it from the grille product data before forming." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "104", name: "Lobby", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum sheet flooring (MRM-1) over cementitious self-leveling underlayment." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "105", name: "Corridor A", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) over self-leveling underlayment; TR-01 transition at Pit Stop/Meeting rooms." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "106", name: "Stair A", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) at lobby landing; steel/waxed stair treads." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "107", name: "Elevator Control Room", code: "SRTC", elevType: "flush", elevText: "Flush (SOG)", notes: "SRTC waterproof traffic coating; confirm hoistway/pit dimensions per A154 Note 1." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "107A", name: "Elevator", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "A053: MRM-1, cab finish Ref. Div. 14. Confirm hoistway and pit dimensions before construction (A154 Note 1)." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "108", name: "Universal W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) with coved base over self-leveling underlayment." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "109", name: "Barrier-Free W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) with coved base over self-leveling underlayment." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "110", name: "Meeting Room", code: "CPT", elevType: "flush", elevText: "Flush (SOG)", notes: "Carpet tile over self-leveling underlayment. A053 says CPT-1; A855 Level 1 plan shows CPT-1B.", check: "A053 lists CPT-1 here, but A053's own legend only defines CPT-1A and CPT-1B, and A855 shows CPT-1B. Confirm which carpet before ordering. Slab is flush either way." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "111", name: "Meeting Room", code: "CPT", elevType: "flush", elevText: "Flush (SOG)", notes: "Carpet tile over self-leveling underlayment. A053 says CPT-1; A855 Level 1 plan shows CPT-1B.", check: "A053 lists CPT-1 here, but A053's own legend only defines CPT-1A and CPT-1B, and A855 shows CPT-1B. Confirm which carpet before ordering. Slab is flush either way." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "112", name: "Workstations", code: "CPT", elevType: "flush", elevText: "Flush (SOG)", notes: "Carpet tile over self-leveling underlayment. A053 says CPT-1; A855 Level 1 plan shows CPT-1B.", check: "A053 lists CPT-1 here, but A053's own legend only defines CPT-1A and CPT-1B, and A855 shows CPT-1B. Confirm which carpet before ordering. Slab is flush either way." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "113", name: "Parade Room", code: "CPT", elevType: "flush", elevText: "Flush (SOG)", notes: "Carpet tile over self-leveling underlayment. A053 says CPT-1; A855 Level 1 plan shows CPT-1B.", check: "A053 lists CPT-1 here, but A053's own legend only defines CPT-1A and CPT-1B, and A855 shows CPT-1B. Confirm which carpet before ordering. Slab is flush either way." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "114", name: "Cafeteria", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
+    { level: "1", wing: "Central Wing — Admin & Public", num: "119", name: "VEPA Support Office", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "120", name: "Corridor B (MRM-1 / EP-2 split)", code: "MRM-1", altCode: "EP-2", elevType: "flush", elevText: "Flush (SOG)", notes: "Split finish per A053: MRM-1 Marmoleum (self-leveling underlayment) and EP-2 epoxy. Original map put MRM-1 west and EP-2 east, past Decon / Wet Area.", check: "A053 confirms the MRM-1 / EP-2 split, but I couldn't confirm which half gets which from the drawing text. Check A855 at the Corridor B." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "120A", name: "Stair C", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) at base landing." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "121", name: "Janitor Closet", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete; floor drain set max 10 mm below floor." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "122", name: "Barrier-Free W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "123", name: "Barrier-Free W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (SOG)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "124", name: "Wet Area", code: "EP-2", elevType: "flush", elevText: "Flush (Sloped)", notes: "EP-2 epoxy traffic coating; slope 2%–5% to floor drains." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "125", name: "Decon", code: "EP-2", elevType: "flush", elevText: "Flush (Sloped)", notes: "EP-2 epoxy traffic coating; slope 2%–5% to floor drains." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "126", name: "Decon", code: "EP-2", elevType: "flush", elevText: "Flush (Sloped)", notes: "EP-2 epoxy traffic coating; slope 2%–5% to floor drains." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "127", name: "Water Entry", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "128", name: "Loading Dock", code: "WRP", elevType: "local", elevText: "Flush, dock leveler pits to -1654 mm", notes: "WRP water repellent sealer. Dock leveler pits at OHD 128A/B: pit shelf deepened 54 mm (1,600 to 1,654 mm) per PC-074R1 / SK-01 (RFI #85). The rest of the dock slab is flush." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "129", name: "Stair E", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "130", name: "Make Ready Vestibule", code: "EP-2", elevType: "flush", elevText: "Flush (SOG)", notes: "EP-2 epoxy traffic coating." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "131", name: "Cylinder / Cooler Vestibule", code: "EP-2", altCode: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "A053: EP-2 / CS-1 split finish. Walk-In Cooler #10 opens off this vestibule (A855 plan).", check: "The original map put EP-2 on the west/north side and CS-1 on the east/south side. I couldn't confirm that layout from the drawings. Check A855." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "131.1", name: "Cylinder", code: "EP-2", altCode: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "A053: EP-2 / CS-1. Missing from the original map." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "WIC-10", name: "Walk-In Cooler #10", code: "COOLER", elevType: "deep", elevText: "Much Lower (-127 mm / 5\")", notes: "127 mm slab depression (A154, Ref. Structural) with 25 mm compressible fill at the pour break along the cooler walls (12/A855). Cooler floor is 4 in. PU panels on 1 in. spacers in the 5 in. depression. RFI #336: drain removed and capped below slab by Kolostat (photo Dec 10); patch and level to Norbec's 1/4 in. tolerance before panel install, scheduled Dec 22." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "133", name: "Make Ready", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete. The original map said the Walk-In Cooler depression is in this room; A855 shows the cooler beside the Cylinder room, off Vestibule 131." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "133.1", name: "Narcotics Management", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "A053: CS-1 with cove base. Missing from the original map." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "134", name: "Case Pick", code: "EP-3", elevType: "flush", elevText: "Flush (SOG)", notes: "EP-3 polished concrete with clear epoxy topcoat (Spec 03 35 43)." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "135", name: "Palette Pick", code: "EP-3", elevType: "flush", elevText: "Flush (SOG)", notes: "EP-3 polished concrete with clear epoxy topcoat (Spec 03 35 43)." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "136", name: "Stair D", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete." },
+    { level: "1", wing: "East Wing — Logistics, Decon & Pick", num: "138", name: "Fire Protection", code: "CS-1", elevType: "flush", elevText: "Flush (SOG)", notes: "CS-1 sealed concrete; coordinate housekeeping pads for fire pump/header." },
+
+    // LEVEL 2
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "141", name: "Stair B (Level 2)", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "201", name: "Stair A", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over 75 mm radiant topping + self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "202", name: "Corridor 2A", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over 75 mm radiant topping + self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "203", name: "Elevator", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "A053: MRM-1; cab finish Ref. Div. 14." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "204", name: "GN W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "205", name: "Universal W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "206", name: "AV / IT Room", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete topping." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "207", name: "Storage", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "208", name: "GN W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "209", name: "GN W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "210", name: "Expanded Training I", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over 75 mm radiant topping + self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "211", name: "Expanded Training II", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over 75 mm radiant topping + self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "212", name: "Expanded Training III", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over 75 mm radiant topping + self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "213", name: "Servery", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "214", name: "Corridor 2B", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1); flush transition to Fitness Room 221 (8/A855)." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "214A", name: "Stair C", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215", name: "Prayer Room", code: "CPT", elevType: "local", elevText: "Flush; -20 mm at tile entry (TOCS 4970)", notes: "CPT-1A carpet tile main area; TL-02 porcelain tile entry zone needs a 20 mm topping depression.", check: "A154 only covers the east side. A152 (west Level 2) shows a TOCS 4970 area but its text doesn't tie it to this room. Confirm the tile entry recess on A152 before the topping pour." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215-A", name: "Ablutions", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile.", check: "The -20 mm (TOCS 4970) tile depression is confirmed on A154 for the east tile rooms. For Ablutions on the west side, A152 shows a TOCS 4970 area but I couldn't tie it to this room from the text. Confirm on A152." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "216", name: "W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "217", name: "Quiet Room", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "220", name: "FM Office", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over self-leveling underlayment." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "221", name: "Fitness Room", code: "RSF-1", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "Keep topping 20 mm lower (TOCS 4970). A152 shows \"20mm Local Slab Depression for Gym Flooring\". Sports flooring with acoustic underlayment finishes flush with Corridor 2B (8/A855).", check: "A053 lists RSF-1 as a 30 mm interlocking rubber tile (Genie Mat FIT30). A 30 mm tile in a 20 mm depression would sit about 10 mm proud. The original map's \"12.5 mm acoustic underlayment\" belongs to CPT-1A in A053. Confirm the installed thickness with the flooring sub before the topping pour." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "219", name: "Janitor Closet", code: "SRTC", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "SRTC waterproof traffic coating." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "222", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "223", name: "Electrical Closet", code: "Conc", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Exposed unsealed concrete + RB-1 rubber base." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "224", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "225", name: "FM Storage", code: "SRTC", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "SRTC waterproof traffic coating." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "226", name: "Lockers M", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "MRM-1 / MRM-2 accent Marmoleum over self-leveling underlayment (Ref. A852)." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "227", name: "Stair Vestibule", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete; steps down via ramp into Electrical Room 229.", check: "The original map says this vestibule ramps down into Electrical 229. I couldn't confirm the ramp from the drawings. Check A154 at 227 / 229." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "228", name: "Stair E", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "229", name: "Main Electrical Room", code: "SRTC", elevType: "deep", elevText: "Much Lower (-75 mm / TOCS 4915)", notes: "No 75 mm topping or radiant heat. Stays at the depressed structural slab, TOCS 4915 (75 mm below Level 2, A154). Apply SRTC coating. Added FD-1 floor drain per RFI #335 / PC-089 (answered Dec 4, closed Dec 9)." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "230–233", name: "Shower Stalls (North)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "234", name: "Corridor 2C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "235", name: "Lockers F", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "MRM-1 / MRM-2 accent Marmoleum over self-leveling underlayment (Ref. A852)." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "236–239", name: "Shower Stalls (South)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "240", name: "Stair D", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
+
+    // LEVEL 3 / VB ROOF
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "142", name: "Stair B (Level 3)", code: "CS-1", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "CS-1 sealed concrete + RB-1 rubber base." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "302", name: "Mechanical Room", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating; coordinate concrete housekeeping pads for mechanical units." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "303", name: "AV / IT Room", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating; chainlink partition divider." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "304", name: "Secure Network", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "305", name: "Demarcation Room", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "306", name: "Electrical Room", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "307", name: "Solar Wall Mech Room", code: "SRTC", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "SRTC waterproof traffic coating." },
+    { level: "3", wing: "VB Roof / Level 3 Penthouse", num: "308", name: "Stair D (Level 3)", code: "CS-1", elevType: "flush", elevText: "Level 3 (check slab level)", notes: "CS-1 sealed concrete + RB-1 rubber base." }
+  ];
+
+  const LEVEL_NOTES = {
+    "1": "<strong>Level 1 (slab on grade) = geodetic 253150, relative 0:</strong> steel-troweled finish with tooled joints (RFI #115R1) over underslab vapour barrier (A154 Note 9). Watch for the <strong>-127 mm Walk-In Cooler #10 depression</strong>, the <strong>walk-off grille recesses</strong> at 103 and 118, and the <strong>dock leveler pits</strong> at 128.",
+    "2": "<strong>Level 2 = TOCS 4990 (geodetic 258140):</strong> standard floor is a <strong>75 mm concrete topping over hydronic radiant heating</strong>. Hold the topping <strong>20 mm lower (TOCS 4970)</strong> at tile rooms and the Fitness Room, and leave the topping out in Electrical 229 (<strong>-75 mm, TOCS 4915</strong>).",
+    "3": "<strong>Level 3 / VB Roof = geodetic 262150 (relative 9000):</strong> only partly confirmed. A153 shows TOS 9000 and TOCS 9085 on the west roof, so check the slab level for each room on site. Mechanical and network rooms get <strong>SRTC Service Room Traffic Coating</strong>; stairs get <strong>CS-1 Concrete Sealer</strong>."
+  };
+
+  const ELEV = {
+    flush:  { cls: "dep-flush",        badge: "0 mm flush",        head: "Pour flush — standard level (no depression)" },
+    slight: { cls: "dep-slight-badge", badge: "↓ -20 mm",          head: "Pour 20 mm lower — " },
+    local:  { cls: "dep-local-badge",  badge: "↓ Local recess",    head: "Pour flush with a local recess — " },
+    deep:   { cls: "dep-deep-badge",   badge: "↓↓ Much lower",     head: "Pour much lower — " }
+  };
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const roomKey = (r) => `${r.level}-${r.num}`;
+  const wingDir = (w) => {
+    const first = w.split(/[\s—/&]+/)[0].toUpperCase();
+    return ["WEST", "CENTRAL", "EAST"].includes(first) ? first : "";
+  };
+  const badgeFor = (room) => {
+    const e = ELEV[room.elevType];
+    if (room.elevType === "deep") {
+      const m = room.elevText.match(/-\d+\s?mm/);
+      return m ? `↓↓ ${m[0].replace(/\s/, " ")}` : e.badge;
+    }
+    if (room.elevType === "local" && room.code === "WRP") return "↓ Leveler pits";
+    return e.badge;
+  };
+
+  let currentLevel = "1";
+  let selectedRoomKey = null;
+
+  const finishFilterEl = document.getElementById("finishFilter");
+  const legendContainerEl = document.getElementById("legendContainer");
+  const wingsContainerEl = document.getElementById("wingsContainer");
+  const levelBannerEl = document.getElementById("levelBanner");
+  const inspectorPanelEl = document.getElementById("inspectorPanel");
+  const searchInputEl = document.getElementById("searchInput");
+  const resultCountEl = document.getElementById("resultCount");
+  const backdropEl = document.getElementById("sheetBackdrop");
+  const isSheet = () => window.matchMedia("(max-width: 980px)").matches;
+
+  // Finish filter options and legend
+  Object.entries(FINISH_TYPES).forEach(([code, info]) => {
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = info.label;
+    finishFilterEl.appendChild(opt);
+
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "legend-item";
+    item.dataset.code = code;
+    item.innerHTML = `<span class="swatch" style="background:${info.color}"></span><span><strong>${esc(code)}</strong>: ${esc(info.short)}</span>`;
+    item.addEventListener("click", () => {
+      finishFilterEl.value = finishFilterEl.value === code ? "ALL" : code;
+      renderPlan();
+    });
+    legendContainerEl.appendChild(item);
+  });
+
+  function renderPlan() {
+    const query = searchInputEl.value.trim().toLowerCase();
+    const finishVal = finishFilterEl.value;
+    const elevVal = document.querySelector("#elevFilter .pill.active").dataset.elev;
+
+    levelBannerEl.innerHTML = LEVEL_NOTES[currentLevel];
+    wingsContainerEl.innerHTML = "";
+    legendContainerEl.querySelectorAll(".legend-item").forEach((li) => li.classList.toggle("active", li.dataset.code === finishVal));
+
+    const levelRooms = ROOMS.filter((r) => r.level === currentLevel);
+    const wings = [...new Set(levelRooms.map((r) => r.wing))];
+    wingsContainerEl.style.setProperty("--wings", wings.length);
+    let shown = 0;
+
+    wings.forEach((wingName) => {
+      const wingCard = document.createElement("section");
+      wingCard.className = "wing-card";
+      const dir = wingDir(wingName);
+      wingCard.innerHTML = `<div class="wing-header">${dir ? `<span class="wing-dir">${dir}</span>` : ""}<h2>${esc(wingName)}</h2></div>`;
+
+      const grid = document.createElement("div");
+      grid.className = "rooms-grid";
+
+      levelRooms.filter((r) => r.wing === wingName).forEach((room) => {
+        const fInfo = FINISH_TYPES[room.code];
+        const key = roomKey(room);
+        const haystack = `${room.num} ${room.name} ${room.code} ${room.altCode || ""}`.toLowerCase();
+        const isMatch = (!query || haystack.includes(query))
+          && (finishVal === "ALL" || room.code === finishVal || room.altCode === finishVal)
+          && (elevVal === "ALL" || room.elevType === elevVal);
+        if (isMatch) shown++;
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "room-tile";
+        tile.dataset.key = key;
+        tile.setAttribute("aria-pressed", selectedRoomKey === key ? "true" : "false");
+        tile.setAttribute("aria-label", `Room ${room.num}, ${room.name}, ${room.code}${room.altCode ? " / " + room.altCode : ""}, ${room.elevText}`);
+        if (!isMatch) tile.classList.add("dimmed");
+        if (selectedRoomKey === key) tile.classList.add("selected");
+        if (room.elevType !== "flush") tile.classList.add(`dep-${room.elevType}`);
+
+        tile.style.background = room.altCode
+          ? `linear-gradient(135deg, ${fInfo.color} 0 55%, ${FINISH_TYPES[room.altCode].color} 55% 100%)`
+          : fInfo.color;
+
+        tile.innerHTML = `
+          ${room.check ? `<span class="flag-dot" title="Needs a check on site">!</span>` : ""}
+          <div class="room-top">
+            <span class="room-num">${esc(room.num)}</span>
+            <span class="code-tag">${esc(room.code)}${room.altCode ? " / " + esc(room.altCode) : ""}</span>
+          </div>
+          <div class="room-name">${esc(room.name)}</div>
+          <span class="dep-badge ${ELEV[room.elevType].cls}">${esc(badgeFor(room))}</span>
+        `;
+
+        tile.addEventListener("click", () => selectRoom(room, { open: true }));
+        grid.appendChild(tile);
+      });
+
+      wingCard.appendChild(grid);
+      wingsContainerEl.appendChild(wingCard);
+    });
+
+    resultCountEl.textContent = shown === levelRooms.length
+      ? `${levelRooms.length} rooms on this level`
+      : `${shown} of ${levelRooms.length} rooms match`;
+  }
+
+  function selectRoom(room, { open } = { open: true }) {
+    selectedRoomKey = roomKey(room);
+    if (room.level !== currentLevel) setLevel(room.level, false);
+    renderPlan();
+    renderInspector(room);
+    if (open && isSheet()) openSheet();
+    try { history.replaceState(null, "", `#room=${encodeURIComponent(selectedRoomKey)}`); } catch (e) { /* file:// can refuse */ }
+  }
+
+  function renderInspector(room) {
+    const fInfo = FINISH_TYPES[room.code];
+    const alt = room.altCode ? FINISH_TYPES[room.altCode] : null;
+    const e = ELEV[room.elevType];
+    const elevHeader = room.elevType === "flush" ? e.head : e.head + room.elevText;
+    const prep = alt ? [...fInfo.prep, ...alt.prep.map((p) => `${room.altCode}: ${p}`)] : fInfo.prep;
+
+    inspectorPanelEl.innerHTML = `
+      <div class="insp-header">
+        <div>
+          <div class="insp-kicker">Level ${esc(room.level)} • ${esc(room.wing)}</div>
+          <h2 id="inspTitle">Room ${esc(room.num)} — ${esc(room.name)}</h2>
+        </div>
+        <button type="button" class="insp-close" id="inspClose" aria-label="Close room details">×</button>
+      </div>
+
+      <div class="elev-callout ${room.elevType}">${esc(elevHeader)}</div>
+
+      ${room.check ? `<div class="insp-card check"><h3>Check before you pour</h3><p style="font-size:0.86rem;">${esc(room.check)}</p></div>` : ""}
+
+      <div class="insp-card">
+        <h3>Finish &amp; Specification</h3>
+        <div class="meta-row"><span class="meta-label">Finish code</span><span class="meta-val">${esc(fInfo.label)}${alt ? "<br>+ " + esc(alt.label) : ""}</span></div>
+        <div class="meta-row"><span class="meta-label">Spec section</span><span class="meta-val">${esc(fInfo.spec)}${alt && alt.spec !== fInfo.spec ? " / " + esc(alt.spec) : ""}</span></div>
+        <div class="meta-row"><span class="meta-label">Slab elevation</span><span class="meta-val">${esc(room.elevText)}</span></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Required concrete surface prep</h3>
+        <ul class="prep-list">${prep.map((step) => `<li>${esc(step)}</li>`).join("")}</ul>
+      </div>
+
+      <div class="insp-card">
+        <h3>Room notes</h3>
+        <p style="font-size:0.88rem; color:#e2e8f0;">${esc(room.notes)}</p>
+      </div>
+    `;
+    document.getElementById("inspClose").addEventListener("click", closeSheet);
+    inspectorPanelEl.scrollTop = 0;
+  }
+
+  function openSheet() {
+    inspectorPanelEl.classList.add("open");
+    backdropEl.classList.add("open");
+  }
+  function closeSheet() {
+    inspectorPanelEl.classList.remove("open");
+    backdropEl.classList.remove("open");
+  }
+
+  function setLevel(level, render = true) {
+    currentLevel = level;
+    document.querySelectorAll("#levelTabs .tab-btn").forEach((b) => {
+      const on = b.dataset.level === level;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (render) renderPlan();
+  }
+
+  // Events
+  document.querySelectorAll("#levelTabs .tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setLevel(btn.dataset.level));
+  });
+
+  document.querySelectorAll("#elevFilter .pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#elevFilter .pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      renderPlan();
+    });
+  });
+
+  searchInputEl.addEventListener("input", renderPlan);
+  finishFilterEl.addEventListener("change", renderPlan);
+  backdropEl.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeSheet(); });
+
+  // A link to a room (#room=2-229) opens it, also when the link changes on a page already open
+  window.addEventListener("hashchange", () => {
+    const key = decodeURIComponent((location.hash.match(/room=([^&]+)/) || [])[1] || "");
+    const room = ROOMS.find((r) => roomKey(r) === key);
+    if (room && key !== selectedRoomKey) selectRoom(room, { open: true });
+  });
+
+  // First load: open the room in the link (#room=2-229), otherwise show Vehicle Bay 102
+  const fromHash = decodeURIComponent((location.hash.match(/room=([^&]+)/) || [])[1] || "");
+  const startRoom = ROOMS.find((r) => roomKey(r) === fromHash) || ROOMS.find((r) => roomKey(r) === "1-102");
+  setLevel(startRoom.level, false);
+  selectRoom(startRoom, { open: !!fromHash && fromHash === roomKey(startRoom) });
+</script>
+</body>
+</html>
