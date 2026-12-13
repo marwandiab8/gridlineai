@@ -135,6 +135,11 @@ for (const vp of VIEWPORTS) {
   await page.click('.legend-item[data-code="EP-3"]');
   check(T("second legend click clears"), (await page.inputValue("#finishFilter")) === "ALL");
 
+  // Dock leveler pits: -386 mm on A154, not the 1,600-1,654 mm shelf line
+  await page.goto(url + "#room=1-128");
+  const dock = await page.textContent("#inspectorPanel");
+  check(T("Loading Dock 128 shows dock leveler pits at -386 mm"), dock.includes("-386 mm") && !/1,?6(00|54)/.test(dock));
+
   // Deep link
   await page.goto(url + "#room=2-229");
   check(T("link #room=2-229 opens Electrical 229"), (await page.textContent("#inspTitle")).includes("Room 229"));

@@ -54,6 +54,15 @@ for (const level of ["1", "2", "3"]) {
   check(`L${level} every room opens its details with the right code`, bad.length === 0, bad.join(" "));
 }
 
+// Dock leveler pits: -386 mm on A154 (rev 42 and rev 48), not the 1,600-1,654 mm shelf line from PC-074R1
+{
+  click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
+  click(d.querySelector('.room-tile[data-key="1-128"]'));
+  const text = d.getElementById("inspectorPanel").textContent;
+  check("Loading Dock 128 shows dock leveler pits at -386 mm", text.includes("-386 mm") && !/1,?6(00|54)/.test(text), text.match(/[^.]*-?\d[\d,]* ?mm[^.]*/g)?.join(" | "));
+  check("no 1,600 / 1,654 mm anywhere on the page", !/1,?654|1,600/.test(html));
+}
+
 // Search
 const search = d.getElementById("searchInput");
 const type = (v) => { search.value = v; search.dispatchEvent(new w.Event("input", { bubbles: true })); };
