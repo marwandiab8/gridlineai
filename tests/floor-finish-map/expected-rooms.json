@@ -5,23 +5,23 @@
  },
  "1-102": {
   "code": "EP-2",
-  "elevType": "flush"
+  "elevType": "local"
  },
  "1-102A": {
   "code": "EP-2",
-  "elevType": "flush"
+  "elevType": "local"
  },
  "1-102B": {
   "code": "EP-2",
-  "elevType": "flush"
+  "elevType": "local"
  },
  "1-116": {
   "code": "EP-1",
-  "elevType": "flush"
+  "elevType": "local"
  },
  "1-117": {
   "code": "EP-1",
-  "elevType": "flush"
+  "elevType": "local"
  },
  "1-118": {
   "code": "CS-1",
@@ -53,7 +53,7 @@
  },
  "1-107A": {
   "code": "MRM-1",
-  "elevType": "flush"
+  "elevType": "deep"
  },
  "1-108": {
   "code": "MRM-1",
@@ -79,11 +79,19 @@
   "code": "CPT",
   "elevType": "flush"
  },
+ "1-113.1": {
+  "code": "CPT",
+  "elevType": "flush"
+ },
  "1-114": {
   "code": "MRM-1",
   "elevType": "flush"
  },
  "1-119": {
+  "code": "MRM-1",
+  "elevType": "flush"
+ },
+ "1-119.1": {
   "code": "MRM-1",
   "elevType": "flush"
  },
@@ -299,7 +307,19 @@
   "code": "SRTC",
   "elevType": "deep"
  },
- "2-230–233": {
+ "2-230": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-231": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-232": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-233": {
   "code": "TL-05",
   "elevType": "slight"
  },
@@ -311,7 +331,19 @@
   "code": "MRM-1",
   "elevType": "flush"
  },
- "2-236–239": {
+ "2-236": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-237": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-238": {
+  "code": "TL-05",
+  "elevType": "slight"
+ },
+ "2-239": {
   "code": "TL-05",
   "elevType": "slight"
  },

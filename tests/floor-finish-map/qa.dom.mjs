@@ -131,10 +131,10 @@ click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
   check("key plan shown on Level 2", !kp.hidden);
   const areas = [...d.querySelectorAll("#kpFigure .kp-area")];
   const keys = areas.map((g) => g.dataset.key).sort();
-  const want = ["2-215", "2-215-A", "2-221", "2-222", "2-224", "2-230–233", "2-236–239"].sort();
-  check("key plan has the 7 -20 mm areas", JSON.stringify(keys) === JSON.stringify(want), keys.join(","));
+  const want = ["2-215", "2-215-A", "2-221", "2-222", "2-224", "2-230", "2-231", "2-232", "2-233", "2-236", "2-237", "2-238", "2-239"].sort();
+  check("key plan has the 13 -20 mm areas, one per shower stall", JSON.stringify(keys) === JSON.stringify(want), keys.join(","));
   const flagged = areas.filter((g) => g.classList.contains("check")).map((g) => g.dataset.key).sort();
-  check("key plan flags 215, 215-A, 222 and 224 as not confirmed", JSON.stringify(flagged) === JSON.stringify(["2-215", "2-215-A", "2-222", "2-224"]), flagged.join(","));
+  check("tile washrooms and showers are solid -20 mm, none flagged", flagged.length === 0, flagged.join(","));
   check("every flagged area shows a ?", areas.every((g) => g.classList.contains("check") === g.textContent.includes("?")));
   check("every -20 mm room on Level 2 is on the key plan", JSON.stringify(wantFor("2", "slight")) === JSON.stringify(want), wantFor("2", "slight").join(","));
   check("every area has a polygon with points", areas.every((g) => (g.querySelector("polygon").getAttribute("points") || "").split(" ").length >= 4));
@@ -148,10 +148,16 @@ click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
   }
   check("tapping each area opens its room with a key plan card", badOpen.length === 0, badOpen.join(" "));
   const items = [...d.querySelectorAll("#kpList .kp-item")];
-  check("key plan list has 7 entries, confirmed first", items.length === 7 && items.slice(0, 3).every((b) => b.classList.contains("ok")), items.map((b) => b.dataset.key).join(","));
+  check("key plan list has 13 entries, all confirmed", items.length === 13 && items.every((b) => b.classList.contains("ok")), items.map((b) => b.dataset.key).join(","));
+  check("narrow plans have one label per shower row", d.querySelectorAll("#kpFigure .kp-group").length === 2 && d.querySelectorAll("#kpFigure .kp-area .kp-label.kp-wide").length === 8);
   click(d.querySelector('#kpList .kp-item[data-key="2-215"]'));
   const t215 = d.getElementById("inspectorPanel").textContent;
-  check("215 says tile entry only and not on A152", t215.includes("Tile entry zone inside door D215 only") && t215.includes("Not confirmed") && t215.includes("A152 (issue 46) shows no 20 mm depression"), "");
+  check("215: tile entry only at -20 mm, tile type flagged", t215.includes("Tile entry zone inside door D215 only") && t215.includes("TOCS 4970") && !t215.includes("Not confirmed") && t215.includes("TL-02"), "");
+  for (const k of ["2-215-A", "2-222", "2-224"]) {
+    click(d.querySelector(`#kpList .kp-item[data-key="${k}"]`));
+    const t = d.getElementById("inspectorPanel").textContent;
+    check(`${k} tile washroom is -20 mm with no pour check`, t.includes("Pour 20 mm lower") && t.includes("Every tile-floored washroom is 20 mm lower") && !t.includes("Check before you pour"), "");
+  }
   click(d.querySelector('#kpList .kp-item[data-key="2-221"]'));
   const t221 = d.getElementById("inspectorPanel").textContent;
   check("221 says whole room, confirmed on A152 + A154", t221.includes("Whole room") && t221.includes("A152 + A154") && !t221.includes("Not confirmed."), "");
@@ -170,7 +176,16 @@ const elevOf = (k) => { const [lv] = k.split("-"); click(d.querySelector(`#level
 check("cooler shows -127 mm", elevOf("1-WIC-10").includes("-127 mm"));
 check("229 shows -75 mm / TOCS 4915", elevOf("2-229").includes("TOCS 4915"));
 check("Fitness 221 shows TOCS 4970", elevOf("2-221").includes("TOCS 4970"));
-check("Dock 128 shows pits, not a whole-room drop", elevOf("1-128").includes("Flush, dock leveler pits"));
+check("Dock 128 shows pits, not a whole-room drop", elevOf("1-128").includes("TOCS -5; dock leveler pits at -386 mm"));
+// Slab edge audit (A151, A152, A153, A154, A155)
+check("Level 1 rooms show the typical TOCS -5", ["1-104", "1-110", "1-112", "1-113.1", "1-119.1", "1-122"].every((k) => elevOf(k).includes("TOCS -5")));
+check("walk-off mats at 103 and 118 are -155", elevOf("1-103").includes("TOCS -155") && elevOf("1-118").includes("TOCS -155"));
+check("elevator pit 107A is -1525", elevOf("1-107A").includes("-1525 mm"));
+check("vehicle bay falls to -153, car wash to -105, bypass trench -55", elevOf("1-102").includes("-153") && elevOf("1-102").includes("-80") && elevOf("1-117").includes("-105") && elevOf("1-116").includes("-55"));
+check("Stair B 141 is TOCS 5000", elevOf("2-141").includes("TOCS 5000"));
+check("Level 3 rooms are TOCS 9085", ["3-142", "3-302", "3-303", "3-304", "3-305", "3-306", "3-307", "3-308"].every((k) => elevOf(k).includes("TOCS 9085")));
+check("no Level 1 room still says SOG or check slab level", !/Flush \(SOG\)|check slab level/.test(html));
+check("walk-off rooms no longer ask for the recess depth", !/gives the recess depth/.test(html));
 
 // Bottom sheet on narrow screens
 const w2 = load();

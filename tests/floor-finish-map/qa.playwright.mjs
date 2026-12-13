@@ -147,7 +147,7 @@ for (const vp of VIEWPORTS) {
   check(T("key plan labels readable (10-20px)"), fontPx >= 10 && fontPx <= 20, `${fontPx}px`);
   const areaKeys = await page.$$eval("#kpFigure .kp-area", (gs) => gs.map((g) => g.dataset.key));
   const tooSmall = await page.$$eval("#kpFigure .kp-area polygon", (ps) => ps.filter((p) => { const r = p.getBoundingClientRect(); return r.width < 4 || r.height < 4; }).length);
-  check(T("every key plan area is visible"), areaKeys.length === 7 && tooSmall === 0, `${areaKeys.length} areas, ${tooSmall} too small`);
+  check(T("every key plan area is visible"), areaKeys.length === 13 && tooSmall === 0, `${areaKeys.length} areas, ${tooSmall} too small`);
   // The bottom sheet slides away in 0.22 s; wait it out so the next tap reaches the plan
   const closeSheet = async () => { if (vp.sheet) { await page.click("#inspClose"); await page.waitForTimeout(350); } };
   bad = [];
@@ -162,7 +162,10 @@ for (const vp of VIEWPORTS) {
   }
   check(T("tapping each key plan area opens its room"), bad.length === 0, bad.join(" "));
   await page.click('#kpList .kp-item[data-key="2-215"]');
-  check(T("key plan list opens 215 with its not-confirmed note"), (await page.textContent("#inspTitle")).includes("Room 215 ") && (await page.textContent("#inspectorPanel")).includes("Not confirmed"));
+  check(T("key plan list opens 215 at the tile entry, -20 mm"), (await page.textContent("#inspTitle")).includes("Room 215 ") && (await page.textContent("#inspectorPanel")).includes("TOCS 4970"));
+  const visLabels = await page.$$eval("#kpFigure .kp-label", (ts) => ts.filter((t) => { for (let e = t; e && e.tagName !== "svg"; e = e.parentElement) if (getComputedStyle(e).display === "none") return false; return true; }).map((t) => t.textContent.trim()));
+  const stallNums = ["230", "231", "232", "233", "236", "237", "238", "239"];
+  check(T("shower labels fit the plan width"), vp.width < 500 ? visLabels.includes("230–233") && visLabels.includes("236–239") && !stallNums.some((n) => visLabels.includes(n)) : stallNums.every((n) => visLabels.includes(n)) && !visLabels.includes("230–233"), visLabels.join(","));
   await closeSheet();
   await page.click('#levelTabs .tab-btn[data-level="1"]');
   check(T("tab click hides the switch note and the key plan"), !(await page.isVisible("#levelNotice")) && !(await page.isVisible("#keyPlan")));
