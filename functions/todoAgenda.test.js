@@ -122,3 +122,33 @@ test("a long list stays under Twilio's limit and says how many more", () => {
   assert.ok(reply.ids.length < 80 && reply.ids.length > 20);
   assert.match(reply.text, new RegExp(`\\+${80 - reply.ids.length} more`));
 });
+
+test("add commands as a phone call's speech hears them", () => {
+  assert.equal(a.extractTodoAddBody("To do, order rebar chairs by Friday."), "order rebar chairs by Friday");
+  assert.equal(a.extractTodoAddBody("to-do order rebar chairs"), "order rebar chairs");
+  assert.equal(a.extractTodoAddBody("Hey Gridline, add a to-do to order rebar chairs tomorrow."), "order rebar chairs tomorrow");
+  assert.equal(a.extractTodoAddBody("Add a new to do: call Ali about the pour"), "call Ali about the pour");
+  assert.equal(a.extractTodoAddBody("Add order rebar chairs to my to-do list."), "order rebar chairs");
+  assert.equal(a.extractTodoAddBody("Put on my to do list call the inspector Monday"), "call the inspector Monday");
+  assert.equal(a.extractTodoAddBody("Remind me to call Ali tomorrow at 9 am."), "call Ali tomorrow at 9 am");
+  assert.equal(a.extractTodoAddBody("todo"), "");
+  assert.equal(a.extractTodoAddBody("Today we poured the slab"), null);
+  assert.equal(a.extractTodoAddBody("Todos today"), null);
+  const spoken = a.parseTodoQuickCapture("order rebar chairs by Friday.", NOW);
+  assert.equal(spoken.taskText, "order rebar chairs");
+  assert.equal(spoken.dueDateKey, "2026-12-18");
+  assert.equal(a.parseTodoQuickCapture("call the supplier.", NOW).taskText, "call the supplier");
+});
+
+test("numbers as speech hears them", () => {
+  assert.deepEqual(a.parseTodoNumberAction("Done two."), { action: "completed", numbers: [2] });
+  assert.deepEqual(a.parseTodoNumberAction("Done to."), { action: "completed", numbers: [2] });
+  assert.deepEqual(a.parseTodoNumberAction("close the second one"), { action: "completed", numbers: [2] });
+  assert.deepEqual(a.parseTodoNumberAction("Done number four"), { action: "completed", numbers: [4] });
+});
+
+test("a list read out on a call uses whole day names", () => {
+  const reply = a.formatTodoAgendaReply(TODOS, { kind: "day", key: "2026-12-18" }, NOW, { voice: true });
+  assert.match(reply.text, /^To-dos for Friday, December 18 \(1\):/);
+  assert.match(reply.text, /Say "done 2" to close one\.$/);
+});

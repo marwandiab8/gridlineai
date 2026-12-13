@@ -789,3 +789,14 @@ test("numbered to-do replies bypass a pending todo draft", () => {
   assert.equal(shouldBypassPendingTodo("done 2", "done 2"), true);
   assert.equal(shouldBypassPendingTodo("todos today", "todos today"), true);
 });
+
+test("spoken add commands make a to-do, not a log or a list", () => {
+  assert.equal(parseHomeTodoCommand("To do, order rebar chairs by Friday.").rawText, "order rebar chairs by Friday");
+  assert.equal(parseHomeTodoCommand("Add a to-do to call Ali tomorrow").rawText, "call Ali tomorrow");
+  assert.equal(parseHomeTodoCommand("Remind me to call Ali tomorrow.").rawText, "call Ali tomorrow");
+  assert.equal(parseTodoListRequest("To do, order rebar chairs by Friday."), null);
+  assert.equal(parseTodoListRequest("Add a to-do to call Ali tomorrow"), null);
+  assert.equal(parseHomeTodoCommand("To-do list for today"), null);
+  assert.ok(parseTodoListRequest("To-do list for today"));
+  assert.match(parseHomeTodoCommand("add todo").error, /todo order rebar chairs by Friday/);
+});

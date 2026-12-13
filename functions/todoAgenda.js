@@ -119,15 +119,26 @@ function todoDueKey(todo) {
   return due ? torontoDateKey(due) : "";
 }
 
-/** "today", "tomorrow", "yesterday", "Fri Dec 18", or "Fri Dec 18, 2027" in another year. */
-function formatDayLabel(key, todayKey) {
+const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_LONG = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/**
+ * "today", "tomorrow", "yesterday", "Fri Dec 18", or "Fri Dec 18, 2027" in another year.
+ * With long (for a spoken reply): "Friday, December 18".
+ */
+function formatDayLabel(key, todayKey, long = false) {
   if (!isDateKey(key)) return "";
   const diff = daysBetweenKeys(todayKey, key);
   if (diff === 0) return "today";
   if (diff === 1) return "tomorrow";
   if (diff === -1) return "yesterday";
   const [year, month, day] = key.split("-").map(Number);
-  const base = `${WEEKDAY_SHORT[weekdayOfKey(key)]} ${MONTH_SHORT[month - 1]} ${day}`;
+  const base = long
+    ? `${WEEKDAY_LONG[weekdayOfKey(key)]}, ${MONTH_LONG[month - 1]} ${day}`
+    : `${WEEKDAY_SHORT[weekdayOfKey(key)]} ${MONTH_SHORT[month - 1]} ${day}`;
   return String(year) === todayKey.slice(0, 4) ? base : `${base}, ${year}`;
 }
 
@@ -249,6 +260,38 @@ function normalizeTodoWords(text) {
     .trim();
 }
 
+/** Words a speaker may put before the command: "Hey Gridline, okay, to-do ...". */
+const LEADING_FILLER = /^(?:(?:hey|hi|hello|ok(?:ay)?|so|um+|uh+|please|gridline(?:\s*ai)?|alright|all right)\b[\s,.!:-]*)+/i;
+const TODO_WORD = "(?:xxx|todo|to[\\s-]do)";
+
+/**
+ * The task in an add command, typed or spoken, or null when the text is not one:
+ *   "todo order rebar chairs by Friday", "To do, order rebar chairs by Friday."  (a phone call's speech)
+ *   "Add a to-do to order rebar chairs", "create todo ...", "new to-do: ..."
+ *   "Add order rebar chairs to my to-do list", "Put on my to-do list: ..."
+ *   "Remind me to call Ali tomorrow"
+ * Returns "" for a bare "todo" (an add command with no task).
+ */
+function extractTodoAddBody(text) {
+  const raw = String(text || "").replace(/\s+/g, " ").trim().replace(LEADING_FILLER, "");
+  if (!raw) return null;
+  const patterns = [
+    new RegExp(`^${TODO_WORD}(?![a-z])[\\s:,.-]*([\\s\\S]*)$`, "i"),
+    new RegExp(
+      `^(?:add|create|new|make|set|put)\\s+(?:(?:a|an|new|one|another)\\s+)*${TODO_WORD}(?:\\s+item)?(?![a-z])[\\s:,.-]*(?:(?:to|for|that|saying|says)\\s+)?([\\s\\S]*)$`,
+      "i"
+    ),
+    new RegExp(`^(?:add|put)\\s+(?:on|to)\\s+(?:my\\s+|the\\s+)?${TODO_WORD}s?(?:\\s+list)?[\\s:,.-]*([\\s\\S]*)$`, "i"),
+    new RegExp(`^(?:add|put)\\s+([\\s\\S]+?)\\s+(?:on|to)\\s+(?:my\\s+|the\\s+)?${TODO_WORD}s?(?:\\s+list)?[.!]?$`, "i"),
+    /^remind\s+me\s+to\s+([\s\S]+)$/i,
+  ];
+  for (const re of patterns) {
+    const m = raw.match(re);
+    if (m) return String(m[1] || "").replace(/[\s.!]+$/g, "").trim();
+  }
+  return null;
+}
+
 const PRIORITY_WORDS = [
   [/\b(?:urgent|asap|high\s+priority|top\s+priority)\b/i, "p1"],
   [/\b(?:medium\s+priority)\b/i, "p2"],
@@ -316,7 +359,7 @@ function parseTodoQuickCapture(text, now = new Date()) {
   const taskText = body
     .replace(/\s+/g, " ")
     .replace(/\s+([,.;!?])/g, "$1")
-    .replace(/^[\s,:;.\-]+|[\s,:;\-]+$/g, "")
+    .replace(/^[\s,:;.\-]+|[\s,:;.!\-]+$/g, "")
     .replace(/\b(?:by|on|due|before|until)$/i, "")
     .trim()
     .slice(0, 500);
@@ -385,8 +428,22 @@ function isOnlyListWords(text) {
  * "done 2", "2 done", "close 2 and 4", "mark 3 done", "start 1", "reopen 2", "close todo 2" →
  * { action: "completed" | "inprogress" | "open", numbers: [2] }, or null.
  */
+const NUMBER_WORDS = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+  eighteen: 18, nineteen: 19, twenty: 20, first: 1, second: 2, third: 3, fourth: 4, fifth: 5,
+  // Speech often hears "two" as "to"/"too" and "four" as "for" after "done".
+  to: 2, too: 2, for: 4,
+};
+
 function parseTodoNumberAction(text) {
-  const raw = normalizeTodoWords(text).toLowerCase().replace(/[.!]+$/g, "").trim();
+  const raw = normalizeTodoWords(text)
+    .toLowerCase()
+    .replace(/[.!]+$/g, "")
+    .replace(/^(?:number|item)\s+/, "")
+    .replace(/\b(?:the\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|first|second|third|fourth|fifth)(?:\s+one)?\b/g, (w, word) => String(NUMBER_WORDS[word]))
+    .replace(/^(done|close|complete|finish|start|reopen)\s+(to|too|for)$/, (w, verb, word) => `${verb} ${NUMBER_WORDS[word]}`)
+    .trim();
   const numbers = "#?(\\d{1,2})((?:\\s*(?:,|and|&)\\s*#?\\d{1,2})*)";
   const verbs = {
     completed: "done|complete|completed|close|closed|finish|finished|check|tick|cross\\s+off|did",
@@ -456,11 +513,11 @@ function selectAgendaTodos(todos, when, now = new Date()) {
   return picked.sort(compareAgendaItems);
 }
 
-function itemLine(number, todo, todayKey, { showDate }) {
+function itemLine(number, todo, todayKey, { showDate, voice = false }) {
   const parts = [String(todo.taskText || "").trim() || "(no text)"];
   const extras = [];
   const due = todoDueKey(todo);
-  if (showDate && due) extras.push(`due ${formatDayLabel(due, todayKey)}`);
+  if (showDate && due) extras.push(`due ${formatDayLabel(due, todayKey, voice)}`);
   const priority = String(todo.priority || "").toUpperCase();
   if (priority === "P1" || priority === "P2") extras.push(priority);
   if (String(todo.status || "").toLowerCase() === "inprogress") extras.push("started");
@@ -485,15 +542,17 @@ const SECTION_ORDER = ["Overdue", "Today", "Tomorrow", "Later", "No date"];
  * The whole list is grouped Overdue / Today / Tomorrow / Later / No date; a week is grouped by day;
  * a single day lists that day (and, for today, what is overdue).
  */
-function formatTodoAgendaReply(todos, when = { kind: "all" }, now = new Date()) {
+function formatTodoAgendaReply(todos, when = { kind: "all" }, now = new Date(), { voice = false } = {}) {
   const todayKey = torontoDateKey(now);
   const items = selectAgendaTodos(todos, when, now);
   const totalOpen = (Array.isArray(todos) ? todos : []).filter(isOpenTodo).length;
 
   let title;
   if (when.kind === "overdue") title = "Overdue to-dos";
-  else if (when.kind === "day") title = `To-dos for ${formatDayLabel(when.key, todayKey)}`;
-  else if (when.kind === "week") title = `To-dos ${formatDayLabel(when.fromKey, todayKey)} to ${formatDayLabel(when.toKey, todayKey)}`;
+  else if (when.kind === "day") title = `To-dos for ${formatDayLabel(when.key, todayKey, voice)}`;
+  else if (when.kind === "week") {
+    title = `To-dos ${formatDayLabel(when.fromKey, todayKey, voice)} to ${formatDayLabel(when.toKey, todayKey, voice)}`;
+  }
   else title = "Your open to-dos";
 
   if (!items.length) {
@@ -509,9 +568,9 @@ function formatTodoAgendaReply(todos, when = { kind: "all" }, now = new Date()) 
     let heading;
     if (when.kind === "week") {
       const due = todoDueKey(todo);
-      heading = due < todayKey ? "Overdue" : capitalize(formatDayLabel(due, todayKey));
+      heading = due < todayKey ? "Overdue" : capitalize(formatDayLabel(due, todayKey, voice));
     } else if (when.kind === "day") {
-      heading = todoDueKey(todo) < todayKey ? "Overdue" : capitalize(formatDayLabel(when.key, todayKey));
+      heading = todoDueKey(todo) < todayKey ? "Overdue" : capitalize(formatDayLabel(when.key, todayKey, voice));
     } else if (when.kind === "overdue") {
       heading = "";
     } else {
@@ -538,7 +597,7 @@ function formatTodoAgendaReply(todos, when = { kind: "all" }, now = new Date()) 
     for (const todo of groups.get(heading)) ordered.push({ heading: useHeadings ? heading : "", todo });
   }
 
-  const footer = `\nReply "done 2" to close one.`;
+  const footer = voice ? `\nSay "done 2" to close one.` : `\nReply "done 2" to close one.`;
   const moreLine = (count) => `\n+${count} more. Ask for "todos today" or "overdue todos".`;
   let text = `${title} (${items.length}):`;
   const ids = [];
@@ -547,7 +606,7 @@ function formatTodoAgendaReply(todos, when = { kind: "all" }, now = new Date()) 
     const showDate = heading === "Overdue" || heading === "Later" || when.kind === "overdue";
     let chunk = "";
     if (heading && heading !== lastHeading) chunk += `\n\n${heading}:`;
-    chunk += `\n${itemLine(ids.length + 1, todo, todayKey, { showDate })}`;
+    chunk += `\n${itemLine(ids.length + 1, todo, todayKey, { showDate, voice })}`;
     const remainingAfter = items.length - ids.length - 1;
     const tail = remainingAfter > 0 ? moreLine(remainingAfter) : "";
     if (`${text}${chunk}${tail}${footer}`.length > MAX_LIST_CHARS) break;
@@ -573,6 +632,7 @@ module.exports = {
   formatDayLabel,
   findDayPhrase,
   normalizeTodoWords,
+  extractTodoAddBody,
   parseTodoQuickCapture,
   parseTodoAgendaWhen,
   isOnlyListWords,

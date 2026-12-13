@@ -1211,15 +1211,16 @@ function parseProjectNotesUpdateCommand(text) {
 function parseHomeTodoCommand(text) {
   const raw = String(text || "").trim();
   if (!raw) return null;
-  const match = raw.match(/^(?:xxx|todo|add\s+todo|create\s+todo)\b[\s:,-]*([\s\S]*)$/i);
-  if (!match) return null;
-  const body = String(match[1] || "").replace(/\s+/g, " ").trim();
+  // Typed or spoken: "todo ...", "To do, ..." (a call's speech), "add a to-do to ...", "remind me to ...".
+  const extracted = todoAgenda.extractTodoAddBody(raw);
+  if (extracted == null) return null;
+  const body = String(extracted).replace(/\s+/g, " ").trim();
   if (/^report\b/i.test(body)) return null;
   // "todo list", "todo today", "todos": a list request (parseTodoListRequest), not a new to-do.
   if (body && todoAgenda.isOnlyListWords(body)) return null;
   if (!body) {
     return {
-      error: 'After "xxx", add the task text. Example: xxx fix the garage door by next week',
+      error: 'Say or text "todo" and the task, for example: todo order rebar chairs by Friday',
     };
   }
   let dueWindow = null;
@@ -2456,26 +2457,41 @@ async function createQuickTodo({
   return { todoId, capture, duplicate: null };
 }
 
-/** "Saved: call Ali about the rebar. Due Fri Dec 18 at 3:00 PM, P1, @site." */
-function formatQuickTodoReply({ capture, duplicate }, now = new Date()) {
+/** True for a live phone call, where the reply is read out rather than texted. */
+function isLiveVoiceChannel(channel) {
+  return String(channel || "").trim().toLowerCase() === "voice_live";
+}
+
+/**
+ * The confirmation of a saved to-do.
+ *   Text:  "Saved to-do: call Ali about the rebar (due Fri Dec 18 at 3:00 PM, P1, @site)."
+ *   Call:  "Added to your to-dos: call Ali about the rebar, due Friday, December 18 at 3:00 PM, priority 1."
+ */
+function formatQuickTodoReply({ capture, duplicate }, now = new Date(), channel = "") {
+  const voice = isLiveVoiceChannel(channel);
   if (duplicate) {
-    return truncateSms(`Already on your list: ${String(duplicate.taskText || "").trim()}. Text "todos" to see them all.`);
+    const text = String(duplicate.taskText || "").trim();
+    return truncateSms(voice ? `That one is already on your to-do list: ${text}.` : `Already on your list: ${text}. Text "todos" to see them all.`);
   }
   const todayKey = todoAgenda.torontoDateKey(now);
-  const details = [];
+  let dueText = "";
   if (capture.dueDateKey) {
     const due = new Date(capture.dueBy);
     const time = due.toLocaleTimeString("en-US", { timeZone: todoAgenda.TIME_ZONE, hour: "numeric", minute: "2-digit" });
-    const label = todoAgenda.formatDayLabel(capture.dueDateKey, todayKey);
-    details.push(`due ${label}${time === "5:00 PM" ? "" : ` at ${time}`}`);
-  } else {
-    details.push("no due date");
+    const label = todoAgenda.formatDayLabel(capture.dueDateKey, todayKey, voice);
+    dueText = `due ${label}${time === "5:00 PM" ? "" : ` at ${time}`}`;
   }
+  if (voice) {
+    const parts = [`Added to your to-dos: ${capture.taskText}`];
+    parts.push(dueText || "with no due date");
+    if (capture.priority) parts.push(`priority ${String(capture.priority).slice(1)}`);
+    return truncateSms(`${parts.join(", ")}.`);
+  }
+  const details = [dueText || "no due date"];
   if (capture.priority) details.push(String(capture.priority).toUpperCase());
   if (capture.tags && capture.tags.length) details.push(capture.tags.map((tag) => `@${tag}`).join(" "));
-  return truncateSms(
-    `Saved to-do: ${capture.taskText} (${details.join(", ")}). Add "by Friday", "p1" or "@tag" in the same text next time to set them.`
-  );
+  const tip = capture.dueDateKey ? "" : ' Add "by Friday" in the same text to give it a date.';
+  return truncateSms(`Saved to-do: ${capture.taskText} (${details.join(", ")}).${tip}`);
 }
 
 async function loadTodoListForPhone(db, phoneE164, request) {
@@ -4550,7 +4566,9 @@ async function buildReply({
     }
     const todos = await loadTodoListForPhone(db, phoneE164, todoListRequest);
     if (todoListRequest.status === "active" || todoListRequest.status === "open") {
-      const agenda = todoAgenda.formatTodoAgendaReply(todos, todoListRequest.when || { kind: "all" });
+      const agenda = todoAgenda.formatTodoAgendaReply(todos, todoListRequest.when || { kind: "all" }, new Date(), {
+        voice: isLiveVoiceChannel(channel),
+      });
       await saveLastTodoList(db, phoneE164, agenda.ids);
       return {
         replyText: agenda.text,
@@ -4621,7 +4639,7 @@ async function buildReply({
       sourceText: trimmedBody,
     });
     return {
-      replyText: formatQuickTodoReply(quick),
+      replyText: formatQuickTodoReply(quick, new Date(), channel),
       outboundMeta: withRoutingDecision(
         {
           ...outboundMeta,
@@ -5878,7 +5896,7 @@ async function buildReply({
         source: "sms_todo_ai",
       });
       return {
-        replyText: formatQuickTodoReply(quick),
+        replyText: formatQuickTodoReply(quick, new Date(), channel),
         outboundMeta: {
           ...withRoutingDecision(outboundMeta, plannerDecision),
           command: quick.duplicate ? "todo_duplicate" : "todo_created",
