@@ -114,19 +114,59 @@ for (const vp of VIEWPORTS) {
   await page.selectOption("#finishFilter", "ALL");
   check(T("finish filter matches the schedule for every finish"), bad.length === 0, bad.join(" "));
 
-  // Elevation pills
+  // Elevation pills: a pill with nothing on this level moves to the first level that has some, and says so
+  const elevHit = (v, ev) => v.elevType === ev || (ev === "slight" && v.in20 === true);
+  const wantFor = (level, ev) => Object.entries(expected).filter(([k, v]) => k.startsWith(level + "-") && elevHit(v, ev)).map(([k]) => k).sort();
+  const activeLevel = () => page.$eval("#levelTabs .tab-btn.active", (b) => b.dataset.level);
+  const noticeText = () => page.$eval("#levelNotice", (n) => (n.hidden ? "" : n.textContent));
   bad = [];
   for (const level of ["1", "2", "3"]) {
-    await page.click(`#levelTabs .tab-btn[data-level="${level}"]`);
     for (const ev of ["flush", "slight", "local", "deep"]) {
+      await page.click(`#levelTabs .tab-btn[data-level="${level}"]`);
       await page.click(`#elevFilter .pill[data-elev="${ev}"]`);
+      const to = wantFor(level, ev).length ? level : ["1", "2", "3"].find((l) => wantFor(l, ev).length);
+      if ((await activeLevel()) !== to) bad.push(`L${level} ${ev} level`);
       const keys = await page.$$eval(".room-tile:not(.dimmed)", (ts) => ts.map((t) => t.dataset.key));
-      const want = Object.entries(expected).filter(([k, v]) => k.startsWith(level + "-") && v.elevType === ev).map(([k]) => k).sort();
-      if (JSON.stringify(keys.sort()) !== JSON.stringify(want)) bad.push(`L${level} ${ev}`);
+      if (JSON.stringify(keys.sort()) !== JSON.stringify(wantFor(to, ev))) bad.push(`L${level} ${ev} rooms`);
+      if ((to !== level) !== (await noticeText()).includes(`switched to Level ${to}`)) bad.push(`L${level} ${ev} notice`);
+      await page.click('#elevFilter .pill[data-elev="ALL"]');
     }
   }
+  check(T("elevation filter matches for every option, switching level when empty"), bad.length === 0, bad.join(" "));
+
+  // -20 mm from the default Level 1 tab: switches to Level 2, says so, and the key plan is on screen
+  await page.goto(url);
+  await page.click('#elevFilter .pill[data-elev="slight"]');
+  check(T("-20 mm on Level 1 switches to Level 2"), (await activeLevel()) === "2");
+  check(T("-20 mm switch note is visible"), (await page.isVisible("#levelNotice")) && (await noticeText()).includes("switched to Level 2"));
+  check(T("key plan visible on Level 2"), await page.isVisible("#keyPlan svg"));
+  const kpBox = await page.$eval("#kpFigure svg", (s) => { const r = s.getBoundingClientRect(); return { w: r.width, h: r.height, right: r.right }; });
+  check(T("key plan fits the screen width"), kpBox.w > 250 && kpBox.right <= vp.width + 0.5, JSON.stringify(kpBox));
+  check(T("no sideways scroll with the key plan"), (await overflow()) <= 0, `overflow ${await overflow()}px`);
+  const fontPx = await page.$eval("#kpFigure .kp-label", (t) => t.getBoundingClientRect().height);
+  check(T("key plan labels readable (10-20px)"), fontPx >= 10 && fontPx <= 20, `${fontPx}px`);
+  const areaKeys = await page.$$eval("#kpFigure .kp-area", (gs) => gs.map((g) => g.dataset.key));
+  const tooSmall = await page.$$eval("#kpFigure .kp-area polygon", (ps) => ps.filter((p) => { const r = p.getBoundingClientRect(); return r.width < 4 || r.height < 4; }).length);
+  check(T("every key plan area is visible"), areaKeys.length === 7 && tooSmall === 0, `${areaKeys.length} areas, ${tooSmall} too small`);
+  // The bottom sheet slides away in 0.22 s; wait it out so the next tap reaches the plan
+  const closeSheet = async () => { if (vp.sheet) { await page.click("#inspClose"); await page.waitForTimeout(350); } };
+  bad = [];
+  for (const key of areaKeys) {
+    await page.$eval(`#kpFigure .kp-area[data-key="${key}"]`, (g) => g.scrollIntoView({ block: "center" }));
+    const hitsArea = await page.$eval(`#kpFigure .kp-area[data-key="${key}"] polygon`, (p) => { const r = p.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".kp-area")?.dataset.key; });
+    if (hitsArea !== key) bad.push(`${key} covered by ${hitsArea}`);
+    await page.click(`#kpFigure .kp-area[data-key="${key}"] polygon`, { force: true });
+    if (!(await page.textContent("#inspTitle")).includes(`Room ${key.slice(2)} `)) bad.push(key);
+    if (vp.sheet && !(await page.$eval("#inspectorPanel", (e) => e.classList.contains("open")))) bad.push(`${key} sheet closed`);
+    await closeSheet();
+  }
+  check(T("tapping each key plan area opens its room"), bad.length === 0, bad.join(" "));
+  await page.click('#kpList .kp-item[data-key="2-215"]');
+  check(T("key plan list opens 215 with its not-confirmed note"), (await page.textContent("#inspTitle")).includes("Room 215 ") && (await page.textContent("#inspectorPanel")).includes("Not confirmed"));
+  await closeSheet();
+  await page.click('#levelTabs .tab-btn[data-level="1"]');
+  check(T("tab click hides the switch note and the key plan"), !(await page.isVisible("#levelNotice")) && !(await page.isVisible("#keyPlan")));
   await page.click('#elevFilter .pill[data-elev="ALL"]');
-  check(T("elevation filter matches for every option"), bad.length === 0, bad.join(" "));
 
   // Legend click toggles the filter
   await page.click('#levelTabs .tab-btn[data-level="1"]');

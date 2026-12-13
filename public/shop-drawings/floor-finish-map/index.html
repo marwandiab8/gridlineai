@@ -341,6 +341,78 @@
       padding-top: 10px;
     }
 
+    /* Note shown when an elevation pill moved the map to another level */
+    .level-notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+    .level-notice[hidden] { display: none; }
+
+    /* Level 2 key plan, traced from A152 and A154 */
+    .keyplan {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .keyplan[hidden] { display: none; }
+    .kp-head h2 { margin: 0; font-size: 1rem; color: var(--text); }
+    .kp-sub { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .kp-figure { width: 100%; max-width: 680px; margin: 0 auto; }
+    .kp-figure svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .kp-floor { fill: #1f2d44; }
+    .kp-roof { fill: none; stroke: #475569; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+    .kp-base { fill: none; stroke: #94a3b8; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .kp-grid { stroke: #334155; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+    .kp-gridlabel { fill: #64748b; font-size: var(--kp-gfs, 30px); text-anchor: middle; dominant-baseline: middle; }
+    .kp-context { fill: #64748b; font-size: var(--kp-cfs, 26px); font-style: italic; text-anchor: middle; }
+    .kp-narrow .kp-wide { display: none; }
+    .kp-area { cursor: pointer; outline: none; }
+    .kp-area polygon { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .kp-area.ok polygon { fill: rgba(245, 158, 11, 0.6); stroke: #fbbf24; }
+    .kp-area.check polygon { fill: url(#kpHatch); stroke: #fbbf24; stroke-dasharray: 5 3; }
+    .kp-area .kp-leader { stroke: #fbbf24; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .kp-area .kp-label { fill: #fff7ed; font-size: var(--kp-fs, 40px); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #0f172a; stroke-width: calc(var(--kp-fs, 40px) / 4); stroke-linejoin: round; }
+    .kp-area .kp-qmark { fill: #fbbf24; }
+    .kp-area:hover polygon, .kp-area:focus-visible polygon { stroke: #ffffff; stroke-width: 2.5; }
+    .kp-area.selected polygon { stroke: #ffffff; stroke-width: 3; }
+    .kp-area.selected .kp-label { fill: #ffffff; }
+    .kp-area.dimmed { opacity: 0.3; }
+    .kp-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: #cbd5e1; }
+    .kp-key span { display: inline-flex; align-items: center; gap: 6px; }
+    .kp-sw { display: inline-block; width: 16px; height: 12px; border-radius: 2px; }
+    .kp-sw.ok { background: rgba(245, 158, 11, 0.6); border: 1px solid #fbbf24; }
+    .kp-sw.check { border: 1px dashed #fbbf24; background: repeating-linear-gradient(45deg, rgba(245, 158, 11, 0.55) 0 2px, transparent 2px 5px); }
+    .kp-sw.floor { background: #1f2d44; border: 1px solid #94a3b8; }
+    .kp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    @media (min-width: 760px) { .kp-list { grid-template-columns: 1fr 1fr; } }
+    .kp-item {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid #fbbf24;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .kp-item.check { border-left-style: dashed; }
+    .kp-item.selected { border-color: #ffffff; }
+    .kp-item strong { font-size: 0.88rem; }
+    .kp-item .kp-ext { display: block; font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
+    .kp-item .kp-src { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .kp-item .kp-flag { color: #fcd34d; font-weight: 700; }
+
     /* Inspector */
     .inspector {
       background: var(--panel);
@@ -507,7 +579,21 @@
 
 <div class="main-layout">
   <main class="plan-area">
+    <div class="level-notice" id="levelNotice" role="status" aria-live="polite" hidden></div>
     <div class="level-banner" id="levelBanner"></div>
+    <section class="keyplan" id="keyPlan" aria-labelledby="kpTitle" hidden>
+      <div class="kp-head">
+        <h2 id="kpTitle">Level 2 key plan: where the floor is 20 mm lower</h2>
+        <p class="kp-sub">Traced from A152 (west) and A154 (east), issue 46, Jul 15 2026. Grids 9 to 1 as drawn, west on the left; Level 2 west of grid 9 has no -20 mm areas. Tap an area to open the room.</p>
+      </div>
+      <div class="kp-figure" id="kpFigure"></div>
+      <div class="kp-key" aria-hidden="true">
+        <span><i class="kp-sw ok"></i>-20 mm, labelled on A152/A154 (TOCS 4970)</span>
+        <span><i class="kp-sw check"></i>? = not confirmed, check before the pour</span>
+        <span><i class="kp-sw floor"></i>Level 2 floor</span>
+      </div>
+      <ul class="kp-list" id="kpList"></ul>
+    </section>
     <div class="result-count" id="resultCount" aria-live="polite"></div>
     <div class="compass" aria-hidden="true"><span>◀ West</span><span class="line"></span><span>East ▶</span></div>
     <div class="wings-grid" id="wingsContainer"></div>
@@ -517,7 +603,7 @@
       <div class="legend-note"><strong style="color:var(--warn)">!</strong> = something on this room couldn't be confirmed from the drawings. Open the room to see what to check.</div>
     </div>
     <div class="sources">
-      Checked Dec 13, 2026 against A053 Room Finish Schedule (rev 30, Oct 10 2025), A855 Floor Finish Plans (rev 24 IFC), A152 and A154 Slab Edge Plans, PC-074R1, RFI #115R1, #335 and #336. Wing grouping follows the original map. Always confirm against the current drawings before a pour.
+      Checked Dec 13, 2026 against A053 Room Finish Schedule (rev 30, Oct 10 2025), A855 Floor Finish Plans (rev 24 IFC), A152 and A154 Slab Edge Plans (issue 46, Jul 15 2026; the Level 2 key plan is traced from them, with room walls from A106 and A108, issue 49), PC-074R1, RFI #115R1, #335 and #336. Wing grouping follows the original map. Always confirm against the current drawings before a pour.
     </div>
   </main>
 
@@ -736,25 +822,25 @@
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "213", name: "Servery", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "214", name: "Corridor 2B", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1); flush transition to Fitness Room 221 (8/A855)." },
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "214A", name: "Stair C", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
-    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215", name: "Prayer Room", code: "CPT", elevType: "local", elevText: "Flush; -20 mm at tile entry (TOCS 4970)", notes: "CPT-1A carpet tile main area; TL-02 porcelain tile entry zone needs a 20 mm topping depression.", check: "A154 only covers the east side. A152 (west Level 2) shows a TOCS 4970 area but its text doesn't tie it to this room. Confirm the tile entry recess on A152 before the topping pour." },
-    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215-A", name: "Ablutions", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile.", check: "The -20 mm (TOCS 4970) tile depression is confirmed on A154 for the east tile rooms. For Ablutions on the west side, A152 shows a TOCS 4970 area but I couldn't tie it to this room from the text. Confirm on A152." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215", name: "Prayer Room", code: "CPT", elevType: "local", in20: true, elevText: "Flush; -20 mm at the tile entry only (not shown on A152)", notes: "CPT-1A carpet tile in the prayer area, which stays flush. The tile entry zone inside door D215 (about 2.0 × 1.5 m, on the key plan) needs a 20 mm topping depression if it gets the tile depression like the other tile rooms.", check: "A152 (issue 46) shows no 20 mm depression and no TOCS 4970 at this room, only a floor drain in the ablutions next door. Its one TOCS 4970 is the Fitness Room. The tile zone on the key plan comes from A855 (tile) and A106 (walls). A053 lists TL-02 for this room, A855 labels the zone TL-05. Confirm with the architect whether the entry is depressed before the topping pour." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "215-A", name: "Ablutions", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile across the whole room (about 2.0 × 1.2 m, 2.3 m²).", check: "A152 (issue 46) shows no 20 mm depression and no TOCS 4970 here, only a floor drain. Its one TOCS 4970 is the Fitness Room. A855 shows TL-05 tile across the room and A106 gives the walls, which is how the key plan places it. Confirm the -20 mm with the architect before the topping pour." },
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "216", name: "W/C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) with coved base." },
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "217", name: "Quiet Room", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over self-leveling underlayment." },
     { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "220", name: "FM Office", code: "CPT", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CPT-1A carpet tile over self-leveling underlayment." },
-    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "221", name: "Fitness Room", code: "RSF-1", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "Keep topping 20 mm lower (TOCS 4970). A152 shows \"20mm Local Slab Depression for Gym Flooring\". Sports flooring with acoustic underlayment finishes flush with Corridor 2B (8/A855).", check: "A053 lists RSF-1 as a 30 mm interlocking rubber tile (Genie Mat FIT30). A 30 mm tile in a 20 mm depression would sit about 10 mm proud. The original map's \"12.5 mm acoustic underlayment\" belongs to CPT-1A in A053. Confirm the installed thickness with the flooring sub before the topping pour." },
+    { level: "2", wing: "West & Central — Admin, Training & Fitness", num: "221", name: "Fitness Room", code: "RSF-1", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "Keep topping 20 mm lower (TOCS 4970) over the whole room, from Stair B to the east wall (about 12.3 × 5.3 m), plus the entry alcove at door D221. A152 and A154 both show \"20mm Local Slab Depression for Gym Flooring\". Sports flooring with acoustic underlayment finishes flush with Corridor 2B (8/A855).", check: "A053 lists RSF-1 as a 30 mm interlocking rubber tile (Genie Mat FIT30). A 30 mm tile in a 20 mm depression would sit about 10 mm proud. The original map's \"12.5 mm acoustic underlayment\" belongs to CPT-1A in A053. Confirm the installed thickness with the flooring sub before the topping pour." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "219", name: "Janitor Closet", code: "SRTC", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "SRTC waterproof traffic coating." },
-    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "222", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "222", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile.", check: "A152 outlines this room as its own slab area with floor drains (about 4.2 × 2.9 m), but prints no depth or TOCS for it. The -20 mm comes from the labelled tile depressions at the showers (TOCS 4970 on A154). Confirm the depth before the pour." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "223", name: "Electrical Closet", code: "Conc", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Exposed unsealed concrete + RB-1 rubber base." },
-    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "224", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "224", name: "GN Locker Room", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm topping depression (TOCS 4970) + anti-fracture membrane for TL-05 porcelain tile.", check: "A154 outlines this room as its own slab area with floor drains (about 4.6 × 2.8 m), but prints no depth or TOCS for it. The -20 mm comes from the labelled tile depressions at the showers (TOCS 4970 on A154). Confirm the depth before the pour." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "225", name: "FM Storage", code: "SRTC", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "SRTC waterproof traffic coating." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "226", name: "Lockers M", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "MRM-1 / MRM-2 accent Marmoleum over self-leveling underlayment (Ref. A852)." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "227", name: "Stair Vestibule", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete; steps down via ramp into Electrical Room 229.", check: "The original map says this vestibule ramps down into Electrical 229. I couldn't confirm the ramp from the drawings. Check A154 at 227 / 229." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "228", name: "Stair E", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "229", name: "Main Electrical Room", code: "SRTC", elevType: "deep", elevText: "Much Lower (-75 mm / TOCS 4915)", notes: "No 75 mm topping or radiant heat. Stays at the depressed structural slab, TOCS 4915 (75 mm below Level 2, A154). Apply SRTC coating. Added FD-1 floor drain per RFI #335 / PC-089 (answered Dec 4, closed Dec 9)." },
-    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "230–233", name: "Shower Stalls (North)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "230–233", name: "Shower Stalls (North)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "All four stalls as one area, about 9.6 × 2.5 m (A154: \"20mm Slab Depression for Tile Finish\"). 20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "234", name: "Corridor 2C", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "Marmoleum (MRM-1) over self-leveling underlayment." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "235", name: "Lockers F", code: "MRM-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "MRM-1 / MRM-2 accent Marmoleum over self-leveling underlayment (Ref. A852)." },
-    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "236–239", name: "Shower Stalls (South)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
+    { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "236–239", name: "Shower Stalls (South)", code: "TL-05", elevType: "slight", elevText: "Slightly Lower (-20 mm / TOCS 4970)", notes: "All four stalls as one area, about 2.8 × 8.6 m (A154: \"20mm Slab Depression for Tile Finish\"). 20 mm depression (TOCS 4970) + waterproofing/anti-fracture membrane; slope 2%–5% to shower drains." },
     { level: "2", wing: "East Wing — Lockers, Showers & Electrical", num: "240", name: "Stair D", code: "CS-1", elevType: "flush", elevText: "Flush (TOCS 4990)", notes: "CS-1 sealed concrete." },
 
     // LEVEL 3 / VB ROOF
@@ -780,6 +866,32 @@
     local:  { cls: "dep-local-badge",  badge: "↓ Local recess",    head: "Pour flush with a local recess — " },
     deep:   { cls: "dep-deep-badge",   badge: "↓↓ Much lower",     head: "Pour much lower — " }
   };
+
+  // Level 2 key plan. Linework is the 0.84 pt slab-edge and depression lines of A152 (west of
+  // x 2586 on that sheet) and A154's Level 2 viewport (moved by +2121.3, +14.22 pt, checked on the
+  // gym and GN locker outlines both sheets draw). Units are sheet points at 1:100 (1 pt = 35.3 mm),
+  // origin at A152 (1960, 470). Areas follow the drawn outlines; 215 and 215-A follow the A106
+  // walls and the A855 tile zone because A152 draws nothing there.
+  const KP = {"w":1460,"h":1490,"base":"M997.2 57.2H1044.4M1259.2 60.6H1268.8M1273 60.6H1281.6M1285.8 60.6H1295.4M1144.1 69.6H1149.2M1153.5 69.6H1161.9M1166.2 69.6H1171.3M1044.4 81.7H1083.2M1144.1 90.8H1149.2M1153.5 90.8H1161.9M1166.2 90.8H1171.3M1259.2 93.8H1268.8M1273 93.8H1281.6M1285.8 93.8H1295.4M1083.2 96.9H1354.3M1086.7 100.4H1350.9M1354.3 122.4H1428.4M570.3 166.4H626M626 166.5H997.2M1083.2 168.2H1354.3M344.2 285.8H570.3M344.6 408.7H570.3M572.1 408.7H626M626 408.8H692.2M866.8 415.8H1428.4M0 437.1H244.3M334.6 437.1H344.5M244.3 442.7H334.6M245.7 486.4H285.4M286.9 486.4H334.6M492.8 558.3H692.9M344.5 558.8H443.1M495.9 569H539.3M694.7 570.4H758.7M628.6 572.7H694.7M539.3 573.6H614M244.3 597.4H286.9M292.1 601.5H334.6M286.9 602.2H292.1M588.3 624.7H614M628.6 624.7H654.6M495.9 646.9H518.8M546.2 646.9H588.3M654.6 647H710.3M737.7 647H758.7M443.1 647.4H492.8M518.8 650.9H546.2M710.3 650.9H737.7M248.5 652H278.8M244.3 652.1H248.5M278.8 652.1H334.6M244.3 661.5H248.5M278.8 661.5H344.5M234.4 662H344.5M0 709.5H42.1M42.1 747.3H551.9M728.4 761.7H866.8M728.4 923.1H861.7M862.3 923.1H866.8M551.9 927.8H568.8M784.5 1146.5H864.2M784.5 1389.5H864.2M42.1 709.5V747.3M234.4 437.1V662M244.3 437.1V652M248.5 652.1V661.5M278.8 652V661.5M286.9 597.4V602.2M334.6 437.1V652.1M344.2 285.8V408.7M344.5 408.7V661.5M443.1 558.8V647.4M492.8 558.3V647.4M495.8 569V646.9M518.8 646.9V650.9M539.3 569V573.6M546.2 646.9V650.9M551.9 747.3V927.8M568.8 927.8V1490M570.3 166.4V408.7M588.3 624.7V646.9M614 573.6V624.7M628.6 572.7V624.7M654.6 624.7V647M692.2 409.5V413.1M692.9 413.1V558.3M710.3 647V650.9M728.4 761.7V923.1M737.7 647V650.9M758.7 570.4V647M784.5 1146.5V1389.5M864.2 1146.5V1389.5M866.8 415.8V761.7M866.8 923.1V1490M997.2 57.2V166.5M1044.4 0V81.7M1083.2 81.7V168.2M1086.7 100.4V168.2M1144.1 69.6V78.1M1144.1 82.4V90.8M1171.3 69.6V78.1M1171.3 82.4V90.8M1259.2 60.6V68.7M1259.2 73V81.5M1259.2 85.7V93.8M1295.4 60.6V68.7M1295.4 73V81.5M1295.4 85.7V93.8M1350.9 100.4V168.2M1354.3 96.9V168.2M1423.1 0V122.4M1428.4 122.4V415.8","floor":"0,437.1 344.5,437.1 344.5,408.7 570.3,408.7 570.3,166.4 997.2,166.4 997.2,57.2 1044.4,57.2 1044.4,0 1423.1,0 1423.1,122.4 1428.4,122.4 1428.4,415.8 866.8,415.8 866.8,761.7 728.4,761.7 728.4,923.1 866.8,923.1 866.8,1490 568.8,1490 568.8,927.8 551.9,927.8 551.9,747.3 42.1,747.3 42.1,709.5 0,709.5","roof":"344.2,285.8 570.3,285.8 570.3,408.7 344.2,408.7","gx":{"9":90.2,"8":340.9,"7":513.3,"6":685.7,"5":876.3,"4":1002.0,"3":1078.6,"2":1231.7,"1":1416.0},"gy":{"L":236.4,"J":449.1,"I":658.6,"H":736.9,"G":860.3,"F":1058.8,"E":1257.3,"D":1467.2},"areas":{"2-221":"344.5,408.7 692.9,408.7 692.9,558.3 492.8,558.3 492.8,647.4 443.1,647.4 443.1,558.8 344.5,558.8","2-222":"495.9,569 539.3,569 539.3,573.6 614,573.6 614,624.7 588.3,624.7 588.3,646.9 546.2,646.9 546.2,650.9 518.8,650.9 518.8,646.9 495.9,646.9","2-224":"628.6,572.7 694.7,572.7 694.7,570.4 758.7,570.4 758.7,647 737.7,647 737.7,650.9 710.3,650.9 710.3,647 654.6,647 654.6,624.7 628.6,624.7","2-230–233":"1083.2,96.9 1354.3,96.9 1354.3,168.2 1083.2,168.2","2-236–239":"784.5,1146.5 864.2,1146.5 864.2,1389.5 784.5,1389.5","2-215-A":"94.9,567.3 150.9,567.3 150.9,600.9 94.9,600.9","2-215":"94.9,604.4 150.9,604.4 150.9,646.9 94.9,646.9"}};
+  const KP_AREAS = [
+    { key: "2-221", status: "ok", lbl: "221", label: [518.7, 483.5], extent: "Whole room, from Stair B to the east wall, plus the entry alcove at door D221. About 12.3 × 5.3 m.", source: "A152 + A154: \"20mm Local Slab Depression for Gym Flooring\", TOCS 4970" },
+    { key: "2-230–233", status: "ok", lbl: "230–233", label: [1218.8, 132.5], extent: "All four stalls as one area, about 9.6 × 2.5 m.", source: "A154: \"20mm Slab Depression for Tile Finish\", TOCS 4970" },
+    { key: "2-236–239", status: "ok", lbl: "236–239", label: [1010, 1268], anchor: [864.2, 1268], extent: "All four stalls as one area, about 2.8 × 8.6 m.", source: "A154: \"20mm Slab Depression for Tile Finish\", TOCS 4970" },
+    { key: "2-222", status: "check", lbl: "222", label: [455, 830], anchor: [532.5, 650.9], extent: "Whole room, about 4.2 × 2.9 m.", source: "A152 outlines it with floor drains but prints no depth" },
+    { key: "2-224", status: "check", lbl: "224", label: [975, 640], anchor: [758.7, 608], extent: "Whole room, about 4.6 × 2.8 m.", source: "A154 outlines it with floor drains but prints no depth" },
+    { key: "2-215-A", status: "check", lbl: "215-A", label: [125, 392], anchor: [122.9, 567.3], extent: "Whole room, about 2.0 × 1.2 m.", source: "Not on A152. Tile from A855, walls from A106" },
+    { key: "2-215", status: "check", lbl: "215 entry", label: [170, 830], anchor: [122.9, 646.9], extent: "Tile entry zone inside door D215 only, about 2.0 × 1.5 m. The carpeted prayer area stays flush.", source: "Not on A152. Tile zone from A855, walls from A106" }
+  ];
+  const KP_CONTEXT = [
+    { t: "Stair B", x: 289, y: 560, wide: true },
+    { t: "Low roof", x: 457, y: 352 },
+    { t: "Corridor 2B", x: 300, y: 712 },
+    { t: "Lockers M", x: 760, y: 300 },
+    { t: "Lockers F", x: 676, y: 1180 },
+    { t: "Open to below", x: 220, y: 1120 },
+    { t: "(vehicle bay)", x: 220, y: 1160 }
+  ];
+  const KP_VB = { x: -70, y: -70, w: KP.w + 80, h: KP.h + 80 };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   const roomKey = (r) => `${r.level}-${r.num}`;
@@ -809,6 +921,80 @@
   const resultCountEl = document.getElementById("resultCount");
   const backdropEl = document.getElementById("sheetBackdrop");
   const isSheet = () => window.matchMedia("(max-width: 980px)").matches;
+  const levelNoticeEl = document.getElementById("levelNotice");
+  const keyPlanEl = document.getElementById("keyPlan");
+  const kpFigureEl = document.getElementById("kpFigure");
+  const kpListEl = document.getElementById("kpList");
+
+  // A room shows under an elevation pill by its type; 215 also counts as -20 mm (its tile entry)
+  const elevMatches = (room, ev) => ev === "ALL" || room.elevType === ev || (ev === "slight" && room.in20 === true);
+  const roomByKey = (key) => ROOMS.find((r) => roomKey(r) === key);
+  const kpAreaFor = (room) => KP_AREAS.find((a) => a.key === roomKey(room));
+
+  function showNotice(text) {
+    levelNoticeEl.textContent = text;
+    levelNoticeEl.hidden = !text;
+  }
+
+  function buildKeyPlan() {
+    if (kpFigureEl.firstChild) return;
+    const vb = KP_VB;
+    const grid = [
+      ...Object.entries(KP.gx).map(([k, x]) => `<line class="kp-grid" x1="${x}" y1="-40" x2="${x}" y2="${KP.h}"/><text class="kp-gridlabel" x="${x}" y="-48">${esc(k)}</text>`),
+      ...Object.entries(KP.gy).map(([k, y]) => `<line class="kp-grid" x1="-40" y1="${y}" x2="${KP.w}" y2="${y}"/><text class="kp-gridlabel" x="-50" y="${y}">${esc(k)}</text>`)
+    ].join("");
+    const context = KP_CONTEXT.map((c) => `<text class="kp-context${c.wide ? " kp-wide" : ""}" x="${c.x}" y="${c.y}">${esc(c.t)}</text>`).join("");
+    const areas = KP_AREAS.map((a) => {
+      const room = roomByKey(a.key);
+      const say = `${room.num} ${room.name}: ${a.extent}${a.status === "check" ? " Not confirmed." : ""}`;
+      const leader = a.anchor ? `<line class="kp-leader" x1="${a.anchor[0]}" y1="${a.anchor[1]}" x2="${a.label[0]}" y2="${a.label[1]}"/>` : "";
+      const q = a.status === "check" ? ` <tspan class="kp-qmark">?</tspan>` : "";
+      return `<g class="kp-area ${a.status}" data-key="${esc(a.key)}" tabindex="0" role="button" aria-label="${esc(say)}"><title>${esc(say)}</title><polygon points="${KP.areas[a.key]}"/>${leader}<text class="kp-label" x="${a.label[0]}" y="${a.label[1]}">${esc(a.lbl)}${q}</text></g>`;
+    }).join("");
+    kpFigureEl.innerHTML = `<svg viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Level 2 key plan with the -20 mm areas">
+      <defs><pattern id="kpHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="rgba(245,158,11,0.18)"/><rect width="6" height="14" fill="rgba(245,158,11,0.6)"/></pattern></defs>
+      ${grid}<polygon class="kp-floor" points="${KP.floor}"/><polygon class="kp-roof" points="${KP.roof}"/><path class="kp-base" d="${KP.base}"/>${context}${areas}
+    </svg>`;
+    kpFigureEl.querySelectorAll(".kp-area").forEach((g) => {
+      const open = () => { const room = roomByKey(g.dataset.key); if (room) selectRoom(room, { open: true }); };
+      g.addEventListener("click", open);
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    });
+    const order = [...KP_AREAS].sort((a, b) => (a.status === b.status ? 0 : a.status === "ok" ? -1 : 1));
+    kpListEl.innerHTML = order.map((a) => {
+      const room = roomByKey(a.key);
+      const flag = a.status === "check" ? `<span class="kp-flag">? Not confirmed. </span>` : "";
+      return `<li><button type="button" class="kp-item ${a.status}" data-key="${esc(a.key)}"><strong>${esc(room.num)} ${esc(room.name)}</strong><span class="kp-ext">${flag}${esc(a.extent)}</span><span class="kp-src">${esc(a.source)}</span></button></li>`;
+    }).join("");
+    kpListEl.querySelectorAll(".kp-item").forEach((b) => b.addEventListener("click", () => selectRoom(roomByKey(b.dataset.key), { open: true })));
+    sizeKeyPlan();
+  }
+
+  // Keep plan text a readable size on screen whatever the plan's width
+  function sizeKeyPlan() {
+    const svg = kpFigureEl.querySelector("svg");
+    if (!svg) return;
+    const k = svg.getBoundingClientRect().width / KP_VB.w;
+    if (!k) return;
+    svg.classList.toggle("kp-narrow", k < 0.35);
+    svg.style.setProperty("--kp-fs", `${(12 / k).toFixed(1)}px`);
+    svg.style.setProperty("--kp-gfs", `${(10 / k).toFixed(1)}px`);
+    svg.style.setProperty("--kp-cfs", `${(9.5 / k).toFixed(1)}px`);
+  }
+
+  function renderKeyPlan(matchedKeys) {
+    const show = currentLevel === "2";
+    keyPlanEl.hidden = !show;
+    if (!show) return;
+    buildKeyPlan();
+    kpFigureEl.querySelectorAll(".kp-area").forEach((g) => {
+      g.classList.toggle("selected", g.dataset.key === selectedRoomKey);
+      g.classList.toggle("dimmed", !matchedKeys.has(g.dataset.key));
+    });
+    kpListEl.querySelectorAll(".kp-item").forEach((b) => b.classList.toggle("selected", b.dataset.key === selectedRoomKey));
+    sizeKeyPlan();
+  }
+  window.addEventListener("resize", sizeKeyPlan);
 
   // Finish filter options and legend
   Object.entries(FINISH_TYPES).forEach(([code, info]) => {
@@ -842,6 +1028,7 @@
     const wings = [...new Set(levelRooms.map((r) => r.wing))];
     wingsContainerEl.style.setProperty("--wings", wings.length);
     let shown = 0;
+    const matchedKeys = new Set();
 
     wings.forEach((wingName) => {
       const wingCard = document.createElement("section");
@@ -858,8 +1045,8 @@
         const haystack = `${room.num} ${room.name} ${room.code} ${room.altCode || ""}`.toLowerCase();
         const isMatch = (!query || haystack.includes(query))
           && (finishVal === "ALL" || room.code === finishVal || room.altCode === finishVal)
-          && (elevVal === "ALL" || room.elevType === elevVal);
-        if (isMatch) shown++;
+          && elevMatches(room, elevVal);
+        if (isMatch) { shown++; matchedKeys.add(key); }
 
         const tile = document.createElement("button");
         tile.type = "button";
@@ -893,6 +1080,8 @@
       wingsContainerEl.appendChild(wingCard);
     });
 
+    renderKeyPlan(matchedKeys);
+
     resultCountEl.textContent = shown === levelRooms.length
       ? `${levelRooms.length} rooms on this level`
       : `${shown} of ${levelRooms.length} rooms match`;
@@ -924,6 +1113,8 @@
       </div>
 
       <div class="elev-callout ${room.elevType}">${esc(elevHeader)}</div>
+
+      ${kpAreaFor(room) ? `<div class="insp-card"><h3>On the Level 2 key plan</h3><p style="font-size:0.86rem; color:#e2e8f0;">${kpAreaFor(room).status === "check" ? "<strong style=\"color:#fcd34d\">Not confirmed.</strong> " : ""}${esc(kpAreaFor(room).extent)}</p><p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">${esc(kpAreaFor(room).source)}</p></div>` : ""}
 
       ${room.check ? `<div class="insp-card check"><h3>Check before you pour</h3><p style="font-size:0.86rem;">${esc(room.check)}</p></div>` : ""}
 
@@ -969,13 +1160,24 @@
 
   // Events
   document.querySelectorAll("#levelTabs .tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => setLevel(btn.dataset.level));
+    btn.addEventListener("click", () => { showNotice(""); setLevel(btn.dataset.level); });
   });
 
   document.querySelectorAll("#elevFilter .pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       document.querySelectorAll("#elevFilter .pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
+      // A pill with nothing on this level moves to the first level that has some, and says so
+      const ev = pill.dataset.elev;
+      let note = "";
+      if (ev !== "ALL" && !ROOMS.some((r) => r.level === currentLevel && elevMatches(r, ev))) {
+        const to = ["1", "2", "3"].find((l) => ROOMS.some((r) => r.level === l && elevMatches(r, ev)));
+        if (to) {
+          note = `Level ${currentLevel} has no ${pill.textContent.trim()} rooms, so the map switched to Level ${to}.${ev === "slight" ? " The key plan below shows where they are." : ""}`;
+          setLevel(to, false);
+        }
+      }
+      showNotice(note);
       renderPlan();
     });
   });

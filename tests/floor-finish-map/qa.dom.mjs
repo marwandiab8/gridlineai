@@ -91,18 +91,72 @@ for (const level of ["1", "2", "3"]) {
 sel.value = "ALL"; sel.dispatchEvent(new w.Event("change", { bubbles: true }));
 check(`finish filter correct for all ${codes.length} finishes on all levels`, bad.length === 0, bad.join(" "));
 
-// Elevation pills
+// Elevation pills. A pill with nothing on this level moves to the first level that has some.
+const elevHit = (v, ev) => v.elevType === ev || (ev === "slight" && v.in20 === true);
+const wantFor = (level, ev) => Object.entries(expected).filter(([k, v]) => k.startsWith(level + "-") && elevHit(v, ev)).map(([k]) => k).sort();
+const activeLevel = () => d.querySelector("#levelTabs .tab-btn.active").dataset.level;
+const notice = () => (d.getElementById("levelNotice").hidden ? "" : d.getElementById("levelNotice").textContent);
 bad = [];
 for (const level of ["1", "2", "3"]) {
-  click(d.querySelector(`#levelTabs .tab-btn[data-level="${level}"]`));
   for (const ev of ["flush", "slight", "local", "deep"]) {
+    click(d.querySelector(`#levelTabs .tab-btn[data-level="${level}"]`));
     click(d.querySelector(`#elevFilter .pill[data-elev="${ev}"]`));
-    const want = Object.entries(expected).filter(([k, v]) => k.startsWith(level + "-") && v.elevType === ev).map(([k]) => k).sort();
-    if (JSON.stringify(lit()) !== JSON.stringify(want)) bad.push(`L${level} ${ev}`);
+    const to = wantFor(level, ev).length ? level : ["1", "2", "3"].find((l) => wantFor(l, ev).length);
+    if (activeLevel() !== to) bad.push(`L${level} ${ev} went to L${activeLevel()}`);
+    if (JSON.stringify(lit()) !== JSON.stringify(wantFor(to, ev))) bad.push(`L${level} ${ev} rooms`);
+    if ((to !== level) !== notice().includes(`switched to Level ${to}`)) bad.push(`L${level} ${ev} notice "${notice()}"`);
+    click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
   }
 }
+check("elevation filter correct for all 4 options on all levels, switching level when empty", bad.length === 0, bad.join(" "));
+
+// -20 mm from Level 1 (the default tab) goes to Level 2 and says so; the next tab click clears the note
+click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
+click(d.querySelector('#elevFilter .pill[data-elev="slight"]'));
+check("-20 mm on Level 1 switches to Level 2", activeLevel() === "2");
+check("-20 mm switch is announced", notice().startsWith("Level 1 has no -20 mm rooms, so the map switched to Level 2."), notice());
+check("-20 mm lights 215 (tile entry) too", lit().includes("2-215") && lit().includes("2-221"), lit().join(","));
+click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
+check("tab click clears the switch note", notice() === "");
 click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
-check("elevation filter correct for all 4 options on all levels", bad.length === 0, bad.join(" "));
+
+// Level 2 key plan
+{
+  const kp = d.getElementById("keyPlan");
+  click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
+  check("key plan hidden on Level 1", kp.hidden);
+  click(d.querySelector('#levelTabs .tab-btn[data-level="3"]'));
+  check("key plan hidden on Level 3", kp.hidden);
+  click(d.querySelector('#levelTabs .tab-btn[data-level="2"]'));
+  check("key plan shown on Level 2", !kp.hidden);
+  const areas = [...d.querySelectorAll("#kpFigure .kp-area")];
+  const keys = areas.map((g) => g.dataset.key).sort();
+  const want = ["2-215", "2-215-A", "2-221", "2-222", "2-224", "2-230–233", "2-236–239"].sort();
+  check("key plan has the 7 -20 mm areas", JSON.stringify(keys) === JSON.stringify(want), keys.join(","));
+  const flagged = areas.filter((g) => g.classList.contains("check")).map((g) => g.dataset.key).sort();
+  check("key plan flags 215, 215-A, 222 and 224 as not confirmed", JSON.stringify(flagged) === JSON.stringify(["2-215", "2-215-A", "2-222", "2-224"]), flagged.join(","));
+  check("every flagged area shows a ?", areas.every((g) => g.classList.contains("check") === g.textContent.includes("?")));
+  check("every -20 mm room on Level 2 is on the key plan", JSON.stringify(wantFor("2", "slight")) === JSON.stringify(want), wantFor("2", "slight").join(","));
+  check("every area has a polygon with points", areas.every((g) => (g.querySelector("polygon").getAttribute("points") || "").split(" ").length >= 4));
+  const badOpen = [];
+  for (const g of areas) {
+    click(g);
+    const num = g.dataset.key.slice(2);
+    if (!d.getElementById("inspTitle").textContent.includes(`Room ${num} `)) badOpen.push(g.dataset.key);
+    if (!d.querySelector(`#kpFigure .kp-area[data-key="${g.dataset.key}"]`).classList.contains("selected")) badOpen.push(`${g.dataset.key} not highlighted`);
+    if (!d.getElementById("inspectorPanel").textContent.includes("On the Level 2 key plan")) badOpen.push(`${g.dataset.key} no key plan card`);
+  }
+  check("tapping each area opens its room with a key plan card", badOpen.length === 0, badOpen.join(" "));
+  const items = [...d.querySelectorAll("#kpList .kp-item")];
+  check("key plan list has 7 entries, confirmed first", items.length === 7 && items.slice(0, 3).every((b) => b.classList.contains("ok")), items.map((b) => b.dataset.key).join(","));
+  click(d.querySelector('#kpList .kp-item[data-key="2-215"]'));
+  const t215 = d.getElementById("inspectorPanel").textContent;
+  check("215 says tile entry only and not on A152", t215.includes("Tile entry zone inside door D215 only") && t215.includes("Not confirmed") && t215.includes("A152 (issue 46) shows no 20 mm depression"), "");
+  click(d.querySelector('#kpList .kp-item[data-key="2-221"]'));
+  const t221 = d.getElementById("inspectorPanel").textContent;
+  check("221 says whole room, confirmed on A152 + A154", t221.includes("Whole room") && t221.includes("A152 + A154") && !t221.includes("Not confirmed."), "");
+  check("no 'couldn't tie it to this room' left from the old guess", !/couldn.t tie it|text doesn.t tie it/.test(html));
+}
 
 // Legend
 click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));

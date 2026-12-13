@@ -240,7 +240,8 @@
  },
  "2-215": {
   "code": "CPT",
-  "elevType": "local"
+  "elevType": "local",
+  "in20": true
  },
  "2-215-A": {
   "code": "TL-05",
