@@ -167,9 +167,9 @@ test("shop drawings only: Procore's type, or the list", () => {
   const joist = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "05 21 00-57.1", title: "Revised Joist Shop drawings", date: "2026-12-15" }));
   assert.equal(reg.computeEntry({ key: joist.key, events: [joist] }).discipline, "Structural");
   // The list is every shop drawing to Dec 13: one off the list and first seen by then stays out.
-  const older = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 63 00-1.1", title: "Revised Tubular skylights", date: "2026-11-20" }));
+  const older = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 71 00-4.1", title: "Revised Door Hardware Shop Drawings", date: "2026-11-20" }));
   assert.equal(reg.computeEntry({ key: older.key, events: [older] }), null);
-  const later = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 63 00-1.2", title: "Revised Tubular skylights", date: "2026-12-14" }));
+  const later = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 71 00-4.2", title: "Revised Door Hardware Shop Drawings", date: "2026-12-14" }));
   assert.equal(reg.computeEntry({ key: older.key, events: [older, later] }), null, "first seen before Dec 14");
   // On the list, whatever the mail's type says.
   const listedTyped = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "11 11 26-1.2", title: "Revised vehicle wash system shop drawings and product data", type: "Product Data", date: "2026-11-01" }));
@@ -220,6 +220,22 @@ test("the Dec 13 list, and when newer mail wins", () => {
   // A later rev of a listed submittal (new mail after Dec 13) shows the new rev.
   const r4 = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 03 20 00-43.4, Rebar Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-20T10:00" });
   assert.deepEqual([reg.computeEntry({ key: "03 20 00-43", events: [r4] }).latestRev, reg.computeEntry({ key: "03 20 00-43", events: [r4] }).status], [4, "In review"]);
+});
+
+test("the 16 shop drawings added on Dec 14 follow the mail alone", () => {
+  assert.equal(reg.ADDED.size, 16);
+  const ev = (id, response, date, type = "Shop drawing") => reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response, id, title: "Refuelling Station Slab on Grade", type, date }));
+  const r0 = ev("03 20 00-45.0", "Revise and resubmit", "2026-02-20T10:00");
+  const e = reg.computeEntry({ key: "03 20 00-45", events: [r0] });
+  assert.deepEqual([e.latestRev, e.status, e.statusDate, e.discipline], [0, "Revise and resubmit", "2026-02-20", "Rebar"]);
+  // New mail keeps it current.
+  const r1 = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 03 20 00-45.1, Revised Refuelling Station Slab on Grade", body: "Hari Singh created this submittal.\nType: Shop drawing", date: "2026-12-20T10:00" });
+  assert.deepEqual([reg.computeEntry({ key: "03 20 00-45", events: [r0, r1] }).latestRev, reg.computeEntry({ key: "03 20 00-45", events: [r0, r1] }).status], [1, "In review"]);
+  // Shown even when the mail's type is missing or says otherwise; nothing without mail.
+  assert.ok(reg.computeEntry({ key: "08 63 00-1", events: [reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "08 63 00-1.1", title: "Revised Tubular skylights", type: "Test Report", date: "2026-05-01" }))] }));
+  assert.equal(reg.computeEntry({ key: "08 63 00-1", events: [] }), null);
+  assert.equal(reg.disciplineFor("33 46 11"), "Landscape & Civil");
+  assert.equal(reg.disciplineFor("08 63 00"), "Glazing");
 });
 
 test("publicEntry exposes only the public fields", () => {

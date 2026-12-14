@@ -15,8 +15,9 @@
  *    revision is the status. A distribution or a Procore transmittal carries the final response.
  *  - The Dec 13 list stands for its revision unless the mail is newer: a higher revision, a further step on the same
  *    revision (in review → with consultant → a response), or a response dated after Dec 13.
- *  - Only shop drawings: the list is the complete set as of Dec 13; a submittal not on it joins only when it first
- *    appears in the mail after Dec 13 and Procore's type is "Shop drawing" (not a PDS).
+ *  - Only shop drawings: the list is the complete set as of Dec 13, plus the 16 Procore-typed shop drawings Marwan
+ *    added on Dec 14 (ADDED, tracked from the mail alone); any other submittal joins only when it first appears in
+ *    the mail after Dec 13 and Procore's type is "Shop drawing" (not a PDS).
  *
  * Stored events carry no names, prices or mail text: key, revision, kind, role, response, type, title, date and a Drive
  * link. The public API returns only spec, rev, title, status, date, discipline and Drive link.
@@ -100,6 +101,13 @@ const LIST = LIST_TEXT.split(";").map((item) => {
 });
 const LIST_BY_KEY = new Map(LIST.map((l) => [l.key, l]));
 
+// Shop drawings Procore typed as such that the Dec 13 list left out; Marwan added them on Dec 14. Their revision and
+// status come from the mail alone.
+const ADDED = new Set([
+  "03 20 00-45", "03 20 00-47", "03 20 00-50", "03 45 00-44", "05 21 00-57", "05 51 00-4", "07 42 96-7", "08 33 23.13-11",
+  "08 42 31-3", "08 63 00-1", "22 40 00-4", "22 40 00-5", "26 29 10-1", "26 35 33.01-56", "33 41 00-9", "33 46 11-2",
+]);
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Submittal ids
 
@@ -172,7 +180,7 @@ function disciplineFor(spec) {
   if (/^03 (20|35) /.test(s)) return "Rebar";
   if (div === 3 || div === 4 || div === 5) return "Structural";
   if (div === 7) return sub === 4 ? "Cladding & Soffit" : "Envelope & Roofing";
-  if (div === 8) return sub === 4 || sub === 5 || sub === 8 ? "Glazing" : "Doors & Hardware";
+  if (div === 8) return sub === 4 || sub === 5 || sub === 6 || sub === 8 ? "Glazing" : "Doors & Hardware";
   if (div === 6 || div === 9 || div === 10 || div === 12) return "Interiors & Specialties";
   if (div === 21) return "Fire Protection";
   if (div === 11 || div === 13 || div === 14 || div === 22 || div === 23 || div === 25) return "Mechanical & Equipment";
@@ -555,7 +563,7 @@ function computeEntry({ key, spec, number, events = [] }) {
   const topRev = Math.max(-1, ...pool.map((e) => (Number.isInteger(e.rev) ? e.rev : -1)));
   const best = pool.filter((e) => (Number.isInteger(e.rev) ? e.rev : -1) === topRev).sort((a, b) => b.title.length - a.title.length)[0];
   const title = (best && cleanTitle(best.title)) || (listed && listed.title) || null;
-  if (!listed) {
+  if (!listed && !ADDED.has(key)) {
     // Not on the list: the list holds every shop drawing to Dec 13, so only a submittal first seen after it can join.
     const first = list.filter((e) => e.date).sort(byDate)[0];
     if (!first || first.date.slice(0, 10) <= AS_OF) return null;
@@ -764,6 +772,7 @@ module.exports = {
   BACKFILL_DOC,
   AS_OF,
   LIST,
+  ADDED,
   parseSubmittalId,
   docIdFor,
   normalizeResponse,
