@@ -229,3 +229,30 @@ test("a model failure marks the run failed with the reason", async () => {
   assert.match(run.error, /not valid JSON/);
   assert.equal(db.rows.get("docksteaderBriefings/2026-10-19-briefing"), undefined);
 });
+
+test("briefing posts feed the shop drawing register; register posts update only it", async () => {
+  const db = new FakeDb();
+  const seen = [];
+  const handler = createBriefingRequestHandler({
+    db, FieldValue, logger, token: () => "secret-token", now: () => new Date("2026-12-11T14:30:00Z"),
+    updateShopDrawings: async (notices) => { seen.push(notices.length); return { notices: notices.length, added: notices.length }; },
+  });
+  const notice = { subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh created this submittal.", date: "2026-12-11T09:00" };
+
+  let res = fakeRes();
+  await handler(fakeReq({ body: { kind: "register", submittalNotices: [notice, notice] } }), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.added, 2);
+  assert.equal(db.rows.size, 0, "a register post queues no briefing");
+
+  res = fakeRes();
+  await handler(fakeReq({ body: { kind: "briefing", mail: [{ subject: "s", messages: [notice] }], submittalNotices: [notice] } }), res);
+  assert.equal(res.statusCode, 202);
+  assert.deepEqual(seen, [2, 2]);
+
+  // A register failure never stops the briefing.
+  const failing = createBriefingRequestHandler({ db, FieldValue, logger, token: () => "secret-token", updateShopDrawings: async () => { throw new Error("boom"); } });
+  res = fakeRes();
+  await failing(fakeReq({ body: { kind: "wrapup", mail: [] } }), res);
+  assert.equal(res.statusCode, 202);
+});

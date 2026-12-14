@@ -10408,6 +10408,7 @@ exports.createLookaheadCloseoutReportCallable = onCall(
 // Docksteader morning briefing and evening wrap-up (docksteaderBriefing.js): the Apps Script posts the day's email and
 // Todoist here, the queue trigger adds Site Logistics and writes the report, the Reports page shows it.
 const { createBriefingRequestHandler, writeQueuedBriefing, COL_QUEUE: COL_BRIEFING_QUEUE } = require("./docksteaderBriefing");
+const { updateRegister: updateShopDrawingRegister, createRegisterApiHandler } = require("./shopDrawingRegister");
 
 // Site Logistics' Firestore, read-only: the runtime service account has datastore.viewer on the site-logistics project.
 let siteLogisticsFirestore = null;
@@ -10418,7 +10419,20 @@ function siteLogisticsDb() {
 
 exports.docksteaderBriefing = onRequest(
   { region: "northamerica-northeast1", invoker: "public", timeoutSeconds: 60, memory: "256MiB", secrets: [DOCKSTEADER_BRIEFING_TOKEN] },
-  createBriefingRequestHandler({ db, FieldValue, logger, token: () => DOCKSTEADER_BRIEFING_TOKEN.value() })
+  createBriefingRequestHandler({
+    db,
+    FieldValue,
+    logger,
+    token: () => DOCKSTEADER_BRIEFING_TOKEN.value(),
+    updateShopDrawings: (notices) => updateShopDrawingRegister({ db, FieldValue, logger, notices }),
+  })
+);
+
+// The Shop Drawing Portal's register (public/shop-drawings): spec, rev, title, status, date, discipline and Drive link
+// only, computed from the submittal notices the briefing posts carry. Served at /api/shop-drawings/register.
+exports.shopDrawingRegisterApi = onRequest(
+  { region: "northamerica-northeast1", invoker: "public", timeoutSeconds: 30, memory: "256MiB" },
+  createRegisterApiHandler({ db, logger })
 );
 
 exports.writeDocksteaderBriefing = onDocumentCreated(

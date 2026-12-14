@@ -7,6 +7,7 @@
 // look-ahead, the daily note, labour hours - read through the runtime service account's datastore.viewer role on the
 // site-logistics project), has OpenAI write the report and keeps it in docksteaderBriefings/{day}-{kind}, readable
 // only by memberEmail (firestore.rules). The script polls docksteaderBriefing?run= until it's ready and emails it.
+const { noticesFromPayload } = require("./shopDrawingRegister");
 const crypto = require("crypto");
 const { sanitizeChatCompletionParams } = require("./aiConfig");
 const { completionText } = require("./openaiHelpers");
@@ -306,7 +307,11 @@ const json = (res, status, body) => res.status(status).json(body);
  * POST (Bearer token) { kind, dayKey?, windowStart, mail, todoist, procoreInbox, driveFiles } -> 202 { run }.
  * GET ?run=<id> (Bearer token) -> { status: "queued" | "writing" | "ready" | "failed", subject, html, error }.
  */
-function createBriefingRequestHandler({ db, FieldValue, logger, token, now = () => new Date() }) {
+/**
+ * `updateShopDrawings(notices)` (optional) feeds the shop drawing register (shopDrawingRegister.js): every briefing and
+ * wrap-up post updates it as a side job, and `kind: "register"` posts (the Apps Script backfill) update only it.
+ */
+function createBriefingRequestHandler({ db, FieldValue, logger, token, updateShopDrawings = null, now = () => new Date() }) {
   return async (req, res) => {
     if (!checkBearer(req.get("authorization"), token())) return json(res, 401, { ok: false, error: "unauthorized" });
     if (req.method === "GET") {
@@ -321,6 +326,12 @@ function createBriefingRequestHandler({ db, FieldValue, logger, token, now = () 
     }
     if (req.method !== "POST") return json(res, 405, { ok: false, error: "method_not_allowed" });
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (body.kind === "register") {
+      if (!updateShopDrawings) return json(res, 501, { ok: false, error: "register_unavailable" });
+      const result = await updateShopDrawings(noticesFromPayload(body));
+      logger.info("shopDrawingRegister updated", result);
+      return json(res, 200, { ok: true, ...result });
+    }
     if (!KINDS[body.kind]) return json(res, 400, { ok: false, error: "bad_kind", message: `kind must be one of ${Object.keys(KINDS).join(", ")}` });
     const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(String(body.dayKey || "")) ? body.dayKey : dayKeyIn(now());
     const reportId = `${dayKey}-${body.kind}`;
@@ -340,6 +351,14 @@ function createBriefingRequestHandler({ db, FieldValue, logger, token, now = () 
       createdAt: FieldValue.serverTimestamp(),
     });
     logger.info("docksteaderBriefing queued", { runId, threads: Array.isArray(body.mail) ? body.mail.length : 0 });
+    if (updateShopDrawings) {
+      try {
+        logger.info("shopDrawingRegister updated", await updateShopDrawings(noticesFromPayload(body)));
+      } catch (err) {
+        // The register is a side job: the briefing goes out either way.
+        logger.warn("shopDrawingRegister: not updated", { errorMessage: err && err.message });
+      }
+    }
     return json(res, 202, { ok: true, run: runId, reportId });
   };
 }

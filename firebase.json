@@ -74,6 +74,13 @@
         }
       },
       {
+        "source": "/api/shop-drawings/register",
+        "function": {
+          "functionId": "shopDrawingRegisterApi",
+          "region": "northamerica-northeast1"
+        }
+      },
+      {
         "source": "/api/integrations/health/export",
         "function": {
           "functionId": "healthExportEvents",
