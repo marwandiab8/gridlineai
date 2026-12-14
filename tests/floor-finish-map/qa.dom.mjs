@@ -120,11 +120,46 @@ click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
 check("tab click clears the switch note", notice() === "");
 click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
 
-// Level 2 key plan
+// Level 1 key plan: every Level 1 depression, the room cards unchanged
 {
   const kp = d.getElementById("keyPlan");
   click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
-  check("key plan hidden on Level 1", kp.hidden);
+  check("key plan shown on Level 1", !kp.hidden && d.getElementById("kpTitle").textContent.startsWith("Level 1 key plan"));
+  check("Level 1 still shows all its room cards", d.querySelectorAll(".room-tile").length === perLevel[1]);
+  const areas = [...d.querySelectorAll("#kpFigure .kp-area")];
+  const keys = areas.map((g) => g.dataset.key).sort();
+  const want = ["1-102", "1-102A", "1-102B", "1-103", "1-107A", "1-116", "1-117", "1-118", "1-128", "1-WIC-10"].sort();
+  check("Level 1 key plan has the 10 depressions", JSON.stringify(keys) === JSON.stringify(want), keys.join(","));
+  const dropRooms = Object.entries(expected).filter(([k, v]) => k.startsWith("1-") && (v.elevType === "local" || v.elevType === "deep")).map(([k]) => k).sort();
+  check("every Level 1 local or deep room is on the plan", dropRooms.every((k) => keys.includes(k)), dropRooms.join(","));
+  const flagged = areas.filter((g) => g.classList.contains("check")).map((g) => g.dataset.key).sort();
+  check("unconfirmed sizes are hatched: 102B zone edge, dock pit, elevator pit", JSON.stringify(flagged) === JSON.stringify(["1-102B", "1-107A", "1-128"]), flagged.join(","));
+  check("every flagged Level 1 area shows a ?", areas.every((g) => g.classList.contains("check") === g.textContent.includes("?")));
+  const depth = (k) => d.querySelector(`#kpFigure .kp-area[data-key="${k}"] .kp-depth`)?.textContent.trim();
+  check("plan labels carry the depths", depth("1-102") === "-153" && depth("1-117") === "-105" && depth("1-116") === "-55" && depth("1-103") === "-155" && depth("1-118") === "-155" && depth("1-WIC-10") === "-127" && depth("1-128") === "-386" && depth("1-107A") === "-1525" && depth("1-102A") === "-105");
+  const badOpen = [];
+  for (const g of areas) {
+    click(g);
+    const num = g.dataset.key.slice(2);
+    if (!d.getElementById("inspTitle").textContent.includes(`Room ${num} `)) badOpen.push(g.dataset.key);
+    if (!d.querySelector(`#kpFigure .kp-area[data-key="${g.dataset.key}"]`).classList.contains("selected")) badOpen.push(`${g.dataset.key} not highlighted`);
+    if (!d.getElementById("inspectorPanel").textContent.includes("On the Level 1 key plan")) badOpen.push(`${g.dataset.key} no key plan card`);
+  }
+  check("tapping each Level 1 area opens its room with a key plan card", badOpen.length === 0, badOpen.join(" "));
+  const items = [...d.querySelectorAll("#kpList .kp-item")];
+  check("Level 1 list has 10 entries, confirmed ones first", items.length === 10 && items.slice(0, 7).every((b) => b.classList.contains("ok")) && items.slice(7).every((b) => b.classList.contains("check")), items.map((b) => b.dataset.key).join(","));
+  click(d.querySelector('#elevFilter .pill[data-elev="deep"]'));
+  const lit1 = [...d.querySelectorAll("#kpFigure .kp-area:not(.dimmed)")].map((g) => g.dataset.key).sort();
+  check("Much Lower filter lights the elevator pit and cooler on the plan", JSON.stringify(lit1) === JSON.stringify(["1-107A", "1-WIC-10"]), lit1.join(","));
+  click(d.querySelector('#elevFilter .pill[data-elev="ALL"]'));
+  click(d.querySelector('#levelTabs .tab-btn[data-level="2"]'));
+  click(d.querySelector('#levelTabs .tab-btn[data-level="1"]'));
+  check("switching back to Level 1 rebuilds its plan", d.querySelectorAll("#kpFigure .kp-area").length === 10 && d.getElementById("kpTitle").textContent.startsWith("Level 1"));
+}
+
+// Level 2 key plan
+{
+  const kp = d.getElementById("keyPlan");
   click(d.querySelector('#levelTabs .tab-btn[data-level="3"]'));
   check("key plan hidden on Level 3", kp.hidden);
   click(d.querySelector('#levelTabs .tab-btn[data-level="2"]'));

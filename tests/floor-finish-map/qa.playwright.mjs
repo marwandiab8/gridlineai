@@ -16,6 +16,8 @@ const shotsDir = path.join(here, "screenshots");
 fs.mkdirSync(shotsDir, { recursive: true });
 
 const server = http.createServer((req, res) => {
+  // Browsers ask for /favicon.ico; this page has none, so answer it rather than log a 404
+  if (req.url === "/favicon.ico") { res.writeHead(204); return res.end(); }
   const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html"));
   if (!p.startsWith(root) || !fs.existsSync(p)) { res.writeHead(404); return res.end("not found"); }
   res.writeHead(200, { "content-type": p.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
@@ -134,6 +136,34 @@ for (const vp of VIEWPORTS) {
   }
   check(T("elevation filter matches for every option, switching level when empty"), bad.length === 0, bad.join(" "));
 
+  // Level 1 key plan on the default tab
+  await page.goto(url);
+  check(T("Level 1 key plan visible on load"), await page.isVisible("#keyPlan svg"));
+  {
+    const box = await page.$eval("#kpFigure svg", (s) => { const r = s.getBoundingClientRect(); return { w: r.width, right: r.right }; });
+    check(T("Level 1 key plan fits the screen width"), box.w > 250 && box.right <= vp.width + 0.5, JSON.stringify(box));
+    const fpx = await page.$eval("#kpFigure .kp-label", (t) => t.getBoundingClientRect().height);
+    check(T("Level 1 plan labels readable (10-20px)"), fpx >= 10 && fpx <= 20, `${fpx}px`);
+    const svgBox = await page.$eval("#kpFigure svg", (s) => s.getBoundingClientRect().toJSON());
+    const outside = await page.$$eval("#kpFigure .kp-label, #kpFigure .kp-context", (ts, sb) => ts.filter((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && (r.left < sb.left - 0.5 || r.right > sb.right + 0.5 || r.top < sb.top - 0.5 || r.bottom > sb.bottom + 0.5); }).map((t) => t.textContent.trim()), svgBox);
+    check(T("Level 1 plan text stays inside the plan"), outside.length === 0, outside.join(","));
+    const keys1 = await page.$$eval("#kpFigure .kp-area", (gs) => gs.map((g) => g.dataset.key));
+    bad = [];
+    const close1 = async () => { if (vp.sheet) { await page.click("#inspClose"); await page.waitForTimeout(350); } };
+    for (const key of keys1) {
+      await page.$eval(`#kpFigure .kp-area[data-key="${key}"]`, (g) => g.scrollIntoView({ block: "center" }));
+      const hit = await page.$eval(`#kpFigure .kp-area[data-key="${key}"] polygon`, (p) => { const r = p.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".kp-area")?.dataset.key; });
+      if (hit !== key) bad.push(`${key} covered by ${hit}`);
+      await page.click(`#kpFigure .kp-area[data-key="${key}"] polygon`, { force: true });
+      if (!(await page.textContent("#inspTitle")).includes(`Room ${key.slice(2)} `)) bad.push(key);
+      if (vp.sheet && !(await page.$eval("#inspectorPanel", (e) => e.classList.contains("open")))) bad.push(`${key} sheet closed`);
+      await close1();
+    }
+    check(T("tapping each Level 1 key plan area opens its room"), keys1.length === 10 && bad.length === 0, bad.join(" "));
+    await page.$eval("#kpFigure", (e) => e.scrollIntoView());
+    await page.screenshot({ path: path.join(shotsDir, `keyplan-l1-${vp.name}.png`), fullPage: false });
+  }
+
   // -20 mm from the default Level 1 tab: switches to Level 2, says so, and the key plan is on screen
   await page.goto(url);
   await page.click('#elevFilter .pill[data-elev="slight"]');
@@ -168,7 +198,7 @@ for (const vp of VIEWPORTS) {
   check(T("shower labels fit the plan width"), vp.width < 500 ? visLabels.includes("230–233") && visLabels.includes("236–239") && !stallNums.some((n) => visLabels.includes(n)) : stallNums.every((n) => visLabels.includes(n)) && !visLabels.includes("230–233"), visLabels.join(","));
   await closeSheet();
   await page.click('#levelTabs .tab-btn[data-level="1"]');
-  check(T("tab click hides the switch note and the key plan"), !(await page.isVisible("#levelNotice")) && !(await page.isVisible("#keyPlan")));
+  check(T("tab click hides the switch note and shows the Level 1 key plan"), !(await page.isVisible("#levelNotice")) && (await page.isVisible("#keyPlan svg")) && (await page.textContent("#kpTitle")).startsWith("Level 1"));
   await page.click('#elevFilter .pill[data-elev="ALL"]');
 
   // Legend click toggles the filter
