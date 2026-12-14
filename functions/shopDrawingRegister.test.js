@@ -73,15 +73,15 @@ test("parseSubmittalId reads every id form seen in the mail", () => {
 test("2026 approver notices: Matheson first, Diamond Schmitt governs", () => {
   const id = "07 18 13-3.1";
   const title = "Traffic Coating Shop Drawings";
-  const matheson = reg.parseNotice(procoreResponse({ name: "Alvin Hernandez", response: "Reviewed", id, title, date: "2026-11-02T09:15" }));
+  const matheson = reg.parseNotice(procoreResponse({ name: "Alvin Hernandez", response: "Reviewed", id, title, date: "2026-12-14T09:15" }));
   assert.deepEqual([matheson.key, matheson.rev, matheson.kind, matheson.role, matheson.response, matheson.type, matheson.title],
     ["07 18 13-3", 1, "response", "matheson", "Reviewed", "Shop drawing", title]);
   assert.equal(reg.computeEntry({ key: matheson.key, events: [matheson] }).status, "With consultant");
 
-  const dsa = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id, title, date: "2026-11-20T14:00" }));
+  const dsa = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id, title, date: "2026-12-20T14:00" }));
   assert.equal(dsa.role, "consultant");
   const entry = reg.computeEntry({ key: dsa.key, events: [matheson, dsa] });
-  assert.deepEqual([entry.status, entry.statusDate, entry.discipline], ["Reviewed as noted", "2026-11-20", "Envelope & Roofing"]);
+  assert.deepEqual([entry.status, entry.statusDate, entry.discipline], ["Reviewed as noted", "2026-12-20", "Envelope & Roofing"]);
 
   // A sub-consultant listed before Matheson does not make it "With consultant"; Hari Singh last is still Matheson.
   const pre = reg.parseNotice(procoreResponse({ name: "Paula Mcintosh", response: "Reviewed", id: "07 18 13-3.2", title, date: "2026-12-05T08:00" }));
@@ -93,7 +93,7 @@ test("2026 approver notices: Matheson first, Diamond Schmitt governs", () => {
 test("2025 approver notices: padding, 'Last, First (Company)' and New Response", () => {
   const n = reg.parseNotice(oldProcoreResponse({ name: "Hernandez, Alvin (Matheson Constructors Limited)", response: "Reviewed as noted", id: "03 20 00-38.2", title: "Revised PHASE 1-FDN & SHEAR WALL(R7 only for SI-024)", date: "2026-01-23T15:54" }));
   assert.deepEqual([n.key, n.rev, n.role, n.response, n.type, n.title], ["03 20 00-38", 2, "matheson", "Reviewed as noted", "Shop drawing", "Revised PHASE 1-FDN & SHEAR WALL(R7 only for SI-024)"]);
-  const dsa = reg.parseNotice(oldProcoreResponse({ name: "Kumar, Ashish (Diamond Schmitt Architects)", response: "Revise and resubmit", id: "03 20 00-45.0", title: "Refuelling Station Slab on Grade", date: "2026-02-20T10:00" }));
+  const dsa = reg.parseNotice(oldProcoreResponse({ name: "Kumar, Ashish (Diamond Schmitt Architects)", response: "Revise and resubmit", id: "03 20 00-45.0", title: "Refuelling Station Slab on Grade", date: "2026-12-20T10:00" }));
   assert.deepEqual([dsa.role, dsa.response], ["consultant", "Revise and resubmit"]);
   assert.equal(reg.computeEntry({ key: dsa.key, events: [dsa] }).discipline, "Rebar");
   assert.deepEqual(reg.approverList(reg.cleanText(oldProcoreResponse({ name: "x", response: "y", id: "03 20 00-1.0", title: "t" }).body)).map((a) => a.company),
@@ -111,17 +111,17 @@ test("distributions, status updates and Procore transmittals carry the final res
   const transmittal = reg.parseNotice({
     subject: "Docksteader PRPS:  REVIEWED AS NOTED - Submittal #03 20 00-50-R0-Generator Enclosure Fdn. Reinforcing",
     body: "From: Alvin Hernandez (Matheson Constructors Limited)\nSubmittal item details\nTitle: Generator Enclosure Fdn. Reinforcing\nType: Shop drawing\nApprover: Hernandez, Alvin (Matheson Constructors Limited)\nResponse: Reviewed as noted",
-    date: "2026-12-01T10:05",
+    date: "2026-12-15T10:05",
   });
   assert.deepEqual([transmittal.key, transmittal.rev, transmittal.kind, transmittal.response, transmittal.type, transmittal.title],
     ["03 20 00-50", 0, "distributed", "Reviewed as noted", "Shop drawing", "Generator Enclosure Fdn. Reinforcing"]);
   assert.equal(reg.computeEntry({ key: transmittal.key, events: [transmittal] }).status, "Reviewed as noted");
 
-  const created = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-02T10:00" });
+  const created = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-16T10:00" });
   assert.deepEqual([created.kind, created.title], ["new", "Door Hardware Shop Drawings"]);
   assert.equal(reg.computeEntry({ key: created.key, events: [created] }).status, "In review");
 
-  const plainTransmittal = reg.parseNotice({ subject: "Docksteader PRPS: Submittal #10 71 13-9 Revision 0: Sunshade Finish", body: "View online | View PDF", date: "2026-12-04T10:00" });
+  const plainTransmittal = reg.parseNotice({ subject: "Docksteader PRPS: Submittal #10 71 13-9 Revision 0: Sunshade Finish", body: "View online | View PDF", date: "2026-12-17T10:00" });
   assert.deepEqual([plainTransmittal.kind, plainTransmittal.title], ["transmittal", "Sunshade Finish"]);
   assert.equal(reg.computeEntry({ key: plainTransmittal.key, events: [plainTransmittal] }), null, "untyped finish is not a shop drawing");
 });
@@ -159,13 +159,18 @@ test("replies, follow-ups, digests and other projects are not notices", () => {
 });
 
 test("shop drawings only: Procore's type, or the list", () => {
-  const sub = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Revise and resubmit", id: "26 50 00-5.1", title: "Revised Substiution Request: SR-030 - Lighting Type H1", type: "Substitution Request", date: "2026-11-17" }));
+  const sub = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Revise and resubmit", id: "26 50 00-5.1", title: "Revised Substiution Request: SR-030 - Lighting Type H1", type: "Substitution Request", date: "2026-12-17" }));
   assert.equal(sub.type, "Substitution Request");
   assert.equal(reg.computeEntry({ key: sub.key, events: [sub] }), null);
-  const pds = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "22 13 00-5.1", title: "Oil Interceptor (OSI-1) PDS", type: "Shop drawing", date: "2026-04-15" }));
+  const pds = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "22 13 00-5.1", title: "Oil Interceptor (OSI-1) PDS", type: "Shop drawing", date: "2026-12-15" }));
   assert.equal(reg.computeEntry({ key: pds.key, events: [pds] }), null, "a PDS is not a shop drawing");
-  const joist = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "05 21 00-57.1", title: "Revised Joist Shop drawings", date: "2026-04-15" }));
+  const joist = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "05 21 00-57.1", title: "Revised Joist Shop drawings", date: "2026-12-15" }));
   assert.equal(reg.computeEntry({ key: joist.key, events: [joist] }).discipline, "Structural");
+  // The list is every shop drawing to Dec 13: one off the list and first seen by then stays out.
+  const older = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 63 00-1.1", title: "Revised Tubular skylights", date: "2026-11-20" }));
+  assert.equal(reg.computeEntry({ key: older.key, events: [older] }), null);
+  const later = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 63 00-1.2", title: "Revised Tubular skylights", date: "2026-12-14" }));
+  assert.equal(reg.computeEntry({ key: older.key, events: [older, later] }), null, "first seen before Dec 14");
   // On the list, whatever the mail's type says.
   const listedTyped = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "11 11 26-1.2", title: "Revised vehicle wash system shop drawings and product data", type: "Product Data", date: "2026-11-01" }));
   assert.ok(reg.computeEntry({ key: listedTyped.key, events: [listedTyped] }));
@@ -239,7 +244,7 @@ test("updateRegister stores events once, records the backfill, and the API serve
     }),
   };
   const FieldValue = { serverTimestamp: () => "ts" };
-  const notice = procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "07 18 13-3.2", title: "Traffic Coating Shop Drawings", date: "2026-11-20T14:00" });
+  const notice = procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "07 18 13-3.2", title: "Traffic Coating Shop Drawings", date: "2026-12-20T14:00" });
   const first = await reg.updateRegister({ db, FieldValue, notices: [notice, notice] });
   assert.equal(first.added, 1);
   const again = await reg.updateRegister({ db, FieldValue, notices: [notice], backfill: { stage: "done", sent: 5, done: true, version: "v2" } });
@@ -255,6 +260,6 @@ test("updateRegister stores events once, records the backfill, and the API serve
   await reg.createRegisterApiHandler({ db, logger: { error() {} } })({ method: "GET" }, res);
   assert.equal(out.ok, true);
   assert.deepEqual(out.submittals.find((s) => s.spec === "07 18 13-3"),
-    { spec: "07 18 13-3", rev: 2, title: "Traffic Coating Shop Drawings", status: "Reviewed as noted", date: "2026-11-20", discipline: "Envelope & Roofing", driveLink: null });
+    { spec: "07 18 13-3", rev: 2, title: "Traffic Coating Shop Drawings", status: "Reviewed as noted", date: "2026-12-20", discipline: "Envelope & Roofing", driveLink: null });
   assert.equal(out.count, 70, "the 69 listed plus the one from mail");
 });

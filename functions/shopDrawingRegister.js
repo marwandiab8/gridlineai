@@ -15,7 +15,8 @@
  *    revision is the status. A distribution or a Procore transmittal carries the final response.
  *  - The Dec 13 list stands for its revision unless the mail is newer: a higher revision, a further step on the same
  *    revision (in review → with consultant → a response), or a response dated after Dec 13.
- *  - Only shop drawings: everything on the list, and other submittals whose Procore type is "Shop drawing".
+ *  - Only shop drawings: the list is the complete set as of Dec 13; a submittal not on it joins only when it first
+ *    appears in the mail after Dec 13 and Procore's type is "Shop drawing" (not a PDS).
  *
  * Stored events carry no names, prices or mail text: key, revision, kind, role, response, type, title, date and a Drive
  * link. The public API returns only spec, rev, title, status, date, discipline and Drive link.
@@ -547,7 +548,10 @@ function computeEntry({ key, spec, number, events = [] }) {
   const titled = list.filter((e) => e.title && e.kind !== "file").sort(byDate);
   const title = (titled.length ? titled[titled.length - 1].title : (list.find((e) => e.title) || {}).title) || (listed && listed.title) || null;
   if (!listed) {
-    // Not on the list: a shop drawing only when Procore says so (or, untyped, when the title does).
+    // Not on the list: the list holds every shop drawing to Dec 13, so only a submittal first seen after it can join.
+    const first = list.filter((e) => e.date).sort(byDate)[0];
+    if (!first || first.date.slice(0, 10) <= AS_OF) return null;
+    // Then a shop drawing only when Procore says so (or, untyped, when the title does).
     const typed = list.filter((e) => e.type).sort(byDate).pop();
     const shop = typed
       ? isShopDrawingType(typed.type) && (!/\bPDS\b|product\s+data/i.test(title || "") || /shop\s*dr/i.test(title || ""))
