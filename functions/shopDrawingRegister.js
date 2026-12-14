@@ -76,6 +76,9 @@ const LIST_TITLES = {
   "32 80 00-2": "Irrigation System Shop Drawings",
   "08 33 24-1": "Fire Doors",
   "23 73 11-1": "Air Handling Units · DOAS 1, 2 & 3",
+  // No Docksteader mail for these two; titles from the saved files and the first register.
+  "08 36 13-1": "Revised Sectional Steel Doors Shop Drawings",
+  "12 48 16-1": "Entrance Floor Grilles",
 };
 const LIST_CHECK = new Set(["23 73 11-1"]);
 
@@ -232,6 +235,7 @@ function cleanTitle(title) {
     .replace(/^\s*(title\s*:\s*)/i, "")
     .replace(/^[\s,:.\-–]*(R\d{1,2}\s*[-–:]\s*)?(revision\s*\d+\s*:?\s*)?/i, "")
     .replace(/\s+/g, " ")
+    .replace(/[\s.\-–]*\(\s*$/, "")
     .replace(/^[\s,:.\-–]+|[\s,:.\-–]+$/g, "");
   // "(#03 20 00-38.2: Title (R7 only))" leaves one ")" too many.
   while (t.endsWith(")") && (t.match(/\)/g) || []).length > (t.match(/\(/g) || []).length) t = t.slice(0, -1).trim();
@@ -545,8 +549,12 @@ function computeEntry({ key, spec, number, events = [] }) {
   spec = spec || (list[0] && list[0].spec) || (listed && listed.spec);
   number = number ?? (list[0] && list[0].number) ?? (listed && listed.number);
 
-  const titled = list.filter((e) => e.title && e.kind !== "file").sort(byDate);
-  const title = (titled.length ? titled[titled.length - 1].title : (list.find((e) => e.title) || {}).title) || (listed && listed.title) || null;
+  // Title: the longest one given for the highest revision (subject lines get cut short), from notices before files.
+  const titled = list.filter((e) => e.title && e.kind !== "file");
+  const pool = titled.length ? titled : list.filter((e) => e.title);
+  const topRev = Math.max(-1, ...pool.map((e) => (Number.isInteger(e.rev) ? e.rev : -1)));
+  const best = pool.filter((e) => (Number.isInteger(e.rev) ? e.rev : -1) === topRev).sort((a, b) => b.title.length - a.title.length)[0];
+  const title = (best && cleanTitle(best.title)) || (listed && listed.title) || null;
   if (!listed) {
     // Not on the list: the list holds every shop drawing to Dec 13, so only a submittal first seen after it can join.
     const first = list.filter((e) => e.date).sort(byDate)[0];

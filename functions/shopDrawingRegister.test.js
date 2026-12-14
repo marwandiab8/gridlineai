@@ -186,6 +186,13 @@ test("the Dec 13 list, and when newer mail wins", () => {
   assert.equal(listOnly("03 20 00-43").discipline, "Rebar");
   assert.equal(listOnly("03 45 00-47").discipline, "Structural");
   assert.equal(listOnly("33 41 00-6").status, "Reviewed as noted");
+  assert.equal(listOnly("08 36 13-1").title, "Revised Sectional Steel Doors Shop Drawings");
+  const dangling = reg.parseNotice({ subject: "Project: Docksteader PRPS - Submittal Received - 11 13 00-2.4 Revised Dock Leveler and Calculations(Stamped). - ( - Submittal:090R4:ab", body: "From: Ashish Kumar (Diamond Schmitt)", from: "akumar@dsai.ca", date: "2026-10-08" });
+  assert.equal(dangling.title, "Revised Dock Leveler and Calculations(Stamped)");
+  // The longest title of the highest revision: subject lines get cut short.
+  const cut = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 23 83 00-2.2, Revised Radiant Slab Heating and Cooling System Shop", body: "Hari Singh created this submittal.", date: "2026-10-16T10:00" });
+  const full = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: Submittal distributed 23 83 00-2.2, x", body: "Alvin Hernandez distributed this submittal.\nSubmittal 23 83 00-2.2: Revised Radiant Slab Heating and Cooling System Shop Drawings.", date: "2026-10-16T11:00" });
+  assert.equal(reg.computeEntry({ key: "23 83 00-2", events: [cut, full] }).title, "Revised Radiant Slab Heating and Cooling System Shop Drawings");
 
   const ev = (id, name, response, date, extra = {}) => reg.parseNotice(oldProcoreResponse({ name, response, id, title: "T", date, ...extra }));
   const alvin = "Hernandez, Alvin (Matheson Constructors Limited)";
