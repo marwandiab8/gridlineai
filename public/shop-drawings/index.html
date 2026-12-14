@@ -26,8 +26,9 @@
   const state = document.getElementById('register-state');
   const list = document.getElementById('register-list');
   const counts = document.getElementById('register-counts');
-  const ORDER = ['Doors & Hardware', 'Glazing', 'Cladding & Soffit', 'Envelope & Roofing', 'Structural & Rebar', 'Mechanical & Equipment', 'Electrical & Life Safety', 'Fire Protection', 'Interiors & Specialties', 'Landscape & Civil', 'Other'];
+  const ORDER = ['Doors & Hardware', 'Glazing', 'Cladding & Soffit', 'Envelope & Roofing', 'Rebar', 'Structural', 'Mechanical & Equipment', 'Electrical & Life Safety', 'Fire Protection', 'Interiors & Specialties', 'Landscape & Civil', 'Other'];
   const statusClass = (s) => {
+    if (/^void/i.test(s)) return 'status-superseded';
     if (/revise|reject/i.test(s)) return 'status-revise-and-resubmit';
     if (/^reviewed/i.test(s)) return 'status-reviewed-returned';
     if (/consultant/i.test(s)) return 'status-with-consultant';

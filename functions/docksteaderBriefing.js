@@ -328,7 +328,8 @@ function createBriefingRequestHandler({ db, FieldValue, logger, token, updateSho
     const body = req.body && typeof req.body === "object" ? req.body : {};
     if (body.kind === "register") {
       if (!updateShopDrawings) return json(res, 501, { ok: false, error: "register_unavailable" });
-      const result = await updateShopDrawings(noticesFromPayload(body));
+      const backfill = body.backfill && typeof body.backfill === "object" ? body.backfill : null;
+      const result = await updateShopDrawings(noticesFromPayload(body), backfill);
       logger.info("shopDrawingRegister updated", result);
       return json(res, 200, { ok: true, ...result });
     }

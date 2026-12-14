@@ -4,39 +4,61 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const reg = require("./shopDrawingRegister");
 
-const APPROVERS =
-  "Approvers: John Janmohammadi (Triumph Engineering), Alvin Hernandez (Matheson Constructors Limited), Ashish Kumar (Diamond Schmitt Architects)";
+const PAD = "͏ ﻿ ".repeat(300); // Procore's 2025 mail pads the top with invisible characters.
+const LINK = `<https://app.procore.com/3118812/project/x?jwt=${"x".repeat(600)}>`;
 
-function procoreResponse({ name, response, id, title, type = "Shop drawing", date, attachments = [] }) {
+// 2026 layout (new Procore mail).
+function procoreResponse({ name, response, id, title, type = "Shop drawing", date, approvers, attachments = [] }) {
   return {
     subject: `2025-048, Docksteader PRPS Reporting Station: Approver ${name} updated their response for submittal ${id}, ${title}`,
     body: [
-      `${name} ${response} this submittal.`,
-      `Submittal ${id}: ${title}.`,
-      "Ball in court: | Ashish Kumar (Diamond Schmitt Architects)",
-      `Response: | ${response}`,
-      `Spec section: ${id.slice(0, 8)} - Section`,
-      `Type: | ${type}`,
-      APPROVERS,
+      `${name} ${response} this submittal.`, "", "Matheson Constructors Limited", "",
+      `Submittal ${id}: ${title}.`, "", `${name} responded to this submittal.`, "",
+      "Ball in court:", "", "Hari Singh (Matheson Constructors Limited)", "",
+      "Response:", "", response, "",
+      "Attachments:", "", `Transmittal_Submittal - 225R1 (Responded and Closed).pdf${LINK}`, "",
+      "General information", "", "Spec section:", "", `${id.slice(0, 8)} - SECTION`, "",
+      "Type:", "", type, "", "Type:", "", type, "",
+      "Approvers:", "", approvers || "Paula Mcintosh (Triumph Roofing & Sheet Metal Inc.), Alvin Hernandez (Matheson Constructors Limited), Ashish Kumar (Diamond Schmitt Architects)",
     ].join("\n"),
     date,
-    from: "Matheson_Constructors_Ltd_notifications@procoretech.com",
+    from: "mdiab@mathesonconstructors.com",
     attachments,
+  };
+}
+
+// 2025 layout (old Procore mail): "Last, First (Company)", "New Response:", a submitter "Response: Submitted" first.
+function oldProcoreResponse({ name, response, id, title, type = "Shop drawing", date }) {
+  return {
+    subject: `Docksteader PRPS Reporting Station: Approver ${name} updated their response for submittal (#${id}: ${title})`,
+    body: [
+      "Please be cautious.", `${name} ${response} this submittal.`, PAD, "",
+      "This email address is unmonitored – Do not reply.", "", "Matheson Constructors Limited", "",
+      `More details: View Online${LINK}`, "", `${name} has updated the response for this submittal.`, "",
+      "New Response:", "", response, "", "Comments:", "", "Date:", "", "Sent: 1/23/26", "",
+      "Project:", "", "Docksteader PRPS Reporting Station", "", "Spec Section:", "", `${id.slice(0, 8)} - CONCRETE REINFORCING`, "",
+      "Submittal #:", "", id, "", "Title:", "", title, "", "Type:", "", type, "",
+      "Responsible Contractor:", "", "AGF Rebar Inc", "", "Submitter:", "", "Ordukhani, Erfan (AGF Rebar Inc)", "",
+      "Approvers:", "", "Hernandez, Alvin (Matheson Constructors Limited)", "", "Kumar, Ashish (Diamond Schmitt Architects)", "",
+      "Distribution:", "", "Azar, Ramzi (ALC Structures Inc.)", "",
+      "Submitter", "", "Response:", "", "Submitted", "",
+      "Approver", "", "Kumar, Ashish (Diamond Schmitt Architects)", "", "Response:", "", "Pending",
+    ].join("\n"),
+    date,
+    from: "mdiab@mathesonconstructors.com",
   };
 }
 
 test("parseSubmittalId reads every id form seen in the mail", () => {
   const cases = [
     ["08 44 13-15.3", "08 44 13", 15, 3],
+    ["(#03 20 00-38.2: Revised PHASE 1", "03 20 00", 38, 2],
     ["26 09 23.05-56.0", "26 09 23.05", 56, 0],
     ["Submittal 03 20 00-028-R0 Revised", "03 20 00", 28, 0],
-    ["Submittal 03 20 00-28-R1 Revised Rebar (RAN).pdf", "03 20 00", 28, 1],
+    ["Submittal #03 20 00-26-R3-Revised Ph1.", "03 20 00", 26, 3],
     ["106R1 08 36 13-1.1 - Revised Sectional Steel doors Shop drawings_RR.pdf", "08 36 13", 1, 1],
-    ["07 44 36-05-R0", "07 44 36", 5, 0],
     ["REVIEWED AS NOTED_Submittal #07 52 16-16 Revision 2", "07 52 16", 16, 2],
     ["Sender ID: 07 27 14-4-2", "07 27 14", 4, 2],
-    ["23 83 00-2-R1", "23 83 00", 2, 1],
-    ["03 20 00-028-R0_RR.pdf", "03 20 00", 28, 0],
     ["fire doors 08 33 24-1", "08 33 24", 1, null],
   ];
   for (const [text, spec, number, rev] of cases) {
@@ -48,61 +70,60 @@ test("parseSubmittalId reads every id form seen in the mail", () => {
   assert.equal(reg.docIdFor("08 44 13-15"), "08-44-13-15");
 });
 
-test("approver notices: Matheson first, Diamond Schmitt governs", () => {
-  const matheson = reg.parseNotice(procoreResponse({ name: "Alvin Hernandez", response: "Reviewed", id: "07 52 16-16.2", title: "Modified Bituminous Roofing Shop Drawings", date: "2026-11-02T09:15" }));
-  assert.equal(matheson.key, "07 52 16-16");
-  assert.equal(matheson.rev, 2);
-  assert.equal(matheson.kind, "response");
-  assert.equal(matheson.role, "matheson");
-  assert.equal(matheson.response, "Reviewed");
-  assert.equal(matheson.type, "Shop drawing");
-  assert.equal(matheson.title, "Modified Bituminous Roofing Shop Drawings");
+test("2026 approver notices: Matheson first, Diamond Schmitt governs", () => {
+  const id = "07 18 13-3.1";
+  const title = "Traffic Coating Shop Drawings";
+  const matheson = reg.parseNotice(procoreResponse({ name: "Alvin Hernandez", response: "Reviewed", id, title, date: "2026-11-02T09:15" }));
+  assert.deepEqual([matheson.key, matheson.rev, matheson.kind, matheson.role, matheson.response, matheson.type, matheson.title],
+    ["07 18 13-3", 1, "response", "matheson", "Reviewed", "Shop drawing", title]);
+  assert.equal(reg.computeEntry({ key: matheson.key, events: [matheson] }).status, "With consultant");
 
-  const entry1 = reg.computeEntry({ key: matheson.key, events: [matheson] });
-  assert.equal(entry1.status, "With consultant");
-  assert.equal(entry1.statusDate, "2026-11-02");
-
-  const dsa = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "07 52 16-16.2", title: "Modified Bituminous Roofing Shop Drawings", date: "2026-11-20T14:00", attachments: ["061R2 07 52 16-16.2 Roofing_RR.pdf"] }));
+  const dsa = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id, title, date: "2026-11-20T14:00" }));
   assert.equal(dsa.role, "consultant");
-  assert.equal(dsa.response, "Reviewed as noted");
-  const entry2 = reg.computeEntry({ key: dsa.key, events: [matheson, dsa] });
-  assert.equal(entry2.status, "Reviewed as noted");
-  assert.equal(entry2.latestRev, 2);
-  assert.equal(entry2.discipline, "Envelope & Roofing");
+  const entry = reg.computeEntry({ key: dsa.key, events: [matheson, dsa] });
+  assert.deepEqual([entry.status, entry.statusDate, entry.discipline], ["Reviewed as noted", "2026-11-20", "Envelope & Roofing"]);
 
-  // A Matheson revise-and-resubmit stands on its own.
-  const rr = reg.parseNotice(procoreResponse({ name: "Hari Singh", response: "Revise and resubmit", id: "07 52 16-16.3", title: "Modified Bituminous Roofing Shop Drawings", date: "2026-12-01T08:00" }));
-  const entry3 = reg.computeEntry({ key: rr.key, events: [matheson, dsa, rr] });
-  assert.equal(entry3.latestRev, 3);
-  assert.equal(entry3.status, "Revise and resubmit");
-  assert.deepEqual(entry3.history.map((h) => [h.rev, h.status]), [[2, "Reviewed as noted"], [3, "Revise and resubmit"]]);
-
-  // A sub-consultant listed before Matheson does not make it "With consultant".
-  const pre = reg.parseNotice(procoreResponse({ name: "John Janmohammadi", response: "Reviewed", id: "07 52 16-16.4", title: "Roofing Shop Drawings", date: "2026-12-05T08:00" }));
+  // A sub-consultant listed before Matheson does not make it "With consultant"; Hari Singh last is still Matheson.
+  const pre = reg.parseNotice(procoreResponse({ name: "Paula Mcintosh", response: "Reviewed", id: "07 18 13-3.2", title, date: "2026-12-05T08:00" }));
   assert.equal(pre.role, "pre");
-  assert.equal(reg.computeEntry({ key: pre.key, events: [pre] }).status, "In review");
+  const hari = reg.parseNotice(procoreResponse({ name: "Hari Singh", response: "Reviewed", id, title, date: "2026-11-21", approvers: "Paula Mcintosh (Triumph), Alvin Hernandez (Matheson Constructors Limited), Ashish Kumar (Diamond Schmitt Architects), Hari Singh (Matheson Constructors Limited)" }));
+  assert.equal(hari.role, "matheson");
 });
 
-test("new, distributed, submitter and transmittal notices", () => {
-  const created = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh created this submittal.", date: "2026-12-02T10:00" });
-  assert.equal(created.kind, "new");
-  assert.equal(created.title, "Door Hardware Shop Drawings");
+test("2025 approver notices: padding, 'Last, First (Company)' and New Response", () => {
+  const n = reg.parseNotice(oldProcoreResponse({ name: "Hernandez, Alvin (Matheson Constructors Limited)", response: "Reviewed as noted", id: "03 20 00-38.2", title: "Revised PHASE 1-FDN & SHEAR WALL(R7 only for SI-024)", date: "2026-01-23T15:54" }));
+  assert.deepEqual([n.key, n.rev, n.role, n.response, n.type, n.title], ["03 20 00-38", 2, "matheson", "Reviewed as noted", "Shop drawing", "Revised PHASE 1-FDN & SHEAR WALL(R7 only for SI-024)"]);
+  const dsa = reg.parseNotice(oldProcoreResponse({ name: "Kumar, Ashish (Diamond Schmitt Architects)", response: "Revise and resubmit", id: "03 20 00-45.0", title: "Refuelling Station Slab on Grade", date: "2026-02-20T10:00" }));
+  assert.deepEqual([dsa.role, dsa.response], ["consultant", "Revise and resubmit"]);
+  assert.equal(reg.computeEntry({ key: dsa.key, events: [dsa] }).discipline, "Rebar");
+  assert.deepEqual(reg.approverList(reg.cleanText(oldProcoreResponse({ name: "x", response: "y", id: "03 20 00-1.0", title: "t" }).body)).map((a) => a.company),
+    ["Matheson Constructors Limited", "Diamond Schmitt Architects"]);
+});
+
+test("distributions, status updates and Procore transmittals carry the final response", () => {
+  const status = reg.parseNotice({
+    subject: "2025-048, Docksteader PRPS Reporting Station: Status update on submittal 03 20 00-50.0, Generator Enclosure Fdn. Reinforcing",
+    body: `Alvin Hernandez distributed this submittal.\n\nSubmittal 03 20 00-50.0: Generator Enclosure Fdn. Reinforcing.\n\nAttachments (1):\n\nSubmittal 03 20 00-50-R0-RANpdf.pdf${LINK}\n\nDistributed response(s)\n\nResponder's name:\n\nAshish Kumar (Diamond Schmitt Architects)\n\nResponse:\n\nReviewed as noted\n\nResponse:\n\nReviewed as noted`,
+    date: "2026-12-01T10:00",
+  });
+  assert.deepEqual([status.kind, status.response, status.stamped], ["distributed", "Reviewed as noted", true]);
+
+  const transmittal = reg.parseNotice({
+    subject: "Docksteader PRPS:  REVIEWED AS NOTED - Submittal #03 20 00-50-R0-Generator Enclosure Fdn. Reinforcing",
+    body: "From: Alvin Hernandez (Matheson Constructors Limited)\nSubmittal item details\nTitle: Generator Enclosure Fdn. Reinforcing\nType: Shop drawing\nApprover: Hernandez, Alvin (Matheson Constructors Limited)\nResponse: Reviewed as noted",
+    date: "2026-12-01T10:05",
+  });
+  assert.deepEqual([transmittal.key, transmittal.rev, transmittal.kind, transmittal.response, transmittal.type, transmittal.title],
+    ["03 20 00-50", 0, "distributed", "Reviewed as noted", "Shop drawing", "Generator Enclosure Fdn. Reinforcing"]);
+  assert.equal(reg.computeEntry({ key: transmittal.key, events: [transmittal] }).status, "Reviewed as noted");
+
+  const created = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-02T10:00" });
+  assert.deepEqual([created.kind, created.title], ["new", "Door Hardware Shop Drawings"]);
   assert.equal(reg.computeEntry({ key: created.key, events: [created] }).status, "In review");
-  assert.equal(reg.computeEntry({ key: created.key, events: [created] }).discipline, "Doors & Hardware");
 
-  const distributed = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: Submittal distributed 08 71 00-3.0, Door Hardware Shop Drawings", body: "Hari Singh distributed this submittal.\nResponse: | Reviewed as noted", date: "2026-12-10T10:00" });
-  assert.equal(distributed.kind, "distributed");
-  assert.equal(reg.computeEntry({ key: created.key, events: [created, distributed] }).status, "Reviewed as noted");
-
-  const submitter = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: Submitter Kathy Smith updated their response for submittal 09 30 13-2.1, Tile Layout Drawings", body: "Kathy Smith Submitted this submittal.\nType: | Shop drawing", date: "2026-12-03T10:00" });
-  assert.equal(submitter.kind, "submitted");
-  assert.equal(submitter.role, "submitter");
-
-  const transmittal = reg.parseNotice({ subject: "Docksteader PRPS: Submittal #10 71 13-9 Revision 0: Sunshade Finish", body: "View online | View PDF", date: "2026-12-04T10:00" });
-  assert.equal(transmittal.kind, "transmittal");
-  assert.equal(transmittal.title, "Sunshade Finish");
-  // Untyped, and a finish: not a shop drawing.
-  assert.equal(reg.computeEntry({ key: transmittal.key, events: [transmittal] }), null);
+  const plainTransmittal = reg.parseNotice({ subject: "Docksteader PRPS: Submittal #10 71 13-9 Revision 0: Sunshade Finish", body: "View online | View PDF", date: "2026-12-04T10:00" });
+  assert.deepEqual([plainTransmittal.kind, plainTransmittal.title], ["transmittal", "Sunshade Finish"]);
+  assert.equal(reg.computeEntry({ key: plainTransmittal.key, events: [plainTransmittal] }), null, "untyped finish is not a shop drawing");
 });
 
 test("Diamond Schmitt Newforma notices and stamped files", () => {
@@ -112,74 +133,85 @@ test("Diamond Schmitt Newforma notices and stamped files", () => {
     from: "Ashish Kumar <akumar@dsai.ca>",
     date: "2026-12-11 11:18 ET",
   });
-  assert.equal(nf.key, "07 27 14-4");
-  assert.equal(nf.rev, 2);
-  assert.equal(nf.role, "consultant");
-  assert.equal(nf.response, "Revise and resubmit");
-  assert.equal(nf.date, "2026-12-11T11:18");
-  assert.equal(nf.title, "Revised Air Barrier Shop Drawings");
+  assert.deepEqual([nf.key, nf.rev, nf.role, nf.response, nf.date, nf.title], ["07 27 14-4", 2, "consultant", "Revise and resubmit", "2026-12-11T11:18", "Revised Air Barrier Shop Drawings"]);
 
   const file = reg.parseNotice({ subject: "REVIEWED AS NOTED_Submittal #07 52 16-16 Revision 2", file: "REVIEWED AS NOTED_Submittal #07 52 16-16 Revision 2.pdf", driveLink: "https://drive.google.com/file/d/abc/view", date: "2026-11-21", source: "procoreInbox" });
-  assert.equal(file.kind, "file");
-  assert.equal(file.response, "Reviewed as noted");
-  assert.equal(file.driveLink, "https://drive.google.com/file/d/abc/view");
+  assert.deepEqual([file.kind, file.response, file.driveLink], ["file", "Reviewed as noted", "https://drive.google.com/file/d/abc/view"]);
 
-  const ran = reg.parseNotice({ subject: "Submittal 03 20 00-28-R1 Revised Rebar (RAN).pdf", file: "Submittal 03 20 00-28-R1 Revised Rebar (RAN).pdf", driveLink: "https://drive.google.com/file/d/ran/view", date: "2026-10-01", source: "drive" });
-  assert.equal(ran.response, "Reviewed as noted");
-  const entry = reg.computeEntry({ key: ran.key, events: [ran] });
-  assert.equal(entry.status, "Reviewed as noted");
-  assert.equal(entry.driveLink, "https://drive.google.com/file/d/ran/view");
-  assert.equal(entry.discipline, "Structural & Rebar");
+  assert.equal(reg.fileStatus("Submittal 03 20 00-26-R3-Ph 1 and 2 Fdn Wall (Dwgs R11, R12)-RANpdf.pdf"), "Reviewed as noted");
+  assert.equal(reg.fileStatus("027R3 03 20 00-26.3 Revised Ph1. and Ph2 Foundation Walls_RN.pdf"), "Reviewed as noted");
+  assert.equal(reg.fileStatus("225R1 26 50 00-5.1 Rev SR-030 - Lighting Type H1-RR.pdf"), "Revise and resubmit");
+  assert.equal(reg.fileStatus("Submittal 03 20 00-28-R1 Revised Rebar (RAN).pdf"), "Reviewed as noted");
+  assert.equal(reg.fileStatus("Transmittal_Submittal - 225R1 (Responded and Closed).pdf"), null);
 
-  assert.equal(reg.fileStatus("106R1 08 36 13-1.1 - Revised Sectional Steel doors Shop drawings_RR.pdf"), "Returned");
-  // Links that are not Google Drive are dropped.
   const bad = reg.parseNotice({ subject: "07 44 36-05-R0 Soffit Shop Drawings_RR.pdf", file: "07 44 36-05-R0 Soffit Shop Drawings_RR.pdf", driveLink: "https://example.com/x.pdf", source: "drive" });
   assert.equal(bad.driveLink, null);
 });
 
-test("shop drawings only, and automated digests and passing mentions are ignored", () => {
-  const substitution = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "08 71 00-9.0", title: "Hinge Substitution", type: "Substitution Request", date: "2026-12-01" }));
-  assert.equal(reg.computeEntry({ key: substitution.key, events: [substitution] }), null);
-  const productData = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "09 65 13-1.0", title: "Resilient Base", type: "Product Data", date: "2026-12-01" }));
-  assert.equal(reg.computeEntry({ key: productData.key, events: [productData] }), null);
-  const general = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "01 33 00-1.0", title: "Shop Drawing Schedule", date: "2026-12-01" }));
-  assert.equal(general, null);
+test("replies, follow-ups, digests and other projects are not notices", () => {
+  assert.equal(reg.parseNotice({ subject: "RE: Docksteader PRPS: REVIEWED AS NOTED - Submittal #04 05 19-58-R0-Masonry", body: "Thanks Alvin" }), null);
+  assert.equal(reg.parseNotice({ subject: "Docksteader PRPS: FOLLOW UP - Submittals", body: "Can you review 05 50 00-5 and 03 20 00-18?", attachments: ["Submittal log.pdf"] }), null);
   assert.equal(reg.parseNotice({ subject: "Docksteader/Matheson digest – Dec 11", body: "Submittal 08 44 13-15.3: Curtainwall" }), null);
   assert.equal(reg.parseNotice({ subject: "Docksteader briefing – Fri Dec 11", body: "Submittal 08 44 13-15.3: Curtainwall" }), null);
-  assert.equal(reg.parseNotice({ subject: "Re: Docksteader site meeting", body: "We discussed 08 44 13-15 on site." }), null);
   assert.equal(reg.parseNotice({ subject: "Other project", body: "Submittal 08 44 13-15.3: Curtainwall" }), null);
+  const fw = reg.parseNotice({ ...oldProcoreResponse({ name: "Schaeffer, Kathy (Matheson Constructors Limited)", response: "Reviewed", id: "03 20 00-41.0", title: "Phase 2 Footings", date: "2025-11-17T10:00" }), subject: "FW: Docksteader PRPS Reporting Station: Approver Schaeffer, Kathy (Matheson Constructors Limited) updated their response for submittal (#03 20 00-41.0: Phase 2 Footings)" });
+  assert.deepEqual([fw.role, fw.response, fw.title], ["matheson", "Reviewed", "Phase 2 Footings"]);
 });
 
-test("the portal's manual fixes", () => {
-  const fixes = Object.fromEntries(reg.MANUAL.map((m) => [`${m.spec}-${m.number}`, reg.computeEntry({ key: `${m.spec}-${m.number}`, events: [] })]));
-  assert.deepEqual([fixes["08 44 13-15"].latestRev, fixes["08 44 13-15"].status, fixes["08 44 13-15"].statusDate], [3, "In review", "2026-10-06"]);
-  assert.deepEqual([fixes["23 83 00-2"].latestRev, fixes["23 83 00-2"].status, fixes["23 83 00-2"].statusDate], [2, "In review", "2026-10-16"]);
-  assert.deepEqual([fixes["21 13 00-82"].latestRev, fixes["21 13 00-82"].status, fixes["21 13 00-82"].statusDate], [2, "Reviewed", "2026-12-03"]);
-  assert.deepEqual([fixes["32 80 00-2"].latestRev, fixes["32 80 00-2"].status, fixes["32 80 00-2"].statusDate], [1, "In review", "2026-11-16"]);
-  assert.deepEqual([fixes["08 33 24-1"].latestRev, fixes["08 33 24-1"].status, fixes["08 33 24-1"].statusDate], [3, "Reviewed as noted", "2026-09-17"]);
-  assert.equal(fixes["23 73 11-1"].status, "Revise and resubmit · check");
-  assert.equal(fixes["23 73 11-1"].check, true);
-  assert.deepEqual([fixes["03 20 00-43"].latestRev, fixes["03 20 00-43"].status], [3, "In review"]);
-  assert.deepEqual([fixes["03 20 00-49"].latestRev, fixes["03 20 00-49"].status, fixes["03 20 00-49"].statusDate], [1, "Reviewed", "2026-10-29"]);
+test("shop drawings only: Procore's type, or the list", () => {
+  const sub = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Revise and resubmit", id: "26 50 00-5.1", title: "Revised Substiution Request: SR-030 - Lighting Type H1", type: "Substitution Request", date: "2026-11-17" }));
+  assert.equal(sub.type, "Substitution Request");
+  assert.equal(reg.computeEntry({ key: sub.key, events: [sub] }), null);
+  const pds = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "22 13 00-5.1", title: "Oil Interceptor (OSI-1) PDS", type: "Shop drawing", date: "2026-04-15" }));
+  assert.equal(reg.computeEntry({ key: pds.key, events: [pds] }), null, "a PDS is not a shop drawing");
+  const joist = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "05 21 00-57.1", title: "Revised Joist Shop drawings", date: "2026-04-15" }));
+  assert.equal(reg.computeEntry({ key: joist.key, events: [joist] }).discipline, "Structural");
+  // On the list, whatever the mail's type says.
+  const listedTyped = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "11 11 26-1.2", title: "Revised vehicle wash system shop drawings and product data", type: "Product Data", date: "2026-11-01" }));
+  assert.ok(reg.computeEntry({ key: listedTyped.key, events: [listedTyped] }));
+});
 
-  // Older mail does not undo a fix; a later response on that rev, or a higher rev, does.
-  const older = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Revise and resubmit", id: "08 44 13-15.2", title: "Revised Curtainwall Shop Drawings", date: "2026-10-02T10:00" }));
-  const withOlder = reg.computeEntry({ key: "08 44 13-15", events: [older] });
-  assert.equal(withOlder.latestRev, 3);
-  assert.equal(withOlder.status, "In review");
-  assert.deepEqual(withOlder.history.map((h) => [h.rev, h.status]), [[2, "Revise and resubmit"], [3, "In review"]]);
+test("the Dec 13 list, and when newer mail wins", () => {
+  assert.equal(reg.LIST.length, 69);
+  const listOnly = (key) => reg.computeEntry({ key, events: [] });
+  assert.deepEqual([listOnly("08 44 13-15").latestRev, listOnly("08 44 13-15").status, listOnly("08 44 13-15").statusDate], [3, "In review", "2026-10-06"]);
+  assert.deepEqual([listOnly("11 81 29-1").latestRev, listOnly("11 81 29-1").status], [2, "Void"]);
+  assert.deepEqual([listOnly("23 73 11-1").status, listOnly("23 73 11-1").check], ["Revise and resubmit · check", true]);
+  assert.equal(listOnly("03 35 00-3").discipline, "Rebar");
+  assert.equal(listOnly("03 20 00-43").discipline, "Rebar");
+  assert.equal(listOnly("03 45 00-47").discipline, "Structural");
+  assert.equal(listOnly("33 41 00-6").status, "Reviewed as noted");
 
-  const later = reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "08 44 13-15.3", title: "Revised Curtainwall Shop Drawings", date: "2026-12-12T10:00" }));
-  assert.equal(reg.computeEntry({ key: "08 44 13-15", events: [older, later] }).status, "Reviewed as noted");
+  const ev = (id, name, response, date, extra = {}) => reg.parseNotice(oldProcoreResponse({ name, response, id, title: "T", date, ...extra }));
+  const alvin = "Hernandez, Alvin (Matheson Constructors Limited)";
+  const ashish = "Kumar, Ashish (Diamond Schmitt Architects)";
 
-  const higher = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 03 20 00-43.4, Rebar Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-12T10:00" });
-  const rebar = reg.computeEntry({ key: "03 20 00-43", events: [higher] });
-  assert.deepEqual([rebar.latestRev, rebar.status], [4, "In review"]);
+  // Mail behind the list: the list stands (03 20 00-18 R2 with consultant, mail only shows R2 submitted).
+  const sub = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 03 20 00-18.2, Strip Ftg", body: "Hari Singh created this submittal.\nType: Shop drawing", date: "2026-01-16T10:00" });
+  assert.equal(reg.computeEntry({ key: "03 20 00-18", events: [sub] }).status, "With consultant");
+
+  // A further step on the same revision wins: list R3 in review, mail shows Matheson reviewed → with consultant.
+  const step = ev("08 44 13-15.3", alvin, "Reviewed", "2026-12-01T10:00");
+  assert.equal(reg.computeEntry({ key: "08 44 13-15", events: [step] }).status, "With consultant");
+
+  // A higher revision in the mail wins (03 20 00-26 R3 reviewed as noted vs list R2 with consultant).
+  const r3 = ev("03 20 00-26.3", ashish, "Reviewed as noted", "2026-02-17T17:25");
+  const e26 = reg.computeEntry({ key: "03 20 00-26", events: [r3] });
+  assert.deepEqual([e26.latestRev, e26.status, e26.source], [3, "Reviewed as noted", "mail"]);
+
+  // Both a response on the same revision: the list wins unless the mail is dated after Dec 13.
+  const older = ev("05 51 00-1.0", ashish, "Reviewed as noted", "2025-09-19T10:17");
+  assert.equal(reg.computeEntry({ key: "05 51 00-1", events: [older] }).status, "Revise and resubmit");
+  const newer = ev("05 51 00-1.0", ashish, "Reviewed as noted", "2026-12-15T10:17");
+  assert.equal(reg.computeEntry({ key: "05 51 00-1", events: [newer] }).status, "Reviewed as noted");
+
+  // A later rev of a listed submittal (new mail after Dec 13) shows the new rev.
+  const r4 = reg.parseNotice({ subject: "2025-048, Docksteader PRPS Reporting Station: New submittal 03 20 00-43.4, Rebar Shop Drawings", body: "Hari Singh created this submittal.\nType: | Shop drawing", date: "2026-12-20T10:00" });
+  assert.deepEqual([reg.computeEntry({ key: "03 20 00-43", events: [r4] }).latestRev, reg.computeEntry({ key: "03 20 00-43", events: [r4] }).status], [4, "In review"]);
 });
 
 test("publicEntry exposes only the public fields", () => {
-  const entry = reg.computeEntry({ key: "08 44 13-15", events: [] });
-  const pub = reg.publicEntry(entry);
+  const pub = reg.publicEntry(reg.computeEntry({ key: "08 44 13-15", events: [] }));
   assert.deepEqual(Object.keys(pub).sort(), ["date", "discipline", "driveLink", "rev", "spec", "status", "title"]);
   assert.equal(pub.spec, "08 44 13-15");
 });
@@ -191,17 +223,14 @@ test("noticesFromPayload reads briefing mail, Procore saves and Drive files", ()
     procoreInbox: [{ type: "Submittal", subject: "REVIEWED_Submittal #08 11 13-2 Revision 1", file: "f.pdf", driveLink: "https://drive.google.com/file/d/1/view" }, { type: "RFI", subject: "RFI 12" }],
     driveFiles: [{ name: "07 44 36-05-R0 Soffit_RR.pdf", link: "https://drive.google.com/file/d/2/view", modified: "2026-12-01T10:00" }, { name: "notes.pdf" }],
   });
-  assert.equal(notices.length, 4);
-  assert.equal(notices[0].source, "mail");
-  assert.equal(notices[2].source, "procoreInbox");
-  assert.equal(notices[3].source, "drive");
+  assert.deepEqual(notices.map((n) => n.source), ["mail", "mail", "procoreInbox", "drive"]);
 });
 
-test("updateRegister stores events once and the API serves the computed register", async () => {
+test("updateRegister stores events once, records the backfill, and the API serves the register", async () => {
   const store = new Map();
   const db = {
     collection: () => ({
-      doc: (id) => ({ id }),
+      doc: (id) => ({ id, set: async (data) => store.set(id, { ...(store.get(id) || {}), ...data }) }),
       get: async () => ({ forEach: (fn) => [...store.entries()].forEach(([id, d]) => fn({ id, data: () => d })) }),
     }),
     runTransaction: async (fn) => fn({
@@ -210,12 +239,13 @@ test("updateRegister stores events once and the API serves the computed register
     }),
   };
   const FieldValue = { serverTimestamp: () => "ts" };
-  const notice = procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "07 52 16-16.2", title: "Roofing Shop Drawings", date: "2026-11-20T14:00" });
+  const notice = procoreResponse({ name: "Ashish Kumar", response: "Reviewed as noted", id: "07 18 13-3.2", title: "Traffic Coating Shop Drawings", date: "2026-11-20T14:00" });
   const first = await reg.updateRegister({ db, FieldValue, notices: [notice, notice] });
   assert.equal(first.added, 1);
-  const again = await reg.updateRegister({ db, FieldValue, notices: [notice] });
+  const again = await reg.updateRegister({ db, FieldValue, notices: [notice], backfill: { stage: "done", sent: 5, done: true, version: "v2" } });
   assert.equal(again.added, 0);
-  const doc = store.get("07-52-16-16");
+  assert.equal(store.get("_backfill").done, true);
+  const doc = store.get("07-18-13-3");
   assert.equal(doc.status, "Reviewed as noted");
   assert.ok(!JSON.stringify(doc).includes("Ashish"), "no names stored");
   assert.ok(!JSON.stringify(doc).includes("Ball in court"), "no mail text stored");
@@ -224,43 +254,7 @@ test("updateRegister stores events once and the API serves the computed register
   const res = { set() {}, status() { return this; }, json(body) { out = body; } };
   await reg.createRegisterApiHandler({ db, logger: { error() {} } })({ method: "GET" }, res);
   assert.equal(out.ok, true);
-  const roofing = out.submittals.find((s) => s.spec === "07 52 16-16");
-  assert.deepEqual(roofing, { spec: "07 52 16-16", rev: 2, title: "Roofing Shop Drawings", status: "Reviewed as noted", date: "2026-11-20", discipline: "Envelope & Roofing", driveLink: null });
-  assert.ok(out.submittals.some((s) => s.spec === "08 44 13-15" && s.rev === 3), "manual fixes are listed");
-});
-
-test("a real Procore approver notice (blank lines between labels and values, long links)", () => {
-  const link = `<https://app.procore.com/3118812/project/submittal_log_approvers/document_downloader_share?jwt=${"x".repeat(600)}>`;
-  const body = [
-    "Please be cautious.", "This email originates from outside of the Organization", "________________________________",
-    "Ashish Kumar Revise and resubmit this submittal.", "", "Matheson Constructors Limited", "", "2025-048 - Docksteader PRPS Reporting Station", "",
-    "Submittal 26 50 00-5.1: Revised Substiution Request: SR-030 - Lighting Type H1.", "", "Ball in court:", "", "Hari Singh (Matheson Constructors Limited)", "",
-    "Response:", "", "Revise and resubmit", "", "Attachments:", "",
-    `Transmittal_Submittal - 225R1 (Responded and Closed).pdf${link}`, `225R1 26 50 00-5.1 Rev SR-030 - Lighting Type H1-RR.pdf${link}`,
-    `View in Procore${link}`, "________________________________", "General information", "", "Spec section:", "", "26 50 00 - LIGHTING", "",
-    "Type:", "", "Substitution Request", "", "Type:", "", "Substitution Request", "", "Approvers:", "",
-    "Ryan Cherrey (O'Connor Electric Ltd.), Hari Singh (Matheson Constructors Limited), Ashish Kumar (Diamond Schmitt Architects)",
-  ].join("\n");
-  const e = reg.parseNotice({
-    subject: "2025-048, Docksteader PRPS Reporting Station: Approver Ashish Kumar updated their response for submittal 26 50 00-5.1, Revised Substiution Request:  SR-030 - Lighting Type H1",
-    body, date: "2026-11-17T18:21", from: "mdiab@mathesonconstructors.com",
-  });
-  assert.equal(e.key, "26 50 00-5");
-  assert.equal(e.rev, 1);
-  assert.equal(e.role, "consultant");
-  assert.equal(e.response, "Revise and resubmit");
-  assert.equal(e.type, "Substitution Request");
-  assert.equal(e.stamped, true);
-  assert.equal(e.title, "Revised Substiution Request: SR-030 - Lighting Type H1");
-  assert.equal(reg.computeEntry({ key: e.key, events: [e] }), null, "a substitution request is not a shop drawing");
-
-  // Hari Singh last in the approver list is still Matheson.
-  const hari = reg.parseNotice({
-    subject: "2025-048, Docksteader PRPS Reporting Station: Approver Hari Singh updated their response for submittal 07 44 36-9.1, Backpainted  Glass Shop Drawings",
-    body: "Hari Singh Reviewed this submittal.\n\nResponse:\n\nReviewed\n\nType:\n\nShop drawing\n\nApprovers:\n\nPaula Mcintosh (Triumph Roofing & Sheet Metal Inc.), Alvin Hernandez (Matheson Constructors Limited), Ashish Kumar (Diamond Schmitt Architects), Hari Singh (Matheson Constructors Limited)",
-    date: "2026-11-17T10:26",
-  });
-  assert.equal(hari.role, "matheson");
-  assert.equal(hari.type, "Shop drawing");
-  assert.equal(reg.computeEntry({ key: hari.key, events: [hari] }).status, "With consultant");
+  assert.deepEqual(out.submittals.find((s) => s.spec === "07 18 13-3"),
+    { spec: "07 18 13-3", rev: 2, title: "Traffic Coating Shop Drawings", status: "Reviewed as noted", date: "2026-11-20", discipline: "Envelope & Roofing", driveLink: null });
+  assert.equal(out.count, 70, "the 69 listed plus the one from mail");
 });

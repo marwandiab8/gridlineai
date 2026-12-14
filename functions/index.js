@@ -10424,7 +10424,7 @@ exports.docksteaderBriefing = onRequest(
     FieldValue,
     logger,
     token: () => DOCKSTEADER_BRIEFING_TOKEN.value(),
-    updateShopDrawings: (notices) => updateShopDrawingRegister({ db, FieldValue, logger, notices }),
+    updateShopDrawings: (notices, backfill) => updateShopDrawingRegister({ db, FieldValue, logger, notices, backfill }),
   })
 );
 
