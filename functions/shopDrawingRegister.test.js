@@ -234,6 +234,15 @@ test("the 16 shop drawings added on Dec 14 follow the mail alone", () => {
   // Shown even when the mail's type is missing or says otherwise; nothing without mail.
   assert.ok(reg.computeEntry({ key: "08 63 00-1", events: [reg.parseNotice(procoreResponse({ name: "Ashish Kumar", response: "Reviewed", id: "08 63 00-1.1", title: "Revised Tubular skylights", type: "Test Report", date: "2026-05-01" }))] }));
   assert.equal(reg.computeEntry({ key: "08 63 00-1", events: [] }), null);
+  // 08 63 00-1: R2 is test data (a Test Report), so the shop drawing R1 stands; a later shop drawing revision still wins.
+  const sky = (rev, type, response, date, title) => reg.parseNotice(procoreResponse({ name: "Alvin Hernandez", response, id: `08 63 00-1.${rev}`, title, type, date }));
+  const s1 = sky(1, "Shop drawing", "Reviewed as noted", "2026-06-16T16:15", "Revised Tubular skylights");
+  const s2 = sky(2, "Test Report", "Reviewed", "2026-12-08T16:00", "Revised Tubular Skylights Test Data");
+  const shown = reg.computeEntry({ key: "08 63 00-1", events: [s1, s2] });
+  assert.deepEqual([shown.latestRev, shown.status, shown.statusDate, shown.title], [1, "Reviewed as noted", "2026-06-16", "Revised Tubular skylights"]);
+  const s3 = sky(3, "Shop drawing", "Reviewed", "2027-01-10T10:00", "Revised Tubular skylights");
+  const next = reg.computeEntry({ key: "08 63 00-1", events: [s1, s2, s3] });
+  assert.deepEqual([next.latestRev, next.status], [3, "With consultant"]);
   assert.equal(reg.disciplineFor("33 46 11"), "Landscape & Civil");
   assert.equal(reg.disciplineFor("08 63 00"), "Glazing");
 });

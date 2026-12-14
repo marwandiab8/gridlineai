@@ -103,6 +103,10 @@ const LIST_BY_KEY = new Map(LIST.map((l) => [l.key, l]));
 
 // Shop drawings Procore typed as such that the Dec 13 list left out; Marwan added them on Dec 14. Their revision and
 // status come from the mail alone.
+// Marwan's call (Dec 14): the skylight shop drawing is R1, reviewed as noted Jun 16 (R2 is test data). Stands while R1
+// is the latest shop drawing revision and the mail shows nothing further on it.
+const PINNED = new Map([["08 63 00-1", { rev: 1, status: "Reviewed as noted", date: "2026-06-16" }]]);
+
 const ADDED = new Set([
   "03 20 00-45", "03 20 00-47", "03 20 00-50", "03 45 00-44", "05 21 00-57", "05 51 00-4", "07 42 96-7", "08 33 23.13-11",
   "08 42 31-3", "08 63 00-1", "22 40 00-4", "22 40 00-5", "26 29 10-1", "26 35 33.01-56", "33 41 00-9", "33 46 11-2",
@@ -550,8 +554,26 @@ function revisionStatus(events) {
  * The register entry for one submittal from its stored events and the Dec 13 list.
  * Returns null when it is not a shop drawing.
  */
+/**
+ * Revisions that are not shop drawings: every typed notice of the revision names another type (e.g. 08 63 00-1 R2,
+ * "Tubular Skylights Test Data", a Test Report) while another revision of the submittal is a shop drawing.
+ */
+function nonShopRevisions(events) {
+  const types = new Map();
+  for (const e of events) {
+    if (!e.type || !Number.isInteger(e.rev)) continue;
+    if (!types.has(e.rev)) types.set(e.rev, []);
+    types.get(e.rev).push(isShopDrawingType(e.type));
+  }
+  const shopRevs = [...types].filter(([, t]) => t.some(Boolean)).map(([r]) => r);
+  if (!shopRevs.length) return new Set();
+  return new Set([...types].filter(([, t]) => !t.some(Boolean)).map(([r]) => r));
+}
+
 function computeEntry({ key, spec, number, events = [] }) {
-  const list = events.filter((e) => e && e.key === key);
+  const all = events.filter((e) => e && e.key === key);
+  const skip = nonShopRevisions(all);
+  const list = all.filter((e) => !(Number.isInteger(e.rev) && skip.has(e.rev)));
   const listed = LIST_BY_KEY.get(key) || null;
   if (!list.length && !listed) return null;
   spec = spec || (list[0] && list[0].spec) || (listed && listed.spec);
@@ -615,6 +637,10 @@ function computeEntry({ key, spec, number, events = [] }) {
     }
   }
   history.sort((a, b) => a.rev - b.rev);
+  const pin = PINNED.get(key);
+  if (pin && history.length && history[history.length - 1].rev === pin.rev && statusRank(history[history.length - 1].status) < 3) {
+    Object.assign(history[history.length - 1], { status: pin.status, date: `${pin.date}T00:00`, source: "pinned" });
+  }
   const latest = history[history.length - 1];
 
   // Drive link: the latest revision's stamped / review file first, then any file of that revision.
