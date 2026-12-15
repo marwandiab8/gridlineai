@@ -405,6 +405,14 @@
               </p>
             </div>
 
+            <a class="lw-entry card" href="#lookahead-update">
+              <span>
+                <strong>Weekly lookahead update</strong>
+                <span class="muted small">Roll last week's workbook forward on your phone or laptop and download the new one.</span>
+              </span>
+              <span class="lw-entry-arrow" aria-hidden="true">→</span>
+            </a>
+
             <article class="card">
               <div class="card-head">
                 <div>
@@ -474,6 +482,70 @@
                 <pre id="assistantScheduleSummary" class="assistant-schedule-output hidden"></pre>
               </div>
             </article>
+          </section>
+
+          <section class="view-panel hidden" data-view-panel="lookahead-update" data-min-role="management">
+            <div class="page-header">
+              <div>
+                <p class="eyebrow"><a href="#lookahead" class="lw-back">← 3-Week Lookahead</a></p>
+                <h2>Weekly Lookahead Update</h2>
+              </div>
+              <p class="muted">The workbook stays on this device unless you press Save to GridlineAI.</p>
+            </div>
+
+            <div id="lookaheadUpdateRoot" class="lw-root">
+              <article class="card lw-setup">
+                <div class="lw-setup-grid">
+                  <div class="form-row">
+                    <label for="lookaheadUpdateFile">Last week's schedule (.xlsx)</label>
+                    <input
+                      type="file"
+                      id="lookaheadUpdateFile"
+                      accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    />
+                  </div>
+                  <div class="form-row">
+                    <label for="lookaheadUpdateWindow">New window starts (Monday)</label>
+                    <input type="date" id="lookaheadUpdateWindow" />
+                    <span id="lookaheadUpdateRange" class="lw-range" aria-live="polite"></span>
+                  </div>
+                </div>
+                <div id="lookaheadUpdateStatus" class="project-manager-result muted small" aria-live="polite">
+                  Choose last week's workbook to start.
+                </div>
+                <div id="lookaheadUpdateDraftBar" class="lw-draft hidden"></div>
+              </article>
+
+              <div id="lookaheadUpdateEditor" class="lw-editor hidden">
+                <div id="lookaheadUpdateWarnings" class="lw-warnings hidden" role="note"></div>
+                <div id="lookaheadUpdateNoWork" class="lw-nowork hidden" role="group" aria-label="No-work days"></div>
+                <div class="lw-toolbar">
+                  <div id="lookaheadUpdateFilters" class="lw-filters" role="group" aria-label="Show"></div>
+                  <input type="search" id="lookaheadUpdateSearch" class="lw-search" placeholder="Search activities" aria-label="Search activities" />
+                </div>
+                <datalist id="lookaheadUpdateActionByList"></datalist>
+                <div id="lookaheadUpdateList" class="lw-list"></div>
+                <div class="lw-add-section">
+                  <label class="lw-label" id="lookaheadUpdateAddSectionLabel" for="lookaheadUpdateAddSection">Add a section (Site Logistics zones only)</label>
+                  <select id="lookaheadUpdateAddSection" class="project-manager-select"></select>
+                  <div id="lookaheadUpdateAddZone" class="lw-add-zone hidden">
+                    <input type="text" id="lookaheadUpdateAddZoneName" placeholder="Zone name" autocomplete="off" enterkeyhint="done" />
+                    <button type="button" class="btn-secondary lw-small-btn" id="lookaheadUpdateAddZoneButton">+ Add zone</button>
+                  </div>
+                  <p id="lookaheadUpdateAddSectionNote" class="muted small" aria-live="polite"></p>
+                </div>
+                <div class="lw-footer">
+                  <div class="lw-footer-inner">
+                    <span id="lookaheadUpdateChanges" class="lw-changes small"></span>
+                    <div class="lw-footer-actions">
+                      <button type="button" class="btn-secondary" id="lookaheadUpdateSave" disabled>Save to GridlineAI</button>
+                      <button type="button" class="btn-primary" id="lookaheadUpdateDownload">Download updated schedule</button>
+                    </div>
+                  </div>
+                  <div id="lookaheadUpdateResult" class="lw-result small" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section class="view-panel hidden" data-view-panel="messages" data-min-role="admin">

@@ -836,24 +836,17 @@
    */
   async function parseLookaheadForEditing(JSZip, bytes) {
     const book = await loadWorkbook(JSZip, bytes);
+    const mathesonModel = parseSheet(book.sheetXml);
+    const matheson = readMathesonLayout(book, mathesonModel);
+    if (matheson) return mathesonEditingView(book, matheson);
     const { model, actionByList, zoneNames, holidaySerials } = await readEditingContext(book);
     const g2 = cellValue(rowCell(model.rows.find((r) => r.r === 2), "G"), book.sst);
     const { lastDataRow, sections, activities, warnings } = analyseModel(model, book.sst, zoneNames);
     if (!sections.length) {
-      const byRow = new Map(model.rows.map((r) => [r.r, r]));
-      const textAt = (r, c) => {
-        const row = byRow.get(r);
-        return row ? cellValue(rowCell(row, numberToCol(c)), book.sst) : "";
-      };
-      if (findMathesonHeaderRow(textAt)) {
-        throw new Error(
-          "This is the Matheson 3 Week Look Ahead layout. This page can only update the original " +
-            "3 Weeks Look Ahead Schedule workbook for now; the look-ahead import and reports do read the Matheson layout."
-        );
-      }
       throw new Error("No sections were found. Is this the 3 Weeks Look Ahead Schedule workbook?");
     }
     return {
+      layout: "original",
       sheetName: book.main.name,
       windowStartSerial: typeof g2 === "number" ? Math.floor(g2) : null,
       windowStartDateKey: typeof g2 === "number" ? serialToDateKey(g2) : null,
@@ -1011,8 +1004,8 @@
       }
       return `<c${attrs}>${f}${v}</c>`;
     }
-    // A plain cell that only moved: same XML, new reference.
-    return cell.raw.replace(/^<c\b([^>]*?)(\/?>)/, (w, a, close) => `<c${setAttr(a, "r", cell.ref)}${close}`);
+    // A plain cell that only moved or was restyled: same value XML, new reference/attributes.
+    return cell.raw.replace(/^<c\b([^>]*?)(\/?>)/, (w, a, close) => `<c${setAttr(cell.attrs, "r", cell.ref)}${close}`);
   }
 
   function renderRow(row, sst) {
@@ -1222,7 +1215,7 @@
   }
 
   function shiftDrawingXml(xml, at) {
-    return xml.replace(/(<xdr:row>)(\d+)(<\/xdr:row>)/g, (w, a, r, b) => a + (Number(r) >= at - 1 ? Number(r) + 1 : r) + b);
+    return xml.replace(/(<(?:xdr:)?row>)(\d+)(<\/(?:xdr:)?row>)/g, (w, a, r, b) => a + (Number(r) >= at - 1 ? Number(r) + 1 : r) + b);
   }
 
   // --- recompute cached values --------------------------------------------
@@ -1411,6 +1404,9 @@
    */
   async function buildUpdatedWorkbook(JSZip, bytes, edits = {}) {
     const book = await loadWorkbook(JSZip, bytes);
+    const mathesonModel = parseSheet(book.sheetXml);
+    const matheson = readMathesonLayout(book, mathesonModel);
+    if (matheson) return buildMathesonWorkbook(book, mathesonModel, matheson, edits);
     const context = await readEditingContext(book);
     const model = context.model;
     const sst = makeSst(book);
@@ -1649,6 +1645,1084 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Matheson 3 Week Look Ahead layout (one sheet, plain values, no formulas)
+  //
+  //   Row 1  legend (Planned / Complete / Pour) and the logo
+  //   Row 2  "3 Week Look Ahead Schedule - Dec 14, 2026 to Jan 3, 2027"
+  //   Row 3  "<project>, Matheson Constructors. Dec 11, 2026. No work Dec 25, Dec 28 or Jan 1."
+  //   Row 4  Zone | Activity | Action By | Start | Finish | Work days | Status | Notes | "Week of Dec 14" ...
+  //   Row 5  day labels "M\n14" ...: 21 columns, Monday to Sunday, three weeks
+  //   Zone rows: the zone in A, B-H empty, day-of-month numbers in the day columns.
+  //   Activity rows repeat the zone in A. The bars are cell fills: blue work days,
+  //   green "P" pours, grey weekends and no-work days, and "›" in the last
+  //   column for work that has a Start but no Finish.
+  // Nothing in it is a formula, so the writer sets the values and fills itself.
+  // ---------------------------------------------------------------------------
+
+  const MONTH_INDEX = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11,
+  };
+
+  function monthIndex(name) {
+    const key = String(name || "").toLowerCase().replace(/\./g, "");
+    if (Object.prototype.hasOwnProperty.call(MONTH_INDEX, key)) return MONTH_INDEX[key];
+    const short = key.slice(0, 3);
+    return Object.prototype.hasOwnProperty.call(MONTH_INDEX, short) ? MONTH_INDEX[short] : null;
+  }
+
+  function ymdKey(year, month, day) {
+    const d = new Date(Date.UTC(year, month, day));
+    if (d.getUTCMonth() !== month || d.getUTCDate() !== day) return null;
+    return d.toISOString().slice(0, 10);
+  }
+
+  function addDaysToKey(dateKey, days) {
+    return serialToDateKey(dateKeyToSerial(dateKey) + days);
+  }
+
+  /**
+   * "Dec 14, 2026 to Jan 3, 2027" (start year optional) anywhere in the text.
+   * Returns { startDateKey, endDateKey, index, matched } or null; parseTitleRange drops index/matched.
+   */
+  function findTitleRange(text) {
+    const m =
+      /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?\s*(?:to|through|thru|–|—|-)\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})/i.exec(
+        String(text || "")
+      );
+    if (!m) return null;
+    const m1 = monthIndex(m[1]);
+    const m2 = monthIndex(m[4]);
+    if (m1 == null || m2 == null) return null;
+    const endYear = Number(m[6]);
+    const startYear = m[3] ? Number(m[3]) : m1 > m2 ? endYear - 1 : endYear;
+    const startDateKey = ymdKey(startYear, m1, Number(m[2]));
+    const endDateKey = ymdKey(endYear, m2, Number(m[5]));
+    return startDateKey && endDateKey ? { startDateKey, endDateKey, index: m.index, matched: m[0] } : null;
+  }
+
+  function parseTitleRange(text) {
+    const found = findTitleRange(text);
+    return found ? { startDateKey: found.startDateKey, endDateKey: found.endDateKey } : null;
+  }
+
+  /** "Dec 25, Dec 28, Jan 1" after "no-work" / "holiday" / "shutdown", with years from the window. */
+  function parseNoWorkDays(text, window) {
+    const source = String(text || "");
+    const at = source.search(/no[\s-]*work|holiday|shut\s*down/i);
+    if (at < 0 || !window || !window.startDateKey) return [];
+    const out = [];
+    const re = /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/g;
+    re.lastIndex = at;
+    let m;
+    const startYear = Number(window.startDateKey.slice(0, 4));
+    const lo = addDaysToKey(window.startDateKey, -31);
+    const hi = addDaysToKey(window.endDateKey || window.startDateKey, 31);
+    while ((m = re.exec(source))) {
+      const month = monthIndex(m[1]);
+      if (month == null) continue;
+      const years = m[3] ? [Number(m[3])] : [startYear, startYear + 1];
+      const key = years.map((y) => ymdKey(y, month, Number(m[2]))).find((k) => k && k >= lo && k <= hi);
+      if (key && !out.includes(key)) out.push(key);
+    }
+    return out.sort();
+  }
+
+  function formatLongDate(serial) {
+    const key = serialToDateKey(serial);
+    return `${MONTHS_SHORT[Number(key.slice(5, 7)) - 1]} ${Number(key.slice(8, 10))}, ${key.slice(0, 4)}`;
+  }
+
+  function joinWithOr(items) {
+    if (items.length <= 1) return items.join("");
+    return `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
+  }
+
+  /** Replaces (or adds, or drops) the "No work Dec 25, Dec 28 or Jan 1." sentence. `days` are short dates. */
+  function rewriteNoWorkSentence(text, days) {
+    const sentence = days.length ? `No work ${joinWithOr(days)}.` : "";
+    const m = /(\s*)\bNo[\s-]*work\b[^.]*\.?/i.exec(text);
+    if (m) {
+      const tail = text.slice(m.index + m[0].length);
+      return sentence ? `${text.slice(0, m.index)}${m[1]}${sentence}${tail}` : `${text.slice(0, m.index)}${tail}`;
+    }
+    if (!sentence) return text;
+    const trimmed = text.replace(/\s+$/, "");
+    return `${trimmed}${/[.!?]$/.test(trimmed) || !trimmed ? "" : "."}${trimmed ? " " : ""}${sentence}`;
+  }
+
+  /** Replaces the first "Dec 11, 2026" before the no-work sentence (the date the schedule was issued). */
+  function rewriteIssueDate(text, serial) {
+    const noWorkAt = text.search(/\bNo[\s-]*work\b/i);
+    const re = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})\b/g;
+    let m;
+    while ((m = re.exec(text))) {
+      if (noWorkAt >= 0 && m.index > noWorkAt) break;
+      if (monthIndex(m[1]) == null) continue;
+      return text.slice(0, m.index) + formatLongDate(serial) + text.slice(m.index + m[0].length);
+    }
+    return text;
+  }
+
+  /**
+   * The Matheson project line, "Docksteader PRPS Reporting Station (2025-048), Matheson Constructors. Dec 11, 2026.
+   * No work Dec 25, Dec 28 or Jan 1.", split into { projectName, companyName, issueDateKey }. The company is the
+   * part after the last comma before the issue date; missing parts are "" (issueDateKey null).
+   */
+  function parseProjectLine(text) {
+    const source = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    const noWorkAt = source.search(/\bNo[\s-]*work\b/i);
+    let head = noWorkAt >= 0 ? source.slice(0, noWorkAt) : source;
+    let issueDateKey = null;
+    const re = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})\b/g;
+    let m;
+    while ((m = re.exec(head))) {
+      const month = monthIndex(m[1]);
+      if (month == null) continue;
+      issueDateKey = ymdKey(Number(m[3]), month, Number(m[2]));
+      head = head.slice(0, m.index);
+      break;
+    }
+    head = head.replace(/[\s.,;:-]+$/, "").trim();
+    const comma = head.lastIndexOf(", ");
+    if (comma < 0) return { projectName: head, companyName: "", issueDateKey };
+    return {
+      projectName: head.slice(0, comma).trim(),
+      companyName: head.slice(comma + 2).trim(),
+      issueDateKey,
+    };
+  }
+
+  const MATHESON_HEADERS = {
+    zone: ["zone"],
+    name: ["activity", "activities"],
+    actionBy: ["actionby"],
+    start: ["start"],
+    finish: ["finish"],
+    days: ["workdays", "days", "duration"],
+    status: ["status"],
+    notes: ["notes", "note", "comments"],
+  };
+  const MATHESON_DEFAULT_COLUMNS = { zone: 1, name: 2, actionBy: 3, start: 4, finish: 5, days: 6, status: 7, notes: 8 };
+  const MATHESON_STATUSES = ["Planned", "Confirmed", "Ongoing", "Delayed", "On hold", "Complete"];
+  // A day-column mark for work that runs past the look-ahead window.
+  const PAST_WINDOW_MARK = /^[>›»→]+$/;
+  const PAST_WINDOW_TEXT = "›";
+  const DAY_FILLS = { work: "2F6FB5", pour: "B0C836", complete: "A6A6A6", weekend: "F2F2F2", noWork: "D9D9D9" };
+  const LABEL_FILLS = { weekday: "DDE1EE", weekend: "F2F2F2", noWork: "D9D9D9" };
+  const STATUS_FILLS = { active: "DCE9F7", stopped: "F4D6D6", complete: "E7E6E6" };
+
+  /** "complete", "stopped" (on hold, delayed), "active" or "blank". */
+  function mathesonStatusKind(status) {
+    const key = asTrimmedText(status).toLowerCase();
+    if (!key) return "blank";
+    if (/^(complete|completed|done)$/.test(key)) return "complete";
+    if (/^(on\s*-?\s*hold|delayed|cancell?ed)\b/.test(key)) return "stopped";
+    return "active";
+  }
+
+  /** Start, Finish and whether the work runs on with no Finish. A missing Finish comes from Start + Work days. */
+  function mathesonTiming(activity, noWork) {
+    const start = activity.startSerial != null ? activity.startSerial : null;
+    let finish = activity.finishSerial != null ? activity.finishSerial : null;
+    if (finish == null && start != null && typeof activity.duration === "number") {
+      finish = computeFinishSerial(start, activity.duration, noWork);
+    }
+    const openEnded = start != null && finish == null && mathesonStatusKind(activity.status) !== "complete";
+    return { startSerial: start, finishSerial: finish, openEnded };
+  }
+
+  /** What one day cell shows: "work", "pour", "complete" (grey) or "" (no bar). */
+  function mathesonDayValue(activity, daySerial, noWork) {
+    const start = activity.startSerial;
+    if (start == null || daySerial < start) return "";
+    const finish = activity.finishSerial;
+    if (finish != null ? daySerial > finish : !activity.openEnded) return "";
+    if (isWeekend(daySerial) || noWork.has(daySerial)) return "";
+    if (mathesonStatusKind(activity.status) === "complete") return "complete";
+    return activity.pour ? "pour" : "work";
+  }
+
+  function mathesonDateSerial(value) {
+    if (typeof value === "number") return value > 20000 && value < 80000 ? Math.floor(value) : null;
+    const text = asTrimmedText(value);
+    return /^\d{4}-\d{2}-\d{2}/.test(text) ? dateKeyToSerial(text.slice(0, 10)) : null;
+  }
+
+  function isBlankValue(value) {
+    return value == null || (typeof value === "string" && !value.trim());
+  }
+
+  /**
+   * Reads the Matheson layout from the main sheet, or returns null for any other layout.
+   * Throws when it is the Matheson layout but not one this page can update.
+   */
+  function readMathesonLayout(book, model) {
+    const sst = book.sst;
+    const byR = new Map(model.rows.map((r) => [r.r, r]));
+    const textAt = (r, c) => cellValue(rowCell(byR.get(r), numberToCol(c)), sst);
+    const headerRow = findMathesonHeaderRow(textAt);
+    if (!headerRow) return null;
+
+    const columns = { ...MATHESON_DEFAULT_COLUMNS };
+    const found = new Set();
+    for (const cell of (byR.get(headerRow) || { cells: [] }).cells) {
+      const key = headerKey(cellValue(cell, sst));
+      if (!key) continue;
+      for (const [field, names] of Object.entries(MATHESON_HEADERS)) {
+        if (!found.has(field) && names.includes(key)) {
+          columns[field] = cell.colNum;
+          found.add(field);
+          break;
+        }
+      }
+    }
+    const columnLetters = {};
+    for (const [field, n] of Object.entries(columns)) columnLetters[field] = numberToCol(n);
+
+    // Title (with the window's dates) and project line (with the no-work days) above the header.
+    const topCells = [];
+    for (let r = 1; r < headerRow; r += 1) {
+      const row = byR.get(r);
+      if (!row) continue;
+      for (const cell of row.cells) {
+        const v = cellValue(cell, sst);
+        if (typeof v === "string" && v.trim()) topCells.push({ row: r, col: cell.col, text: v });
+      }
+    }
+    let title = null;
+    for (const t of topCells) {
+      const range = findTitleRange(t.text);
+      if (range) {
+        title = { ...t, range };
+        break;
+      }
+    }
+    if (!title) {
+      throw new Error(
+        'This Matheson look-ahead has no title with its dates (expected "3 Week Look Ahead Schedule - Dec 14, 2026 to Jan 3, 2027"), so it can\'t be updated here.'
+      );
+    }
+    const project =
+      topCells.find((t) => t !== title && /no[\s-]*work|holiday|shut\s*down/i.test(t.text)) ||
+      topCells.find((t) => t.row === title.row + 1) ||
+      null;
+    const startSerial = dateKeyToSerial(title.range.startDateKey);
+    const noWorkKeys = project ? parseNoWorkDays(project.text, title.range) : [];
+
+    // Day columns: "M\n14" labels right of the named columns.
+    const labelRow = headerRow + 1;
+    const firstDayCol = Math.max(...Object.values(columns)) + 1;
+    const days = [];
+    let cursor = startSerial;
+    for (const cell of (byR.get(labelRow) || { cells: [] }).cells) {
+      if (cell.colNum < firstDayCol) continue;
+      const raw = cellValue(cell, sst);
+      const m = /^([A-Za-z]{1,3})\.?\s*(\d{1,2})$/.exec(asTrimmedText(raw));
+      if (!m) continue;
+      const dom = Number(m[2]);
+      let probe = cursor;
+      for (let i = 0; i < 31 && Number(serialToDateKey(probe).slice(8, 10)) !== dom; i += 1) probe += 1;
+      days.push({ col: cell.col, colNum: cell.colNum, serial: probe, label: typeof raw === "string" ? raw : String(raw) });
+      cursor = probe + 1;
+    }
+    const contiguous =
+      days.length === 21 && days.every((d, i) => d.serial === startSerial + i && d.colNum === days[0].colNum + i);
+    if (!contiguous || isoWeekday(startSerial) !== 1) {
+      throw new Error(
+        "This Matheson look-ahead doesn't have three weeks of day columns, Monday to Sunday, after the Notes column, so it can't be updated here."
+      );
+    }
+    const dayCols = new Set(days.map((d) => d.col));
+    const weekCells = [];
+    const headerObj = byR.get(headerRow);
+    for (const d of days) {
+      const v = cellValue(rowCell(headerObj, d.col), sst);
+      if (typeof v === "string" && /^\s*week\s+of\b/i.test(v)) weekCells.push({ col: d.col, index: d.serial - startSerial, text: v });
+    }
+
+    const sections = [];
+    const activities = [];
+    const warnings = [];
+    let current = null;
+    for (const row of model.rows) {
+      if (row.r <= labelRow) continue;
+      const get = (field) => cellValue(rowCell(row, columnLetters[field]), sst);
+      const zone = asTrimmedText(get("zone"));
+      const name = asTrimmedText(get("name"));
+      const actionBy = asTrimmedText(get("actionBy"));
+      const startV = get("start");
+      const finishV = get("finish");
+      const daysV = get("days");
+      const status = asTrimmedText(get("status"));
+      const notesV = get("notes");
+      const notes = typeof notesV === "string" ? notesV : asTrimmedText(notesV);
+      const restEmpty =
+        !name && !actionBy && isBlankValue(startV) && isBlankValue(finishV) && isBlankValue(daysV) && !status && !notes.trim();
+      if (zone && restEmpty) {
+        current = { name: zone, headerRow: row.r, hidden: isHiddenRow(row), rows: [], activityRows: [], spareRows: [] };
+        sections.push(current);
+        continue;
+      }
+      if (!name) {
+        if (!restEmpty) {
+          warnings.push({
+            row: row.r,
+            code: "no-name",
+            message: `Row ${row.r}${zone ? ` (${zone})` : ""} has no activity name, so it isn't shown here. It stays in the file as it is.`,
+          });
+        }
+        if (current) current.rows.push(row.r);
+        continue;
+      }
+      if (!current) {
+        warnings.push({
+          row: row.r,
+          code: "no-zone",
+          message: `Row ${row.r} (${name}) comes before the first zone row, so it isn't shown here. It stays in the file as it is.`,
+        });
+        continue;
+      }
+      current.rows.push(row.r);
+      current.activityRows.push(row.r);
+      let pour = false;
+      let pastMark = false;
+      for (const cell of row.cells) {
+        if (!dayCols.has(cell.col)) continue;
+        const t = asTrimmedText(cellValue(cell, sst));
+        if (/^p$/i.test(t)) pour = true;
+        else if (PAST_WINDOW_MARK.test(t)) pastMark = true;
+      }
+      const startSerialV = mathesonDateSerial(startV);
+      const finishSerialV = mathesonDateSerial(finishV);
+      for (const [label, v, serial] of [["Start", startV, startSerialV], ["Finish", finishV, finishSerialV]]) {
+        if (serial == null && !isBlankValue(v)) {
+          warnings.push({
+            row: row.r,
+            code: "not-a-date",
+            message: `Row ${row.r} (${name}, ${current.name}): its ${label} "${asTrimmedText(v)}" isn't a date, so it's treated as blank here.`,
+          });
+        }
+      }
+      activities.push({
+        rowNumber: row.r,
+        section: current.name,
+        headerRow: current.headerRow,
+        zone: zone || current.name,
+        hidden: isHiddenRow(row),
+        name,
+        status,
+        notes,
+        actionBy,
+        duration: typeof daysV === "number" ? daysV : null,
+        durationText: asTrimmedText(daysV),
+        startSerial: startSerialV,
+        startDateKey: startSerialV != null ? serialToDateKey(startSerialV) : null,
+        finishSerial: finishSerialV,
+        finishDateKey: finishSerialV != null ? serialToDateKey(finishSerialV) : null,
+        pour,
+        pastMark,
+        finishFormulaStandard: true,
+      });
+    }
+    const lastRow = Math.max(labelRow, ...sections.map((s) => Math.max(s.headerRow, ...s.rows)));
+    return {
+      headerRow,
+      labelRow,
+      columns,
+      columnLetters,
+      days,
+      weekCells,
+      title: { row: title.row, col: title.col, text: title.text },
+      project: project ? { row: project.row, col: project.col, text: project.text } : null,
+      windowStartSerial: startSerial,
+      noWorkSerials: noWorkKeys.map(dateKeyToSerial),
+      sections,
+      activities,
+      warnings,
+      lastRow,
+    };
+  }
+
+  function mathesonEditingView(book, layout) {
+    const actionBy = new Map();
+    for (const a of layout.activities) {
+      if (a.actionBy && !actionBy.has(a.actionBy.toLowerCase())) actionBy.set(a.actionBy.toLowerCase(), a.actionBy);
+    }
+    const zoneNames = [];
+    for (const s of layout.sections) if (!zoneNames.some((z) => z.toLowerCase() === s.name.toLowerCase())) zoneNames.push(s.name);
+    return {
+      layout: "matheson",
+      sheetName: book.main.name,
+      windowStartSerial: layout.windowStartSerial,
+      windowStartDateKey: serialToDateKey(layout.windowStartSerial),
+      lastDataRow: layout.lastRow,
+      sections: layout.sections,
+      activities: layout.activities,
+      actionByList: [...actionBy.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })),
+      zoneNames,
+      statuses: MATHESON_STATUSES.slice(),
+      holidaySerials: layout.noWorkSerials.slice(),
+      holidays: layout.noWorkSerials.map(serialToDateKey),
+      title: layout.title.text,
+      projectLine: layout.project ? layout.project.text : null,
+      warnings: layout.warnings,
+    };
+  }
+
+  // --- styles.xml: find a cell style by its fill, or add one ---------------
+
+  function makeStyleBook(xml) {
+    if (!xml) return null;
+    const grab = (tag, item) => {
+      const m = new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)</${tag}>`).exec(xml);
+      if (!m) return null;
+      const items = m[2].match(new RegExp(`<${item}\\b[^>]*?/>|<${item}\\b[^>]*?>[\\s\\S]*?</${item}>`, "g")) || [];
+      return { tag, whole: m[0], attrs: m[1], items, original: items.length };
+    };
+    const fonts = grab("fonts", "font");
+    const fills = grab("fills", "fill");
+    const xfs = grab("cellXfs", "xf");
+    if (!fonts || !fills || !xfs) return null;
+
+    function fillRgb(fillId) {
+      const f = fills.items[fillId];
+      if (!f || !/patternType="solid"/.test(f)) return null;
+      const m = /<fgColor\b[^>]*\brgb="([0-9A-Fa-f]{6,8})"/.exec(f);
+      return m ? m[1].slice(-6).toUpperCase() : "other";
+    }
+    function xfParts(idx) {
+      const x = xfs.items[idx];
+      if (!x) return null;
+      const open = /^<xf\b([^>]*?)(\/?)>/.exec(x);
+      const inner = open[2] === "/" ? "" : x.slice(open[0].length, x.length - "</xf>".length);
+      return { attrs: open[1], inner };
+    }
+    function xfFillRgb(idx) {
+      const p = xfParts(idx);
+      return p ? fillRgb(Number(getAttr(p.attrs, "fillId") || 0)) : null;
+    }
+    function xfFontId(idx) {
+      const p = xfParts(idx);
+      return p ? Number(getAttr(p.attrs, "fontId") || 0) : 0;
+    }
+    function fillIdFor(rgb) {
+      for (let i = 0; i < fills.items.length; i += 1) if (fillRgb(i) === rgb) return i;
+      fills.items.push(`<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`);
+      return fills.items.length - 1;
+    }
+    function boldFontId(fontId) {
+      const f = fonts.items[fontId];
+      if (!f || /<b\/>|<b\s/.test(f)) return fontId;
+      const bold = /^<font\b[^>]*\/>$/.test(f) ? "<font><b/></font>" : f.replace(/^<font\b([^>]*)>/, "<font$1><b/>");
+      let i = fonts.items.indexOf(bold);
+      if (i < 0) {
+        fonts.items.push(bold);
+        i = fonts.items.length - 1;
+      }
+      return i;
+    }
+    /** The style `idx` with another fill (null = none), font or centred text; reuses an identical style. */
+    function variant(idx, { fill, fontId, center } = {}) {
+      const p = xfParts(idx);
+      if (!p) return idx;
+      let attrs = p.attrs;
+      let inner = p.inner;
+      if (fill !== undefined) {
+        attrs = setAttr(attrs, "fillId", String(fill ? fillIdFor(fill) : 0));
+        attrs = setAttr(attrs, "applyFill", "1");
+      }
+      if (fontId != null) attrs = setAttr(setAttr(attrs, "fontId", String(fontId)), "applyFont", "1");
+      if (center) {
+        inner = /<alignment\b/.test(inner)
+          ? inner.replace(/<alignment\b([^>]*?)(\/?)>/, (w, a, s) => `<alignment${setAttr(a, "horizontal", "center")}${s}>`)
+          : `<alignment horizontal="center"/>${inner}`;
+        attrs = setAttr(attrs, "applyAlignment", "1");
+      }
+      const out = inner ? `<xf${attrs}>${inner}</xf>` : `<xf${attrs}/>`;
+      let i = xfs.items.indexOf(out);
+      if (i < 0) {
+        xfs.items.push(out);
+        i = xfs.items.length - 1;
+      }
+      return i;
+    }
+    function render() {
+      let out = xml;
+      for (const sec of [fonts, fills, xfs]) {
+        if (sec.items.length === sec.original) continue;
+        const attrs = setAttr(sec.attrs, "count", String(sec.items.length));
+        out = out.replace(sec.whole, () => `<${sec.tag}${attrs}>${sec.items.join("")}</${sec.tag}>`);
+      }
+      return out;
+    }
+    return { xfFillRgb, xfFontId, boldFontId, variant, render };
+  }
+
+  function styleIndexOf(cell) {
+    const s = getAttr(cell.attrs, "s");
+    return s == null ? 0 : Number(s);
+  }
+
+  function roleForRgb(rgb, table) {
+    for (const [role, value] of Object.entries(table)) if (value === rgb) return role;
+    return null;
+  }
+
+  /**
+   * Cell styles for each kind of Matheson cell, taken from cells that already
+   * have them; a missing one is made from a neighbour with the right fill, and
+   * only when it is first needed (so a no-change save leaves styles.xml alone).
+   */
+  function mathesonStyles(model, layout, styleBook, sst) {
+    if (!styleBook) return { get: () => null };
+    const exemplar = { day: {}, label: {}, status: {}, date: {} };
+    const any = { day: null, label: null, status: null };
+    const byR = new Map(model.rows.map((r) => [r.r, r]));
+    const dayCols = new Set(layout.days.map((d) => d.col));
+    const cols = layout.columnLetters;
+    for (const a of layout.activities) {
+      const row = byR.get(a.rowNumber);
+      if (!row) continue;
+      for (const cell of row.cells) {
+        const s = styleIndexOf(cell);
+        const rgb = styleBook.xfFillRgb(s);
+        if (dayCols.has(cell.col)) {
+          const text = asTrimmedText(cellValue(cell, sst));
+          if (any.day == null) any.day = s;
+          let role;
+          if (PAST_WINDOW_MARK.test(text)) role = "past";
+          else if (/^p$/i.test(text)) role = "pour";
+          else if (rgb == null) role = text ? null : "blank";
+          else role = roleForRgb(rgb, DAY_FILLS);
+          if (role && exemplar.day[role] == null) exemplar.day[role] = s;
+        } else if (cell.col === cols.status) {
+          if (any.status == null) any.status = s;
+          const role = rgb == null ? "blank" : roleForRgb(rgb, STATUS_FILLS);
+          if (role && exemplar.status[role] == null) exemplar.status[role] = s;
+        } else if ((cell.col === cols.start || cell.col === cols.finish) && exemplar.date.any == null) {
+          if (typeof cellValue(cell, sst) === "number") exemplar.date.any = s;
+        }
+      }
+    }
+    const labelRow = byR.get(layout.labelRow);
+    for (const cell of labelRow ? labelRow.cells : []) {
+      if (!dayCols.has(cell.col)) continue;
+      const s = styleIndexOf(cell);
+      if (any.label == null) any.label = s;
+      const role = roleForRgb(styleBook.xfFillRgb(s), LABEL_FILLS);
+      if (role && exemplar.label[role] == null) exemplar.label[role] = s;
+    }
+    const pick = (...list) => list.find((x) => x != null);
+    const cache = {};
+    const fallback = {
+      day(role) {
+        if (role === "blank") {
+          const base = pick(exemplar.day.weekend, exemplar.day.noWork, exemplar.day.work, any.day);
+          return base == null ? null : styleBook.variant(base, { fill: null });
+        }
+        const blank = get("day", "blank");
+        if (blank == null) return null;
+        if (role === "pour") {
+          const weekday = get("label", "weekday");
+          const fontId = weekday != null ? styleBook.xfFontId(weekday) : styleBook.boldFontId(styleBook.xfFontId(blank));
+          return styleBook.variant(blank, { fill: DAY_FILLS.pour, fontId, center: true });
+        }
+        if (role === "past") {
+          const weekend = get("day", "weekend");
+          return styleBook.variant(weekend, { fontId: styleBook.boldFontId(styleBook.xfFontId(weekend)), center: true });
+        }
+        return styleBook.variant(blank, { fill: DAY_FILLS[role] });
+      },
+      label(role) {
+        const base = pick(exemplar.label.weekday, exemplar.label.weekend, exemplar.label.noWork, any.label);
+        return base == null ? null : styleBook.variant(base, { fill: LABEL_FILLS[role] });
+      },
+      status(role) {
+        const base = pick(exemplar.status.active, exemplar.status.blank, exemplar.status.stopped, exemplar.status.complete, any.status);
+        if (base == null) return null;
+        return styleBook.variant(base, { fill: role === "blank" ? null : STATUS_FILLS[role] });
+      },
+      date() {
+        return null;
+      },
+    };
+    function get(group, role = "any") {
+      const key = `${group}:${role}`;
+      if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key];
+      const ex = exemplar[group][role];
+      const value = ex != null ? ex : fallback[group](role);
+      cache[key] = value == null ? null : value;
+      return cache[key];
+    }
+    return { get };
+  }
+
+  // --- writer --------------------------------------------------------------
+
+  function normalizeMathesonValue(field, value) {
+    if (field === "pour") return value === true || value === 1 || value === "1" || value === "true" || value === "yes";
+    if (value == null) return null;
+    if (field === "days") {
+      if (String(value).trim() === "") return null;
+      const n = Number(value);
+      if (!Number.isFinite(n) || n < 0) throw new Error(`Work days must be a number (got "${value}").`);
+      return n;
+    }
+    if (field === "start") {
+      if (String(value).trim() === "") return null;
+      if (typeof value === "number") return Math.floor(value);
+      const serial = dateKeyToSerial(value);
+      if (serial == null) throw new Error(`Start must be a date (got "${value}").`);
+      return serial;
+    }
+    const text = stripControlChars(String(value));
+    const trimmed = field === "notes" ? text.replace(/^\s+|\s+$/g, "") : text.replace(/\s+/g, " ").trim();
+    return trimmed === "" ? null : trimmed;
+  }
+
+  function rowHasContent(row, sst, maxCol) {
+    return row.cells.some((c) => c.colNum <= maxCol && !isBlankValue(cellValue(c, sst)));
+  }
+
+  function quoteSheetName(name) {
+    return `'${String(name).replace(/'/g, "''")}'`;
+  }
+
+  function renameSheetInWorkbook(xml, oldName, newName) {
+    let out = xml.replace(/<sheet\b([^>]*?)(\/?)>/g, (w, attrs, slash) =>
+      getAttr(attrs, "name") === oldName ? `<sheet${setAttr(attrs, "name", newName)}${slash}>` : w
+    );
+    out = out.replace(/(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g, (w, open, body, close) => {
+      const text = xmlUnescape(body);
+      const next = text.split(`${quoteSheetName(oldName)}!`).join(`${quoteSheetName(newName)}!`);
+      return next === text ? w : `${open}${xmlEscapeText(next)}${close}`;
+    });
+    return out;
+  }
+
+  function renameSheetInAppXml(xml, oldName, newName) {
+    return xml.replace(/<TitlesOfParts>[\s\S]*?<\/TitlesOfParts>/, (block) =>
+      block.replace(/<vt:lpstr>([\s\S]*?)<\/vt:lpstr>/g, (w, body) => {
+        const text = xmlUnescape(body);
+        const next = text === oldName ? newName : text.split(`${quoteSheetName(oldName)}!`).join(`${quoteSheetName(newName)}!`);
+        return next === text ? w : `<vt:lpstr>${xmlEscapeText(next)}</vt:lpstr>`;
+      })
+    );
+  }
+
+  /** Grows the filter range's last row (rows added at the very bottom are outside any shifted range). */
+  function extendFilterDatabase(xml, sheetIndex, lastRow) {
+    return xml.replace(/(<definedName\b[^>]*\bname="_xlnm\._FilterDatabase"[^>]*>)([\s\S]*?)(<\/definedName>)/g, (w, open, body, close) => {
+      const lsi = getAttr(open, "localSheetId");
+      if (lsi != null && Number(lsi) !== sheetIndex) return w;
+      const text = xmlUnescape(body);
+      const next = text.replace(/(\$?[A-Z]{1,3}\$?)(\d+)$/, (m, c, r) => (Number(r) < lastRow ? `${c}${lastRow}` : m));
+      return next === text ? w : `${open}${xmlEscapeText(next)}${close}`;
+    });
+  }
+
+  /**
+   * Builds the updated Matheson workbook.
+   * edits = {
+   *   windowStartDateKey | windowStartSerial,   // a Monday
+   *   noWorkDateKeys: ["YYYY-MM-DD", ...],      // replaces the file's no-work days
+   *   issueDateKey: "YYYY-MM-DD",               // the date in the project line, set when anything changes
+   *   rows: { [rowNumber]: { status?, notes?, actionBy?, days?, start?, pour? } },  // start as YYYY-MM-DD
+   *   newActivities: [{ headerRow, name, status?, notes?, actionBy?, days?, start?, pour? }],
+   *   newSections: [{ name, activities: [{ name, ... }] }],   // added at the bottom
+   *   hideSections: [headerRow],                // zones with no activities
+   * }
+   * Finish is Start + Work days (weekdays, skipping no-work days) for edited and new rows;
+   * other rows keep the Finish in the file.
+   */
+  async function buildMathesonWorkbook(book, model, layout, edits = {}) {
+    const sst = makeSst(book);
+    const stylesRel = book.rels.find((r) => /\/styles$/.test(r.type));
+    const stylesXml = stylesRel && stylesRel.path ? await book.text(stylesRel.path) : null;
+    const styleBook = makeStyleBook(stylesXml);
+    const styles = mathesonStyles(model, layout, styleBook, book.sst);
+    const ctx = { model, sst, sheetName: book.main.name, insertions: [] };
+    const cols = layout.columnLetters;
+    const maxNamedCol = Math.max(...Object.values(layout.columns));
+    const report = {
+      layout: "matheson",
+      changedRows: [],
+      insertedRows: [],
+      newSections: [],
+      hiddenSections: [],
+      warnings: layout.warnings,
+    };
+
+    const oldStart = layout.windowStartSerial;
+    const asked =
+      edits.windowStartSerial != null
+        ? edits.windowStartSerial
+        : edits.windowStartDateKey
+          ? dateKeyToSerial(edits.windowStartDateKey)
+          : null;
+    const startSerial = asked != null ? asked : oldStart;
+    if (startSerial == null || isoWeekday(startSerial) !== 1) {
+      throw new Error("The window must start on a Monday (the day columns run Monday to Sunday).");
+    }
+    const noWork = Array.isArray(edits.noWorkDateKeys) ? toHolidaySet(edits.noWorkDateKeys) : new Set(layout.noWorkSerials);
+    const oldNoWork = new Set(layout.noWorkSerials);
+    const noWorkChanged = noWork.size !== oldNoWork.size || [...noWork].some((s) => !oldNoWork.has(s));
+    const windowChanged = startSerial !== oldStart;
+    const relayout = windowChanged || noWorkChanged;
+
+    const byOrig = new Map(model.rows.map((r) => [r.origR, r]));
+    const activityByRow = new Map(layout.activities.map((a) => [a.rowNumber, a]));
+    for (const key of Object.keys(edits.rows || {})) {
+      if (!activityByRow.has(Number(key))) throw new Error(`Row ${key} is not an activity row.`);
+    }
+
+    // One plan per activity row: its final values and what to write.
+    const plans = [];
+    for (const a of layout.activities) {
+      const e = (edits.rows || {})[a.rowNumber] || null;
+      const plan = {
+        row: byOrig.get(a.rowNumber),
+        isNew: false,
+        write: new Set(),
+        values: {
+          zone: a.zone,
+          name: a.name,
+          actionBy: a.actionBy,
+          status: a.status,
+          notes: a.notes,
+          days: a.duration,
+          start: a.startSerial,
+          finish: a.finishSerial,
+          pour: a.pour,
+        },
+      };
+      if (e) {
+        for (const field of ["actionBy", "status", "notes", "days", "start", "pour"]) {
+          if (!(field in e)) continue;
+          plan.values[field] = normalizeMathesonValue(field, e[field]);
+          plan.write.add(field);
+        }
+        if (plan.write.has("start") || plan.write.has("days")) {
+          plan.values.finish = computeFinishSerial(plan.values.start, plan.values.days, noWork);
+          plan.write.add("finish");
+        }
+        if (plan.write.size) report.changedRows.push(a.rowNumber);
+      }
+      plan.bars = relayout || ["start", "days", "status", "pour"].some((f) => plan.write.has(f));
+      plans.push(plan);
+    }
+
+    const newPlan = (row, zone, item) => {
+      const values = { zone, name: asTrimmedText(item.name), pour: normalizeMathesonValue("pour", item.pour) };
+      for (const field of ["actionBy", "status", "notes", "days", "start"]) values[field] = normalizeMathesonValue(field, item[field]);
+      values.finish = computeFinishSerial(values.start, values.days, noWork);
+      return { row, isNew: true, write: new Set(), values, bars: true };
+    };
+    const tidyInserted = (row) => {
+      row.attrs = setAttr(setAttr(row.attrs, "ht", null), "customHeight", null);
+    };
+
+    const headerRows = new Set(layout.sections.map((s) => byOrig.get(s.headerRow)));
+    const sectionByHeader = new Map(layout.sections.map((s) => [byOrig.get(s.headerRow), s]));
+    // Inserted rows get their values at the end, so they count as filled from the moment they exist.
+    const insertedRows = new Set();
+    const filled = (row) => insertedRows.has(row) || rowHasContent(row, sst.list, maxNamedCol);
+    const insertFilledRow = (at, template) => {
+      const row = insertRow(ctx, at, template);
+      tidyInserted(row);
+      insertedRows.add(row);
+      return row;
+    };
+    const rowsOfSection = (header) => {
+      const out = [];
+      for (let j = model.rows.indexOf(header) + 1; j < model.rows.length; j += 1) {
+        if (headerRows.has(model.rows[j])) break;
+        out.push(model.rows[j]);
+      }
+      return out;
+    };
+    const lastContentRow = (header) => {
+      let end = header.r;
+      for (const row of rowsOfSection(header)) if (filled(row)) end = row.r;
+      return end;
+    };
+
+    // New activities go after the last filled row of their zone.
+    for (const item of edits.newActivities || []) {
+      const header = byOrig.get(Number(item.headerRow));
+      if (!header || !headerRows.has(header)) throw new Error(`Row ${item.headerRow} is not a zone row.`);
+      if (!asTrimmedText(item.name)) throw new Error("A new activity needs a name.");
+      const end = lastContentRow(header);
+      const inSection = plans.filter((p) => p.row.r > header.r && p.row.r <= end);
+      const template = (inSection.length ? inSection[inSection.length - 1] : plans[plans.length - 1] || {}).row;
+      if (!template) throw new Error("There is no activity row to copy the cell styles from.");
+      const row = insertFilledRow(end + 1, template);
+      const zone = inSection.length ? inSection[0].values.zone : sectionByHeader.get(header).name;
+      plans.push(newPlan(row, zone, item));
+    }
+
+    // New zones go at the bottom, each with its activities.
+    const newHeaders = [];
+    for (const spec of edits.newSections || []) {
+      const name = asTrimmedText(spec && spec.name);
+      if (!name) throw new Error("A new zone needs a name.");
+      const existing = [...headerRows].map((h) => asTrimmedText(cellValue(rowCell(h, cols.zone), sst.list)).toLowerCase());
+      if (existing.includes(name.toLowerCase())) throw new Error(`The schedule already has a "${name}" zone.`);
+      const items = (spec.activities || []).filter((x) => asTrimmedText(x && x.name));
+      if (!items.length) throw new Error(`The new zone "${name}" needs at least one activity.`);
+      const lastSection = layout.sections[layout.sections.length - 1];
+      const headerTemplate = lastSection ? byOrig.get(lastSection.headerRow) : null;
+      const activityTemplate = plans.filter((p) => !p.isNew).map((p) => p.row).pop() || (plans[0] || {}).row;
+      if (!headerTemplate || !activityTemplate) throw new Error("There is no zone row and activity row to copy the cell styles from.");
+      let at = Math.max(...model.rows.filter(filled).map((r) => r.r)) + 1;
+      const header = insertFilledRow(at, headerTemplate);
+      setInputValue(ensureCell(header, cols.zone), name, sst);
+      headerRows.add(header);
+      newHeaders.push(header);
+      const added = [];
+      for (const item of items) {
+        at += 1;
+        const row = insertFilledRow(at, activityTemplate);
+        const plan = newPlan(row, name, item);
+        plans.push(plan);
+        added.push(plan);
+      }
+      report.newSections.push({ name, header, added });
+    }
+
+    // "Hide empty zone": only zones with no activities, only when asked.
+    for (const key of edits.hideSections || []) {
+      const header = byOrig.get(Number(key));
+      const section = header && sectionByHeader.get(header);
+      if (!section) throw new Error(`Row ${key} is not a zone row.`);
+      const rows = rowsOfSection(header);
+      if (plans.some((p) => rows.includes(p.row))) throw new Error(`"${section.name}" has activities; only empty zones can be hidden.`);
+      for (const row of [header, ...rows]) {
+        if (!isHiddenRow(row)) {
+          row.attrs = setAttr(row.attrs, "hidden", "1");
+          row.dirty = true;
+        }
+      }
+      report.hiddenSections.push(section.name);
+    }
+
+    // Write the activity rows.
+    const setStyle = (cell, idx) => {
+      if (idx == null || getAttr(cell.attrs, "s") === String(idx)) return;
+      cell.attrs = setAttr(cell.attrs, "s", String(idx));
+      cell.dirty = true;
+    };
+    const writeBars = (row, values) => {
+      const timing = mathesonTiming(
+        { startSerial: values.start, finishSerial: values.finish, duration: values.days, status: values.status },
+        noWork
+      );
+      const shown = { ...timing, status: values.status, pour: values.pour };
+      layout.days.forEach((d, i) => {
+        const serial = startSerial + i;
+        const cell = ensureCell(row, d.col);
+        const value = mathesonDayValue(shown, serial, noWork);
+        let role = value || (isWeekend(serial) ? "weekend" : noWork.has(serial) ? "noWork" : "blank");
+        let text = value === "pour" ? "P" : null;
+        if (i === layout.days.length - 1 && !value && timing.openEnded && timing.startSerial <= serial) {
+          role = "past";
+          text = PAST_WINDOW_TEXT;
+        }
+        setInputValue(cell, text, sst);
+        setStyle(cell, styles.get("day", role));
+      });
+    };
+    for (const plan of plans) {
+      const { row, values } = plan;
+      const put = (field) => setInputValue(ensureCell(row, cols[field]), values[field], sst);
+      if (plan.isNew) {
+        put("zone");
+        put("name");
+      }
+      for (const field of ["actionBy", "status", "notes", "days"]) if (plan.isNew || plan.write.has(field)) put(field);
+      for (const field of ["start", "finish"]) {
+        if (!plan.isNew && !plan.write.has(field)) continue;
+        put(field);
+        if (values[field] != null) setStyle(ensureCell(row, cols[field]), styles.get("date"));
+      }
+      if (plan.isNew || plan.write.has("status")) {
+        setStyle(ensureCell(row, cols.status), styles.get("status", mathesonStatusKind(values.status)));
+      }
+      if (plan.bars) writeBars(row, values);
+    }
+
+    // The window: title, week and day labels, zone rows' day numbers.
+    const rowAt = (r) => model.rows.find((x) => x.r === r);
+    const dom = (serial) => Number(serialToDateKey(serial).slice(8, 10));
+    if (relayout) {
+      const titleCell = rowCell(rowAt(layout.title.row), layout.title.col);
+      const range = findTitleRange(layout.title.text);
+      if (titleCell && range) {
+        const t = layout.title.text;
+        const next = `${t.slice(0, range.index)}${formatLongDate(startSerial)} to ${formatLongDate(startSerial + 20)}${t.slice(range.index + range.matched.length)}`;
+        setInputValue(titleCell, next, sst);
+      }
+      const headerObj = rowAt(layout.headerRow);
+      for (const w of layout.weekCells) {
+        const cell = rowCell(headerObj, w.col);
+        const label = formatShortDate(startSerial + 7 * Math.floor(w.index / 7));
+        if (cell) setInputValue(cell, w.text.replace(/^(\s*week\s+of\s+).*$/i, (m, lead) => `${lead}${label}`), sst);
+      }
+      const labelObj = rowAt(layout.labelRow);
+      layout.days.forEach((d, i) => {
+        const serial = startSerial + i;
+        const cell = rowCell(labelObj, d.col);
+        if (!cell) return;
+        setInputValue(cell, d.label.replace(/\d{1,2}(\s*)$/, (m, space) => `${dom(serial)}${space}`), sst);
+        setStyle(cell, styles.get("label", isWeekend(serial) ? "weekend" : noWork.has(serial) ? "noWork" : "weekday"));
+      });
+    }
+    for (const header of headerRows) {
+      const isNewHeader = newHeaders.includes(header);
+      if (!relayout && !isNewHeader) continue;
+      layout.days.forEach((d, i) => {
+        const cell = isNewHeader ? ensureCell(header, d.col) : rowCell(header, d.col);
+        if (!cell || (!isNewHeader && typeof cellValue(cell, sst.list) !== "number")) return;
+        setInputValue(cell, dom(startSerial + i), sst);
+      });
+    }
+
+    // Project line: the no-work days in the window, and the issue date once anything changed.
+    if (layout.project) {
+      const pCell = rowCell(rowAt(layout.project.row), layout.project.col);
+      let text = layout.project.text;
+      if (relayout) {
+        const inWindow = [...noWork]
+          .filter((s) => s >= startSerial && s <= startSerial + 20)
+          .sort((a, b) => a - b)
+          .map(formatShortDate);
+        text = rewriteNoWorkSentence(text, inWindow);
+      }
+      const touched = ctx.insertions.length || model.rows.some((r) => r.dirty || r.cells.some((c) => c.dirty));
+      if (edits.issueDateKey && (touched || text !== layout.project.text)) {
+        const serial = dateKeyToSerial(edits.issueDateKey);
+        if (serial != null) text = rewriteIssueDate(text, serial);
+      }
+      if (pCell && text !== layout.project.text) setInputValue(pCell, text, sst);
+    }
+
+    // Rows added below the old last row are outside every range that shifted: grow them.
+    const lastR = model.rows.length ? model.rows[model.rows.length - 1].r : 0;
+    if (ctx.insertions.length) {
+      const grow = (xml, re) => xml.replace(re, (w, a, r, b) => (Number(r) < lastR ? `${a}${lastR}${b}` : w));
+      model.after = grow(model.after, /(<autoFilter\b[^>]*\bref="[A-Z]{1,3}\d+:[A-Z]{1,3})(\d+)(")/);
+      model.before = grow(model.before, /(<dimension\b[^>]*\bref="[A-Z]{1,3}\d+:[A-Z]{1,3})(\d+)(")/);
+    }
+
+    // The sheet is named after the window ("Look-ahead Dec 14").
+    let newSheetName = null;
+    if (windowChanged) {
+      const m = /^(.*\blook\s*-?\s*ahead\s+)([A-Za-z]{3,9}\.?\s+\d{1,2})\s*$/i.exec(book.main.name);
+      if (m) {
+        const candidate = `${m[1]}${formatShortDate(startSerial)}`;
+        const clash = book.sheets.some((s) => s !== book.main && String(s.name).toLowerCase() === candidate.toLowerCase());
+        if (candidate !== book.main.name && candidate.length <= 31 && !clash) newSheetName = candidate;
+      }
+    }
+
+    const outputs = {};
+    const sheetChanged = ctx.insertions.length || model.rows.some((r) => r.dirty || r.cells.some((c) => c.dirty));
+    if (sheetChanged) outputs[book.main.path] = renderSheet(model, sst);
+    const sstXml = book.sstPath ? renderSstXml(book.sstXml, sst) : null;
+    if (sstXml != null && sstXml !== book.sstXml) outputs[book.sstPath] = sstXml;
+    if (styleBook) {
+      const next = styleBook.render();
+      if (next !== stylesXml) outputs[stylesRel.path] = next;
+    }
+    let workbookXml = book.workbookXml;
+    for (const at of ctx.insertions) workbookXml = shiftWorkbookXml(workbookXml, at, book.main.name);
+    if (ctx.insertions.length) workbookXml = extendFilterDatabase(workbookXml, book.main.index, lastR);
+    if (newSheetName) {
+      workbookXml = renameSheetInWorkbook(workbookXml, book.main.name, newSheetName);
+      const appXml = await book.text("docProps/app.xml");
+      if (appXml) {
+        const nextApp = renameSheetInAppXml(appXml, book.main.name, newSheetName);
+        if (nextApp !== appXml) outputs["docProps/app.xml"] = nextApp;
+      }
+    }
+    if (workbookXml !== book.workbookXml) outputs[book.workbookPath] = workbookXml;
+    if (ctx.insertions.length) {
+      const sheetRels = readRels(await book.text(relsPathFor(book.main.path)), book.main.path);
+      for (const rel of sheetRels) {
+        if (!rel.path) continue;
+        const xml = await book.text(rel.path);
+        if (xml == null) continue;
+        let next = xml;
+        for (const at of ctx.insertions) {
+          if (/\/comments$/.test(rel.type)) next = shiftCommentsXml(next, at);
+          else if (/\/vmlDrawing$/.test(rel.type)) next = shiftVmlXml(next, at);
+          else if (/\/drawing$/.test(rel.type)) next = shiftDrawingXml(next, at);
+        }
+        if (next !== xml) outputs[rel.path] = next;
+      }
+    }
+
+    for (const [p, content] of Object.entries(outputs)) book.zip.file(p, content);
+    const out = await book.zip.generateAsync({
+      type: "uint8array",
+      compression: "DEFLATE",
+      compressionOptions: { level: 6 },
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    report.insertedRows = plans.filter((p) => p.isNew).map((p) => p.row.r).sort((a, b) => a - b);
+    report.newSections = report.newSections.map((s) => ({
+      name: s.name,
+      headerRow: s.header.r,
+      activityRows: s.added.map((p) => p.row.r),
+    }));
+    report.sheetName = newSheetName || book.main.name;
+    report.changedParts = Object.keys(outputs);
+    return { bytes: out, fileName: scheduleFileName(startSerial), report };
+  }
+
+  /**
+   * Tags, Finish and the 15 weekday bars of one Matheson activity in a window.
+   * activity = { status, startSerial, duration, finishSerial (the file's, or null to work it out), pour }
+   */
+  function describeMathesonActivity(activity, windowStartSerial, holidays) {
+    const set = toHolidaySet(holidays);
+    const windowEnd = windowStartSerial + 20;
+    const timing = mathesonTiming(activity, set);
+    const kind = mathesonStatusKind(activity.status);
+    const start = timing.startSerial;
+    const finish = timing.finishSerial;
+    const tags = [];
+    let needsAttention = false;
+    if (kind === "complete") {
+      tags.push("complete");
+    } else {
+      if (kind === "stopped") tags.push(/^delayed/i.test(asTrimmedText(activity.status)) ? "delayed" : "on-hold");
+      if (start == null) {
+        tags.push("no-dates");
+        if (kind !== "stopped") needsAttention = true;
+      } else {
+        if (finish != null && finish < windowStartSerial) {
+          tags.push("finished-before");
+          needsAttention = true;
+        } else if (start >= windowStartSerial && start <= windowEnd) {
+          tags.push("starts-in-window");
+        } else if (start < windowStartSerial) {
+          tags.push("running");
+        } else {
+          tags.push("later");
+        }
+        if (timing.openEnded) tags.push("open-ended");
+      }
+    }
+    const shown = { ...timing, status: activity.status, pour: Boolean(activity.pour) };
+    const bars = windowWorkdays(windowStartSerial, set).map((day) => ({
+      ...day,
+      value: mathesonDayValue(shown, day.serial, set),
+    }));
+    return { tags, needsAttention, finishSerial: finish, openEnded: timing.openEnded, bars };
+  }
+
+  // ---------------------------------------------------------------------------
   // Card status helpers for the page
   // ---------------------------------------------------------------------------
 
@@ -1736,6 +2810,18 @@
     buildUpdatedWorkbook,
     describeActivity,
     isCompleteStatus,
+    // Matheson layout
+    MATHESON_STATUSES,
+    mathesonStatusKind,
+    describeMathesonActivity,
+    formatLongDate,
+    monthIndex,
+    ymdKey,
+    parseTitleRange,
+    parseNoWorkDays,
+    rewriteNoWorkSentence,
+    rewriteIssueDate,
+    parseProjectLine,
     _internal: { makeInsertTransform, shiftVmlXml, shiftWorkbookXml },
   };
 });

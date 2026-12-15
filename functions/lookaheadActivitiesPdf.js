@@ -143,8 +143,35 @@ function taskMatches(task, pattern) {
   return pattern.test(haystack);
 }
 
-function taskFlag(task) {
-  if (taskMatches(task, /\bpour concrete\b/i)) return "critical";
+// The Matheson 3 Week Look Ahead marks each pour with "P" in its day cell (task.pourDateKeys) and has Status and
+// Notes columns. The original layout has none of these, so its pours are still found from the words "pour concrete".
+function hasPourData(tasks) {
+  return (tasks || []).some((task) => Array.isArray(task && task.pourDateKeys));
+}
+
+function taskPourDays(task) {
+  return sortDateKeys(task && task.pourDateKeys);
+}
+
+function isPourTask(task, pourData) {
+  return pourData ? taskPourDays(task).length > 0 : taskMatches(task, /\bpour concrete\b/i);
+}
+
+function taskStatusText(task) {
+  const status = String((task && task.status) || "").replace(/\s+/g, " ").trim();
+  return /^planned$/i.test(status) ? "" : status;
+}
+
+function isStoppedTask(task) {
+  return Boolean(task && task.onHold) || /^(on\s*hold|delayed)$/i.test(String((task && task.status) || "").trim());
+}
+
+function taskNotesText(task) {
+  return String((task && task.notes) || "").replace(/\s+/g, " ").trim().slice(0, 240);
+}
+
+function taskFlag(task, pourData = false) {
+  if (isPourTask(task, pourData)) return "critical";
   if (taskMatches(task, /\b(erecting steel|steel erection|start erecting steel)\b/i)) return "milestone";
   if (taskMatches(task, /\b(start|begins?|starting)\b/i)) return "milestone";
   return "";
@@ -156,15 +183,22 @@ function taskFlagBadge(flag) {
   return "";
 }
 
-function buildTaskDisplayLine(task) {
+function buildTaskDisplayLine(task, pourData = false) {
   const label = normalizeActivityLabel(task.activity) || "(Untitled activity)";
-  const range = compressDateRange(task);
+  const dates = sortDateKeys(task && task.scheduledDateKeys);
+  // "›" in the workbook: no Finish yet, so the work runs on past the window.
+  const range = task && task.runsPastWindow && dates.length ? `${formatDayShort(dates[0])} onward` : compressDateRange(task);
   const trade = cleanTradeLabel(task.actionBy);
-  const badge = taskFlagBadge(taskFlag(task));
+  const badge = taskFlagBadge(taskFlag(task, pourData));
   const parts = [`${label} [${range}]`];
   if (trade) parts.push(`(${trade})`);
   if (badge) parts.push(badge);
-  return parts.join(" ");
+  let line = parts.join(" ");
+  const status = taskStatusText(task);
+  if (status) line += ` - ${status}`;
+  const notes = taskNotesText(task);
+  if (notes) line += `. Note: ${notes}`;
+  return line;
 }
 
 function summarizeActivityHeadline(tasks, window) {
@@ -175,7 +209,8 @@ function summarizeActivityHeadline(tasks, window) {
   if ((tasks || []).some((task) => taskMatches(task, /\b(erecting steel|steel erection)\b/i))) {
     phrases.push("Steel Erection Begins");
   }
-  if ((tasks || []).some((task) => taskMatches(task, /\bpour concrete\b/i))) {
+  const pourData = hasPourData(tasks);
+  if ((tasks || []).some((task) => isPourTask(task, pourData))) {
     phrases.push("Critical Concrete Pours");
   }
   if ((tasks || []).some((task) => taskMatches(task, /\b(footing|mud slab)\b/i))) {
@@ -191,6 +226,18 @@ function summarizeActivityHeadline(tasks, window) {
 }
 
 function buildCriticalPathItems(tasks) {
+  if (hasPourData(tasks)) {
+    // One line per "P" day, in date order (rows keep the workbook's order on the same day).
+    const items = [];
+    for (const task of tasks || []) {
+      const label = normalizeActivityLabel(task.activity);
+      const section = cleanSectionLabel(task.section);
+      for (const dateKey of taskPourDays(task)) {
+        items.push({ dateKey, text: `${formatDayShort(dateKey)}: ${label}${section !== "General" ? ` - ${section}` : ""}` });
+      }
+    }
+    return items.sort((a, b) => a.dateKey.localeCompare(b.dateKey)).map((item) => item.text);
+  }
   return (tasks || [])
     .filter((task) => taskMatches(task, /\bpour concrete\b/i))
     .sort((a, b) => compressDateRange(a).localeCompare(compressDateRange(b)))
@@ -215,6 +262,7 @@ function buildWeatherHighlights(window, weatherSummary) {
 }
 
 function groupTasksBySection(tasks) {
+  const pourData = hasPourData(tasks);
   const grouped = new Map();
   for (const task of tasks || []) {
     const section = cleanSectionLabel(task.section);
@@ -223,7 +271,7 @@ function groupTasksBySection(tasks) {
   }
   return Array.from(grouped.entries()).map(([section, sectionTasks]) => ({
     section,
-    items: sectionTasks.map((task) => buildTaskDisplayLine(task)),
+    items: sectionTasks.map((task) => buildTaskDisplayLine(task, pourData)),
   }));
 }
 
@@ -241,8 +289,14 @@ function buildWeekGoalItems(tasks) {
     .map(([trade, count]) => `${count} ${trade} task${count === 1 ? "" : "s"}`);
 }
 
-function buildCoordinationNotes(tasks, window) {
+function listWithAnd(items) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+function buildCoordinationNotes(tasks, window, noWorkDateKeys = []) {
   const notes = [];
+  const pourData = hasPourData(tasks);
   const steelErection = (tasks || []).find((task) =>
     taskMatches(task, /\b(erecting steel|steel erection|start erecting steel)\b/i)
   );
@@ -252,7 +306,37 @@ function buildCoordinationNotes(tasks, window) {
     );
   }
 
-  const criticalPour = (tasks || []).find((task) => taskMatches(task, /\bpour concrete\b/i));
+  if (pourData) {
+    const perDay = new Map();
+    for (const task of tasks || []) {
+      for (const dateKey of taskPourDays(task)) perDay.set(dateKey, (perDay.get(dateKey) || 0) + 1);
+    }
+    if (perDay.size) {
+      const days = [...perDay.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([dateKey, count]) => `${formatDayShort(dateKey).replace(",", "")}${count > 1 ? ` (${count})` : ""}`);
+      notes.push(`Pours on ${listWithAnd(days)}. Protect forms, rebar, close-out, and pour handoff.`);
+    }
+  }
+
+  const stopped = (tasks || []).filter(isStoppedTask);
+  if (stopped.length) {
+    const names = stopped.slice(0, 4).map((task) => {
+      const trade = cleanTradeLabel(task.actionBy);
+      return `${normalizeActivityLabel(task.activity)}${trade ? ` (${trade})` : ""}`;
+    });
+    const more = stopped.length > names.length ? `, and ${stopped.length - names.length} more` : "";
+    notes.push(`On hold or delayed: ${names.join(", ")}${more}. Confirm what each is waiting on.`);
+  }
+
+  const startKey = safeDateKey(window && window.startDateKey);
+  const endKey = safeDateKey(window && window.endDateKey) || startKey;
+  const noWork = sortDateKeys(noWorkDateKeys).filter((dateKey) => (!startKey || dateKey >= startKey) && (!endKey || dateKey <= endKey));
+  if (noWork.length) {
+    notes.push(`No work ${listWithAnd(noWork.map((dateKey) => formatDayShort(dateKey).replace(",", "")))}.`);
+  }
+
+  const criticalPour = pourData ? null : (tasks || []).find((task) => taskMatches(task, /\bpour concrete\b/i));
   if (criticalPour) {
     notes.push(
       `Critical concrete sequence runs through ${compressDateRange(criticalPour)}. Protect forms, rebar, close-out, and pour handoff.`
@@ -280,7 +364,7 @@ function buildCoordinationNotes(tasks, window) {
   return notes.slice(0, 5);
 }
 
-function buildActivitiesReportModel({ companyName, projectName, window, tasks, weatherSummary = null }) {
+function buildActivitiesReportModel({ companyName, projectName, window, tasks, weatherSummary = null, noWorkDateKeys = [] }) {
   const rows = Array.isArray(tasks) ? tasks : [];
   const startDateKey = safeDateKey(window && window.startDateKey);
   const endDateKey = safeDateKey(window && window.endDateKey) || startDateKey;
@@ -308,7 +392,7 @@ function buildActivitiesReportModel({ companyName, projectName, window, tasks, w
     weekGoalTitle: `WEEK GOAL: ${rows.length} TASKS`,
     weekGoalItems: buildWeekGoalItems(rows),
     coordinationTitle: "COORDINATION NOTES",
-    coordinationItems: buildCoordinationNotes(rows, { startDateKey, endDateKey }),
+    coordinationItems: buildCoordinationNotes(rows, { startDateKey, endDateKey }, noWorkDateKeys),
   };
 }
 
@@ -354,7 +438,7 @@ function drawWrappedText(page, text, x, y, width, options) {
   };
 }
 
-async function renderActivitiesPdf({ title, companyName, projectName, window, tasks, weatherSummary }) {
+async function renderActivitiesPdf({ title, companyName, projectName, window, tasks, weatherSummary, noWorkDateKeys }) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -375,7 +459,7 @@ async function renderActivitiesPdf({ title, companyName, projectName, window, ta
     green: rgb(0.1, 0.49, 0.28),
   };
 
-  const model = buildActivitiesReportModel({ companyName, projectName, window, tasks, weatherSummary });
+  const model = buildActivitiesReportModel({ companyName, projectName, window, tasks, weatherSummary, noWorkDateKeys });
 
   let page = pdf.addPage([pageWidth, pageHeight]);
   let y = pageHeight - 40;
@@ -684,6 +768,7 @@ async function createLookaheadActivitiesReportPdf({
     window: (parsed && parsed.window) || {},
     tasks: (parsed && parsed.tasks) || [],
     weatherSummary,
+    noWorkDateKeys: (parsed && parsed.noWorkDateKeys) || [],
   });
 
   const file = bucket.file(storagePath);
@@ -769,4 +854,5 @@ module.exports = {
   createLookaheadActivitiesReportPdf,
   buildReportTitle,
   buildActivitiesReportModel,
+  renderActivitiesPdf,
 };

@@ -10360,11 +10360,15 @@ exports.createLookaheadCloseoutReportCallable = onCall(
         fileName: storagePath.split("/").pop() || "lookahead.xlsx",
         sourcePath: storagePath,
         includeHidden: false,
-        includeCompleted: false,
+        // Complete rows too, so a task marked Complete counts as done, not as dropped.
+        includeCompleted: true,
       });
     } catch (err) {
       throw new HttpsError("invalid-argument", err.message || "Could not parse the Excel file.");
     }
+    // The snapshot keeps open work only, as before.
+    const openTasks = (parsed.tasks || []).filter((task) => !task.completed);
+    const snapshotParsed = { ...parsed, tasks: openTasks, taskCount: openTasks.length };
 
 	    const report = await createLookaheadCloseoutReportPdf({
       db,
@@ -10383,7 +10387,7 @@ exports.createLookaheadCloseoutReportCallable = onCall(
       projectSlug,
       projectName,
       storagePath,
-      parsed,
+      parsed: snapshotParsed,
     });
 
         const accessURL = await createTemporaryReportAccessUrl({

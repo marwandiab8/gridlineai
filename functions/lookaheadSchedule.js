@@ -2,11 +2,20 @@ const fs = require("fs");
 const path = require("path");
 const ExcelJS = require("exceljs");
 
-// The cell and date helpers and the Matheson header check, in lookaheadWeeklyCore.js: a byte-identical copy of
-// aigridline's functions/lookaheadWeeklyCore.js (its weekly-update page is aigridline-only). Keep the two in step.
+// Shared with the weekly-update page (public/vendor/lookaheadWeeklyCore.js). A byte-identical copy of
+// aigridline's functions/lookaheadWeeklyCore.js: keep the two in step (SYNC_WORKFLOW.md).
 const lookaheadWeeklyCore = require("./lookaheadWeeklyCore");
-const { asTrimmedText, parseExcelDate, toDateKey, serialToDateKey, dateKeyToSerial, isWeekend, findMathesonHeaderRow } =
-  lookaheadWeeklyCore;
+const {
+  asTrimmedText,
+  parseExcelDate,
+  toDateKey,
+  serialToDateKey,
+  dateKeyToSerial,
+  isWeekend,
+  findMathesonHeaderRow,
+  parseTitleRange,
+  parseNoWorkDays,
+} = lookaheadWeeklyCore;
 
 /**
  * Read a lookahead workbook for the weekly-update editor: sections, activity rows
@@ -105,10 +114,6 @@ function buildScheduledDates(row, dateColumns, startDateKey, endDateKey) {
 //   repeat the zone in A. "P" in a day column marks a pour, ">" work past the window.
 // ---------------------------------------------------------------------------
 
-const MONTH_INDEX = {
-  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11,
-};
-
 const MATHESON_HEADERS = {
   zone: ["zone"],
   activity: ["activity", "activities"],
@@ -124,17 +129,6 @@ const MATHESON_DEFAULT_COLUMNS = {
 };
 // A day-column mark for work that runs past the look-ahead window.
 const PAST_WINDOW_MARK = /^[>›»→]+$/;
-
-function monthIndex(name) {
-  const key = String(name || "").toLowerCase().replace(/\./g, "");
-  return MONTH_INDEX[key] ?? MONTH_INDEX[key.slice(0, 3)] ?? null;
-}
-
-function ymdKey(year, month, day) {
-  const d = new Date(Date.UTC(year, month, day));
-  if (d.getUTCMonth() !== month || d.getUTCDate() !== day) return null;
-  return d.toISOString().slice(0, 10);
-}
 
 function addDays(dateKey, days) {
   return serialToDateKey(dateKeyToSerial(dateKey) + days);
@@ -159,44 +153,7 @@ function cellNumber(value) {
   return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;
 }
 
-/** "Dec 14, 2026 to Jan 3, 2027" (start year optional) anywhere in the text. */
-function parseTitleRange(text) {
-  const m =
-    /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?\s*(?:to|through|thru|–|—|-)\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})/i.exec(
-      String(text || "")
-    );
-  if (!m) return null;
-  const m1 = monthIndex(m[1]);
-  const m2 = monthIndex(m[4]);
-  if (m1 == null || m2 == null) return null;
-  const endYear = Number(m[6]);
-  const startYear = m[3] ? Number(m[3]) : m1 > m2 ? endYear - 1 : endYear;
-  const startDateKey = ymdKey(startYear, m1, Number(m[2]));
-  const endDateKey = ymdKey(endYear, m2, Number(m[5]));
-  return startDateKey && endDateKey ? { startDateKey, endDateKey } : null;
-}
-
-/** "Dec 25, Dec 28, Jan 1" after "no-work" / "holiday" / "shutdown", with years from the window. */
-function parseNoWorkDays(text, window) {
-  const source = String(text || "");
-  const at = source.search(/no[\s-]*work|holiday|shut\s*down/i);
-  if (at < 0 || !window.startDateKey) return [];
-  const out = [];
-  const re = /([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?/g;
-  re.lastIndex = at;
-  let m;
-  const startYear = Number(window.startDateKey.slice(0, 4));
-  const lo = addDays(window.startDateKey, -31);
-  const hi = addDays(window.endDateKey || window.startDateKey, 31);
-  while ((m = re.exec(source))) {
-    const month = monthIndex(m[1]);
-    if (month == null) continue;
-    const years = m[3] ? [Number(m[3])] : [startYear, startYear + 1];
-    const key = years.map((y) => ymdKey(y, month, Number(m[2]))).find((k) => k && k >= lo && k <= hi);
-    if (key && !out.includes(key)) out.push(key);
-  }
-  return out.sort();
-}
+// parseTitleRange and parseNoWorkDays come from lookaheadWeeklyCore (the weekly-update page rewrites them).
 
 function findMathesonColumns(headerRow, columnCount) {
   const found = {};

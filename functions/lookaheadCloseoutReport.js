@@ -79,6 +79,20 @@ function intersectsWeek(task, weekStart, weekEnd) {
   return start <= weekEnd && end >= weekStart;
 }
 
+// The Matheson 3 Week Look Ahead keeps finished work in the file with Status "Complete" and marks held work
+// "On hold" or "Delayed". The original layout has no status, so a task that drops out counts as completed.
+function nextStatusText(task) {
+  return normalizeText(task && task.status);
+}
+
+function nextTaskIsComplete(task) {
+  return Boolean(task && task.completed) || /^(complete|completed|done)$/i.test(nextStatusText(task));
+}
+
+function nextTaskIsStopped(task) {
+  return Boolean(task && task.onHold) || /^(on\s*hold|delayed)$/i.test(nextStatusText(task));
+}
+
 function classifyLookaheadDelta(previousSnapshot, currentParsed) {
   const prevStart = safeDateKey(previousSnapshot && previousSnapshot.window && previousSnapshot.window.startDateKey);
   const prevWeekEnd = prevStart ? addDays(prevStart, 4) : null;
@@ -118,6 +132,20 @@ function classifyLookaheadDelta(previousSnapshot, currentParsed) {
 
     if (!nextTask) {
       completed.push(summary);
+      continue;
+    }
+
+    if (nextTaskIsComplete(nextTask)) {
+      summary.reason = "marked-complete";
+      completed.push(summary);
+      continue;
+    }
+
+    if (nextTaskIsStopped(nextTask)) {
+      summary.reason = "stopped";
+      summary.nextStatus = nextStatusText(nextTask);
+      summary.nextNotes = normalizeText(nextTask.notes).slice(0, 200);
+      delayed.push(summary);
       continue;
     }
 
@@ -185,8 +213,13 @@ function buildCloseoutNarrative(model) {
   if (delayed) {
     bits.push(`${delayed} task${delayed === 1 ? "" : "s"} rolled into the next lookahead.`);
   }
-  if (completed) {
-    bits.push(`${completed} task${completed === 1 ? "" : "s"} dropped out of the next schedule and were treated as completed.`);
+  const markedComplete = model.completed.filter((item) => item.reason === "marked-complete").length;
+  const dropped = completed - markedComplete;
+  if (markedComplete) {
+    bits.push(`${markedComplete} task${markedComplete === 1 ? " was" : "s were"} marked Complete in the next lookahead.`);
+  }
+  if (dropped) {
+    bits.push(`${dropped} task${dropped === 1 ? "" : "s"} dropped out of the next schedule and were treated as completed.`);
   }
   return bits.join(" ");
 }
@@ -194,10 +227,15 @@ function buildCloseoutNarrative(model) {
 function makeBullet(summary, mode) {
   const base = `${summary.label} (${summary.trade})`;
   if (mode === "completed") {
+    if (summary.reason === "marked-complete") return `${base} - planned ${summary.priorRange}; marked Complete in the next lookahead.`;
     return `${base} - planned ${summary.priorRange}; no carry-forward found in the next lookahead.`;
   }
   if (mode === "ongoing") {
     return `${base} - planned ${summary.priorRange}; continuing as ${summary.nextRange || "ongoing"} in the next lookahead.`;
+  }
+  if (summary.reason === "stopped") {
+    const status = summary.nextStatus || "On hold";
+    return `${base} - planned ${summary.priorRange}; ${status} in the next lookahead${summary.nextNotes ? ` (${summary.nextNotes})` : ""}.`;
   }
   return `${base} - planned ${summary.priorRange}; pushed to ${summary.nextRange || "later dates"} in the next lookahead.`;
 }

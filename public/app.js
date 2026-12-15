@@ -28,6 +28,7 @@ import {
   getDownloadURL,
   uploadBytes,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import { initLookaheadWeekly, readLookaheadDetails } from "./lookaheadWeekly.js?v=2026-12-15-matheson-form";
 import { bindLabourReview, labourHoursCorrectionText, labourLinesSummary, renderLabourReview } from "./labour-review.js?v=2026-10-09-correct-hours";
 
 const DEFAULT_FIREBASE_CONFIG = {
@@ -361,6 +362,17 @@ async function uploadFileToStorage(storagePath, file) {
     contentType: file && file.type ? file.type : "application/octet-stream",
     fileName: file && file.name ? file.name : storagePath.split("/").pop() || "upload",
   };
+}
+
+/** Upload a look-ahead workbook where parseLookaheadScheduleCallable reads it (branding/lookahead/). */
+async function uploadLookaheadFile(file) {
+  if (!file) throw new Error("File is required.");
+  const storagePath = [
+    "branding",
+    "lookahead",
+    `${Date.now()}-${sanitizeStorageSegment(file.name || "lookahead.xlsx", "lookahead.xlsx")}`,
+  ].join("/");
+  return uploadFileToStorage(storagePath, file);
 }
 
 function blobToFile(blob, fileName, contentType) {
@@ -728,6 +740,7 @@ function currentRequestedView() {
     "assistant",
     "todo",
     "lookahead",
+    "lookahead-update",
     "webhook",
     "communications",
     "voice",
@@ -4079,7 +4092,8 @@ function applyView(viewName) {
     panel.classList.toggle("hidden", blocked || panelView !== resolvedView);
   }
   for (const link of pageNavLinks) {
-    link.classList.toggle("active", link.getAttribute("data-view-link") === resolvedView && !link.classList.contains("hidden"));
+    const navView = resolvedView === "lookahead-update" ? "lookahead" : resolvedView;
+    link.classList.toggle("active", link.getAttribute("data-view-link") === navView && !link.classList.contains("hidden"));
   }
 }
 
@@ -5976,6 +5990,31 @@ function initAssistantComposer() {
   const result = document.getElementById("assistantComposerResult");
   if (!phoneSelect || !bodyInput || !sendButton || !result) return;
   let lastParsedSchedule = null;
+  // The Weekly Lookahead Update page saved and parsed a workbook: use it for the reports.
+  window.addEventListener("lookahead-weekly:saved", (event) => {
+    const detail = event.detail || {};
+    if (!detail.storagePath) return;
+    lastParsedSchedule = {
+      storagePath: detail.storagePath,
+      companyName: detail.companyName,
+      projectName: detail.projectName,
+      startDateKey: detail.startDateKey || "",
+      endDateKey: detail.endDateKey || "",
+      includeHidden: false,
+      taskCount: detail.taskCount || 0,
+    };
+    if (scheduleResult) {
+      scheduleResult.textContent = `Using ${detail.fileName || "the updated schedule"} from Weekly Lookahead Update: ${
+        detail.taskCount || 0
+      } tasks, ${detail.startDateKey} to ${detail.endDateKey}.`;
+      scheduleResult.className = "project-manager-result ok";
+    }
+    if (scheduleSummary && detail.summary) {
+      scheduleSummary.textContent = detail.summary;
+      scheduleSummary.classList.remove("hidden");
+    }
+    renderAssistantComposer();
+  });
 
   const composerProjectSelect = document.getElementById("assistantComposerProjectSelect");
   if (composerProjectSelect) {
@@ -6132,6 +6171,56 @@ function initAssistantComposer() {
       renderAssistantComposer();
     }
   });
+
+  // Choosing a workbook fills Start, End, Company and Project from it (read on this device, nothing is uploaded).
+  // A field you typed in yourself is kept; one still blank, at its default or filled from an earlier file is replaced.
+  if (scheduleFileInput && scheduleResult) {
+    const filledByFile = new Map();
+    const fillFromFile = (input, value, defaults = []) => {
+      if (!input || !value) return "skip";
+      const current = String(input.value || "").trim();
+      if (current && current !== filledByFile.get(input) && !defaults.includes(current) && current !== value) return "kept";
+      input.value = value;
+      filledByFile.set(input, value);
+      return "filled";
+    };
+    const shortDay = (dateKey) =>
+      new Date(`${dateKey}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    scheduleFileInput.addEventListener("change", async () => {
+      lastParsedSchedule = null;
+      renderAssistantComposer();
+      const file = scheduleFileInput.files && scheduleFileInput.files[0] ? scheduleFileInput.files[0] : null;
+      if (!file || !/\.xlsx$/i.test(String(file.name || ""))) return;
+      scheduleResult.textContent = "Reading the workbook...";
+      scheduleResult.className = "project-manager-result muted small";
+      try {
+        const details = await readLookaheadDetails(file);
+        if ((scheduleFileInput.files && scheduleFileInput.files[0]) !== file) return;
+        const kept = [];
+        const fields = [
+          ["Start date", scheduleStartInput, details.startDateKey, []],
+          ["End date", scheduleEndInput, details.endDateKey, []],
+          ["Company", scheduleCompanyInput, details.companyName, ["Matheson"]],
+          ["Project", scheduleProjectInput, details.projectName, []],
+        ];
+        for (const [label, input, value, defaults] of fields) {
+          if (fillFromFile(input, value, defaults) === "kept") kept.push(label);
+        }
+        const bits = [];
+        if (details.startDateKey && details.endDateKey) bits.push(`${shortDay(details.startDateKey)} to ${shortDay(details.endDateKey)}`);
+        if (details.companyName) bits.push(details.companyName);
+        if (details.projectName) bits.push(details.projectName);
+        scheduleResult.textContent =
+          `${details.layout === "matheson" ? "Matheson 3 Week Look Ahead" : "3 Weeks Look Ahead"}: ${bits.join(", ") || "read"}.` +
+          (kept.length ? ` Kept what you typed in ${kept.join(", ")}.` : "") +
+          " Press Upload and parse schedule next.";
+        scheduleResult.className = "project-manager-result ok";
+      } catch (err) {
+        scheduleResult.textContent = `Couldn't read the workbook on this device (${err?.message || err}). You can still upload and parse it.`;
+        scheduleResult.className = "project-manager-result err";
+      }
+    });
+  }
 
   if (scheduleParseButton && scheduleFileInput && scheduleResult && scheduleSummary) {
     scheduleParseButton.addEventListener("click", async () => {
@@ -6598,4 +6687,5 @@ initProjectNotesRequestForm();
 initApprovals();
 initHomeTodos();
 initAssistantComposer();
+initLookaheadWeekly({ uploadLookaheadFile, callDashboardFunction });
 initAuthGate();
