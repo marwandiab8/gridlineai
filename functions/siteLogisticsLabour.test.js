@@ -59,7 +59,7 @@ const BODY = {
   ],
 };
 
-test("a linked labourer's day from Site Logistics becomes one pending entry with locations", async () => {
+test("a linked labourer's day from Site Logistics becomes one final entry with locations, no approval needed", async () => {
   const db = fakeDb({ labourers: LABOURERS, labourEntries: {} });
   const out = await saveSiteLogisticsLabourDay({ db, FieldValue, body: BODY, now: NOW, env: {} });
   assert.equal(out.status, 200, JSON.stringify(out.body));
@@ -69,19 +69,21 @@ test("a linked labourer's day from Site Logistics becomes one pending entry with
   assert.equal(saved.projectSlug, "docksteader");
   assert.equal(saved.minutesWorked, 540);
   assert.equal(saved.source, "site-logistics");
-  assert.deepEqual(saved.review, { status: "pending" });
+  assert.deepEqual(saved.review, { status: "final" });
+  assert.equal(out.body.message, "Saved 9h for 2026-10-05.");
   assert.deepEqual(saved.lines, [
     { code: "WH-HOARD-LIFT", minutes: 300, text: "east windows", codedBy: "labourer", location: "Z1 East Wing - L2" },
     { code: "GC-HOUSE", minutes: 240, text: "", codedBy: "labourer", location: "Z2 Admin - L1" },
   ]);
   assert.equal(saved.workOn, "5h Hoarding - install from scissor lift @ Z1 East Wing - L2 (east windows) - 4h Site housekeeping @ Z2 Admin - L1");
 
-  // Sending again before approval replaces the same entry.
+  // Sending again replaces the same entry, still final.
   const again = await saveSiteLogisticsLabourDay({ db, FieldValue, body: { ...BODY, lines: [{ code: "WH-SNOW", hours: 8, location: "Roof B" }] }, now: NOW, env: {} });
   assert.equal(again.status, 200);
   assert.equal(again.body.updated, true);
   assert.equal(db.data.labourEntries.size, 1);
   assert.equal(db.data.labourEntries.get("sl_19057164743_2026-10-05").minutesWorked, 480);
+  assert.deepEqual(db.data.labourEntries.get("sl_19057164743_2026-10-05").review, { status: "final" });
 });
 
 test("Site Logistics never overwrites a texted day or an approved day", async () => {

@@ -702,7 +702,7 @@
                 <div class="card-head">
                   <div>
                     <h3>Labourer daily summaries</h3>
-                    <p class="muted small">Created automatically when you approve a labourer's day in Labour. Management only. The Winter Heat workbook is rebuilt after every approval.</p>
+                    <p class="muted small">Created automatically when a labourer enters their day, once every line has an activity code. Management only. The Winter Heat workbook is rebuilt after every change.</p>
                   </div>
                 </div>
                 <div id="labourBillingReports" class="scroll-list scroll-list-tall"></div>
@@ -934,9 +934,9 @@
                     <input type="text" id="labourCodedSupervisor" value="Marwan Diab" maxlength="80" />
                   </div>
                   <div class="project-manager-actions">
-                    <button type="button" class="btn-primary" id="labourCodedReportBtn">Activity report (approved hours)</button>
+                    <button type="button" class="btn-primary" id="labourCodedReportBtn">Activity report</button>
                   </div>
-                  <p class="muted small">Daily Summary per labourer per day, by category and activity, with Winter Heat totals. Uses the labourer and dates above; only approved hours are included.</p>
+                  <p class="muted small">Daily Summary per labourer per day, by category and activity, with Winter Heat totals. Uses the labourer and dates above. A labourer's hours count as entered; lines without an activity code are left out and listed.</p>
                   <div id="labourReportResult" class="daily-pdf-result muted small" aria-live="polite"></div>
                 </div>
               </article>
@@ -967,8 +967,8 @@
             <article class="card">
               <div class="card-head">
                 <div>
-                  <h3>Review hours by activity</h3>
-                  <p class="muted small">Check each labourer's hours against an activity code. Winter Heat is extra and billed to the owner; General Conditions and Other Work are not. Only approved hours go on the activity report.</p>
+                  <h3>Code hours by activity</h3>
+                  <p class="muted small">A labourer's hours count as soon as they enter them; no approval needed. Lines the text didn't match to an activity are listed here to code. Winter Heat is extra and billed to the owner; General Conditions and Other Work are not. Entries from before Dec 15, 2026 still waiting for approval are listed too.</p>
                 </div>
               </div>
               <div id="labourReview" class="scroll-list scroll-list-tall"></div>

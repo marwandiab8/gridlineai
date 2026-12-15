@@ -80,7 +80,7 @@ const {
   startOfWeekFromDateKey,
   buildLabourLinesFromWorkOn,
 } = require("./labourRepository");
-const { describeLabourLinesShort } = require("./labourActivityCodes");
+const { LABOUR_ENTRY_FINAL_REVIEW, describeLabourLinesShort } = require("./labourActivityCodes");
 const LABOUR_GUIDE_URL = "https://gridlineai.web.app/labour-guide.html";
 const {
   ADMIN_LABOUR_DENIAL_TEXT,
@@ -5104,9 +5104,9 @@ async function buildReply({
       hours: FieldValue.delete(),
       workOn: nextWorkOn,
       notes: nextNotes,
-      // A corrected entry is coded again from its text and goes back to the supervisor for review.
+      // A corrected entry is coded again from its text and, like any labourer's entry, is final as entered.
       lines: buildLabourLinesFromWorkOn(nextWorkOn, correctedMinutes),
-      review: { status: "pending" },
+      review: { ...LABOUR_ENTRY_FINAL_REVIEW },
       hoursCorrection: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
     });

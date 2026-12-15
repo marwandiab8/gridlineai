@@ -1,8 +1,9 @@
 // Labour hours by activity code: a "Daily Summary" sheet per labourer per day (hours by category, then the
-// detailed breakdown), with a summary page first when the report covers more than one sheet. Only entries the
-// supervisor has approved are included; the rest are listed as left out, so nothing is billed unreviewed.
+// detailed breakdown), with a summary page first when the report covers more than one sheet. A labourer's entry
+// counts as soon as it is entered (older entries once approved); it is only billed when every line has an
+// activity code and the lines add up to its hours. The rest are listed as left out, with the reason.
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
-const { LABOUR_CATEGORIES, getLabourActivity, getLabourCategory } = require("./labourActivityCodes");
+const { LABOUR_CATEGORIES, getLabourActivity, getLabourCategory, labourEntryIsFinal } = require("./labourActivityCodes");
 const { labourLinesForEntry } = require("./labourRepository");
 
 function minutesOf(entry) {
@@ -28,11 +29,17 @@ function buildCodedLabourReport(entries) {
   for (const entry of entries || []) {
     const minutes = minutesOf(entry);
     const lines = labourLinesForEntry(entry);
-    const approved = entry && entry.review && entry.review.status === "approved";
     const uncoded = lines.some((line) => !getLabourActivity(line.code));
     const linesMinutes = lines.reduce((sum, line) => sum + (Math.round(Number(line.minutes)) || 0), 0);
-    if (!approved || uncoded || linesMinutes !== minutes) {
-      pending.push({ labourer: labourerLabel(entry), dateKey: entry.reportDateKey || "", minutes });
+    const reason = !labourEntryIsFinal(entry)
+      ? "waiting for supervisor approval"
+      : uncoded
+        ? "needs an activity code"
+        : linesMinutes !== minutes
+          ? "lines don't add up to the hours"
+          : "";
+    if (reason) {
+      pending.push({ labourer: labourerLabel(entry), dateKey: entry.reportDateKey || "", minutes, reason });
       continue;
     }
     const byCategory = new Map(LABOUR_CATEGORIES.map((c) => [c.id, 0]));
@@ -189,11 +196,11 @@ async function renderCodedLabourReportPdf(report, { title = "Labour Hours by Act
     }
     if (report.pending.length) {
       y -= 6;
-      text("Not included - waiting for supervisor review:", { f: bold, size: 10 });
+      text("Not included:", { f: bold, size: 10 });
       y -= 15;
       for (const p of report.pending) {
         if (y < M) newPage();
-        text(`${p.dateKey}  ${p.labourer}  ${hoursText(p.minutes)} h`, { size: 9.5, color: muted });
+        text(`${p.dateKey}  ${p.labourer}  ${hoursText(p.minutes)} h - ${p.reason}`, { size: 9.5, color: muted });
         y -= 13;
       }
     }

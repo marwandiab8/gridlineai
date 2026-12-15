@@ -419,8 +419,21 @@ function describeLabourLinesShort(lines) {
   return parts.join(", ");
 }
 
+// A labourer's entry counts as final as soon as it is saved: review.status "final". No approval is needed.
+// Entries saved before that keep their status: "pending" ones still wait for the supervisor to approve them,
+// and "approved" ones stay approved. Either way an hour is only billed to a category once its line has a code.
+const LABOUR_ENTRY_FINAL_REVIEW = Object.freeze({ status: "final" });
+
+/** True when the entry's hours count: entered as final, or approved by the supervisor. */
+function labourEntryIsFinal(entry) {
+  const status = entry && entry.review && entry.review.status;
+  return status === "final" || status === "approved";
+}
+
 module.exports = {
   describeLabourLinesShort,
+  LABOUR_ENTRY_FINAL_REVIEW,
+  labourEntryIsFinal,
   LABOUR_ACTIVITIES,
   LABOUR_CATEGORIES,
   buildLabourLinesFromParts,
