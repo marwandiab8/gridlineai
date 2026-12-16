@@ -13,7 +13,7 @@ const { correctLabourHours,
 } = require("./labourActivityCodes");
 const { buildLabourEntryDoc, buildLabourLinesFromWorkOn, labourLinesForEntry, parseLabourHoursCommand } = require("./labourRepository");
 const { buildCodedLabourReport, pdfSafe, renderCodedLabourReportPdf } = require("./labourCodedReportPdf");
-const { readFormLines, workOnFromLines } = require("./labourPortal");
+const { createLabourPortalHandler, normalizeWhere, readFormLines, workOnFromLines } = require("./labourPortal");
 
 const sum = (lines) => lines.reduce((total, line) => total + line.minutes, 0);
 
@@ -132,6 +132,45 @@ test("the web form turns its rows into coded lines and a readable work text", ()
   const filled = rows.filter((r) => r.code || r.hours || r.note);
   const lines = normalizeLabourLines(filled.map((r) => ({ code: r.code, hours: r.hours, text: r.note })), { requireCodes: true, codedBy: "labourer" });
   assert.equal(workOnFromLines(lines), "5h Hoarding - install from scissor lift (east windows) - 3h Site housekeeping");
+});
+
+test("the web form asks where each job was: Site for the site as a whole, or a room or area", async () => {
+  for (const typed of ["site", " Site ", "the site", "WHOLE SITE", "all site"]) assert.equal(normalizeWhere(typed), "Site", typed);
+  assert.equal(normalizeWhere("Z1 East Wing - L2"), "Z1 East Wing - L2");
+  assert.equal(normalizeWhere("site trailer"), "site trailer", "a place on site is kept as typed");
+  assert.equal(normalizeWhere(""), "");
+
+  const rows = readFormLines({ line1Code: "WH-SNOW", line1Hours: "2", line1Where: "site", line2Code: "GC-HOUSE", line2Hours: "6", line2Where: "Training 210", line2Note: "sweep" });
+  const filled = rows.filter((r) => r.code || r.hours || r.note || r.where);
+  const lines = normalizeLabourLines(filled.map((r) => ({ code: r.code, hours: r.hours, text: r.note, location: r.where })), { requireCodes: true, codedBy: "labourer" });
+  assert.deepEqual(lines.map((l) => l.location), ["Site", "Training 210"]);
+  assert.equal(workOnFromLines(lines), "2h Snow removal @ Site - 6h Site housekeeping @ Training 210 (sweep)");
+
+  // The page offers Site on every row, and a submitted day keeps each job's location.
+  const added = [];
+  const db = {
+    collection: (name) => {
+      const query = { where: () => query, orderBy: () => query, limit: () => query, get: async () => ({ docs: [] }) };
+      if (name === "labourers") return { get: async () => ({ docs: [{ id: "+19057164743", data: () => ({ phoneE164: "+19057164743", name: "Kevin Ashdown", active: true, activeProjectSlug: "docksteader" }) }] }) };
+      return { ...query, add: async (doc) => { added.push(doc); return { id: "e1" }; } };
+    },
+  };
+  const handler = createLabourPortalHandler({ db, FieldValue: { serverTimestamp: () => "now" }, logger: { info() {}, error() {} } });
+  const respond = () => {
+    const res = { headers: {}, set(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, type() { return this; }, send(b) { this.body = b; return this; } };
+    return res;
+  };
+  const page = respond();
+  await handler({ method: "GET", headers: {} }, page);
+  assert.equal((page.body.match(/list="whereOptions"/g) || []).length, 6);
+  assert.match(page.body, /<datalist id="whereOptions"><option value="Site">/);
+
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
+  const sent = respond();
+  await handler({ method: "POST", ip: "10.0.0.9", headers: {}, body: { code: "4743", date: today, line1Code: "WH-SNOW", line1Hours: "2", line1Where: "site", line2Code: "GC-HOUSE", line2Hours: "6", line2Where: "Training 210" } }, sent);
+  assert.equal(sent.code, 201, sent.body);
+  assert.deepEqual(added[0].lines.map((l) => [l.code, l.location]), [["WH-SNOW", "Site"], ["GC-HOUSE", "Training 210"]]);
+  assert.equal(added[0].workOn, "2h Snow removal @ Site - 6h Site housekeeping @ Training 210");
 });
 
 test("the browser's code list matches the server's", async () => {

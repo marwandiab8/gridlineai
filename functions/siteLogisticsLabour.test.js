@@ -86,6 +86,15 @@ test("a linked labourer's day from Site Logistics becomes one final entry with l
   assert.deepEqual(db.data.labourEntries.get("sl_19057164743_2026-10-05").review, { status: "final" });
 });
 
+test("a job at \"Site\" (the site as a whole) from Site Logistics keeps that location", async () => {
+  const db = fakeDb({ labourers: LABOURERS, labourEntries: {} });
+  const out = await saveSiteLogisticsLabourDay({ db, FieldValue, body: { ...BODY, lines: [{ code: "WH-SNOW", hours: 2, location: "Site" }, { code: "GC-HOUSE", hours: 6, location: "Z2 Admin - L1" }] }, now: NOW, env: {} });
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  const saved = db.data.labourEntries.get("sl_19057164743_2026-10-05");
+  assert.deepEqual(saved.lines.map((l) => [l.code, l.location]), [["WH-SNOW", "Site"], ["GC-HOUSE", "Z2 Admin - L1"]]);
+  assert.match(saved.workOn, /@ Site\b/);
+});
+
 test("Site Logistics never overwrites a texted day or an approved day", async () => {
   const texted = fakeDb({ labourers: LABOURERS, labourEntries: { abc: { labourerPhone: "+19057164743", reportDateKey: "2026-10-05", source: "sms", minutesWorked: 540 } } });
   const out = await saveSiteLogisticsLabourDay({ db: texted, FieldValue, body: BODY, now: NOW, env: {} });
