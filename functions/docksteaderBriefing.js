@@ -23,7 +23,8 @@ const MAX_MAIL_BODY = 700;
 // Other automated summaries of the same mail, never a source of facts: the hourly Docksteader digest, the Claude
 // routines' wrap-up and brief, and these reports themselves.
 const AUTOMATED_SUMMARY = /Docksteader\/Matheson digest|Hourly Email (&|&amp;|and) Drive Check|scheduled task completed|Docksteader (wrap-up|briefing|evening wrap-up|morning briefing)\b|morning brief/i;
-const MAX_INPUT_CHARS = 70000;
+// A full day's received work mail is about 65,000 characters (Procore Inbox's WorkMail.js fits it to this too).
+const MAX_INPUT_CHARS = 130000;
 
 const KINDS = {
   briefing: {
@@ -192,11 +193,12 @@ function buildBriefingInput({ kind, dayKey, nowLabel, payload, site }) {
     nextDay: addDays(dayKey, 1),
     writtenAt: nowLabel,
     emailSince: payload.windowStart || "",
-    mail,
+    // The mail is last: if the input is still too long with short bodies, that is the part to cut, not the site's records.
+    siteLogistics: site,
     todoist: shapeTodoist(payload.todoist, dayKey),
     procoreInboxSaved: (payload.procoreInbox || []).slice(0, 40),
     newDriveFiles: (payload.driveFiles || []).slice(0, 40),
-    siteLogistics: site,
+    mail,
   };
   let text = JSON.stringify(input);
   for (let body = MAX_MAIL_BODY; text.length > MAX_INPUT_CHARS && body > 100; body -= 150) {

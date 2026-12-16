@@ -111,10 +111,18 @@ test("Todoist: a batch of tasks closed in one minute is housekeeping, not work d
 });
 
 test("the input is cut to size by shortening email bodies, keeping every thread", () => {
-  const mail = Array.from({ length: 120 }, (_, i) => ({ subject: `Thread ${i}`, link: `https://mail.google.com/mail/u/0/#all/${i}`, messages: [{ from: "a", body: "x".repeat(2000) }] }));
+  const mail = Array.from({ length: 200 }, (_, i) => ({ subject: `Thread ${i}`, link: `https://mail.google.com/mail/u/0/#all/${i}`, messages: [{ from: "a", body: "x".repeat(2000) }] }));
   const input = buildBriefingInput({ kind: "wrapup", dayKey: "2026-10-19", nowLabel: "now", payload: { mail }, site: null });
-  assert.ok(input.length <= 70000);
-  assert.ok(input.includes("Thread 119"));
+  assert.ok(input.length <= 130000);
+  assert.ok(input.includes("Thread 199"));
+  assert.doesNotThrow(() => JSON.parse(input));
+});
+
+test("with far too much mail, the site's records still reach the model", () => {
+  const mail = Array.from({ length: 1500 }, (_, i) => ({ subject: `Thread ${i}`, messages: [{ from: "a", body: "x".repeat(2000) }] }));
+  const input = buildBriefingInput({ kind: "wrapup", dayKey: "2026-10-19", nowLabel: "now", payload: { mail }, site: { site: "Docksteader PRPS" } });
+  assert.equal(input.length, 130000);
+  assert.ok(input.includes("Docksteader PRPS"));
 });
 
 test("the hourly digest and other automated summaries are not part of the input", () => {
