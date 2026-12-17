@@ -201,15 +201,15 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
   <details class="rfi">
     <summary>Settle before the pour</summary>
     <ul>
-      <li><strong>Product and thickness.</strong> Not picked yet. Spec 03 54 16 names ARDEX V1200 as basis of design (Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL as equivalents). The base price assumes ⅜″ [10]. Set the thickness from a level survey of the depression.</li>
-      <li><strong>Depth.</strong> The underlayment needs ¼″ [6] minimum over the high spot and has to finish 5″ [127] below the finished floor outside. So the slab has to be at least 5¼″ down at its high spot, or the high spots get ground. A154 as revised by SI-020 shows 130 mm.</li>
-      <li><strong>Where the drain gets capped.</strong> RFI 336 asks Introba whether to cap at the drain or back at the branch. Locate the drain on M201 before Kolostat chips.</li>
+      <li><strong>Product.</strong> ARDEX V1200, the spec 03 54 16 basis of design (Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL as equivalents). The base price assumes ⅜″ [10].</li>
+      <li><strong>Depth: confirmed.</strong> The underlayment needs ¼″ [6] minimum over the high spot and finishes 5″ [127] below the finished floor outside. The depression leaves ¼″ above the high points, confirmed on site. A154 as revised by SI-020 shows 130 mm.</li>
+      <li><strong>Where the drain gets capped.</strong> RFI 336 asks Introba whether to cap at the drain or back at the branch. The drain is in the middle of the cooler.</li>
       <li><strong>Trap primer.</strong> Confirm whether a primer line feeds this drain, and cap it too.</li>
       <li><strong>Evaporator condensate.</strong> Spec 11 41 23 (2.5.4.1, 2.6.1) asks for a condensate receptor, and the Bohn PT0078 is top-mounted. With the floor drain gone, settle where its condensate goes.</li>
       <li><strong>Heat.</strong> Air and slab have to stay between 10 and 29 °C during the pour and for 48 h after. Confirm there's temporary heat in that area in December.</li>
       <li><strong>Pre-install meeting.</strong> One week before the pour, with 72 h notice to the Consultant and Owner (spec 03 54 16). The moisture and adhesion tests come before the primer.</li>
       <li><strong>T&amp;M.</strong> Kolostat's capping is time and material under RFI 336. T&amp;M sheets are signed by Marwan or Dhruv, and the cost is tracked separately.</li>
-      <li><strong>Schedule.</strong> The capping, patch and pour all have to be done and cured before Norbec ships, Dec 21 at the earliest. J&amp;J Refrigeration installs Dec 22 (to be confirmed). Norbec quoted one site visit, so a return trip for a floor that isn't ready costs extra.</li>
+      <li><strong>Schedule.</strong> The capping, patch and pour all have to be done and cured before delivery. Delivery is confirmed (the installer's email to Bruno, Dec 8), and J&amp;J Refrigeration installs Dec 22. Norbec quoted one site visit, so a return trip for a floor that isn't ready costs extra.</li>
     </ul>
   </details>
 
@@ -219,7 +219,7 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
     <span style="--c: var(--nor)"><i></i>Norbec / J&amp;J (cooler)</span>
     <span style="--c: var(--hold)"><i></i>Hold / to confirm</span>
   </footer>
-  <p class="notes">Schematic. The drain location, the pocket size and the depression's high and low spots are drawn to suit, and the out-of-level is drawn 3× so it shows. Depression size and depth come from Norbec shop drawing S-294496 rev 02 and RFI 336. The underlayment requirements come from spec 03 54 16, and the site requirements from Norbec's site-readiness list and Nov 26 site report. The south block wall is drawn see-through so the work stays visible. Not a substitute for the spec, the manufacturer's instructions or Introba's direction.</p>
+  <p class="notes">Schematic. The drain is in the middle of the cooler; the pocket size and the depression's high and low spots are drawn to suit, and the out-of-level is drawn 3× so it shows. Depression size and depth come from Norbec shop drawing S-294496 rev 02 and RFI 336. The underlayment requirements come from spec 03 54 16, and the site requirements from Norbec's site-readiness list and Nov 26 site report. The south block wall is drawn see-through so the work stays visible. Not a substitute for the spec, the manufacturer's instructions or Introba's direction.</p>
 </div>
 
 <script>
@@ -236,24 +236,23 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
       cam: cv([1350, -150, 1650], 50, 42, 9800),
       lines: ["5″ [127] depression, 9′-1″ × 11′-1½″ [2769 × 3391], block walls N, E + S",
               "The slab in it is ½″–¾″ out of level and rough (Norbec site visit, Nov 26)",
-              "A floor drain sits in the footprint, and RFI 336 caps it"],
-      hold: "The drain location is drawn to suit. Confirm it on M201 and on site.",
+              "A floor drain sits in the middle of the cooler, and RFI 336 caps it"],
       ref: "RFI 336 · Norbec site report Nov 26 · A154 / SI-020 · M201" },
     { title: "Chip out to the drain", who: "Kolostat · T&M", c: "mec", dur: 8,
-      cam: cv([1350, -350, 1900], 58, 44, 4800),
+      cam: cv([1350, -350, 1650], 58, 44, 4800),
       lines: ["Chip out only what it takes to reach the drain below the slab",
               "Time and material under RFI 336, cost tracked separately",
               "Leave the rest of the depression alone and take the debris out"],
       ref: "MCL email Dec 8 · RFI 336" },
     { title: "Cap the drain + trap primer", who: "Kolostat · T&M", c: "mec", dur: 9,
-      cam: cv([1350, -440, 1900], 62, 36, 3500),
+      cam: cv([1350, -440, 1650], 62, 36, 3500),
       lines: ["Take the drain out and cap the line below the slab",
               "Cap the trap primer line too",
               "Leave the pocket clean for Matheson to patch"],
       hold: "Cap point: at the drain or back at the branch. Introba to direct.",
       ref: "RFI 336 resolution 1 · MCL email Dec 8 · M201" },
     { title: "Patch the slab", who: "Matheson", c: "mcl", dur: 8,
-      cam: cv([1350, -300, 1900], 55, 46, 4600),
+      cam: cv([1350, -300, 1650], 55, 46, 4600),
       lines: ["Backfill and concrete the pocket back to the slab around it",
               "Treat cracks and fill voids so the underlayment can't run into them",
               "Plani/Patch or Feather Finish; Topcem or AM100 for thick spots"],
@@ -273,9 +272,8 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
     { title: "Pour the self-leveler", who: "Matheson", c: "mcl", dur: 10,
       cam: cv([700, -150, 1650], 64, 30, 9400),
       lines: ["Cement-based, polymer-modified SLU to ASTM C1708, 4000 psi at 28 days, no gypsum",
-              "Basis of design ARDEX V1200: ¼″ [6] min. over the high spots, edges feathered",
+              "ARDEX V1200 (spec basis of design): ¼″ [6] over the high spots, edges feathered",
               "Top 5″ [127] below the finished floor outside, so the cooler floor lands flush"],
-      hold: "Product and thickness aren't picked yet. Confirm the slab leaves ¼″ [6] over the high spot.",
       ref: "Spec 03 54 16 · Norbec site requirements · RFI 336 resolution 2" },
     { title: "Cure 48 h", who: "MCL", c: "mcl", dur: 7,
       cam: cv([600, 200, 1650], 70, 28, 9600),
@@ -292,22 +290,21 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
     { title: "Protect + hand over", who: "MCL → Norbec / J&J", c: "nor", dur: 10,
       cam: cv([1350, -100, 1650], 52, 40, 9400),
       lines: ["Cover it with plywood or Masonite until the cooler arrives",
-              "Norbec ships Dec 21 at the earliest; J&J Refrigeration installs Dec 22 (TBC)",
+              "Delivery confirmed: J&J Refrigeration installs Dec 22 (installer to Bruno, Dec 8)",
               "1″ spacers and 4″ floor panels go straight on; no concrete around the box after"],
-      hold: "Delivery Dec 21 and install Dec 22 are still to be confirmed.",
       ref: "Spec 03 54 16 protection · Norbec S-294496 rev 02 · RFI 336 schedule" }
   ];
   const LIST = [
-    ["Walk-in Cooler #10 depression, Level 1 East, Cylinder/Cooler Vestibule. Slab on grade, 9′-1″ × 11′-1½″ [2769 × 3391].", "5″ [127] below the finished floor outside: the 1″ spacers plus the 4″ floor panel. A154 as revised by SI-020 shows 130 mm.", "Norbec's site visit (Nov 26): the floor in the depression is ½″–¾″ out of level and rough. They recommend self-leveler before installation.", "A floor drain sits in the footprint. Norbec's panels are factory camlock with no field adjustment, and a drain trap that dries out under the box could let sewer gas into the air space under the floor. RFI 336 caps it."],
+    ["Walk-in Cooler #10 depression, Level 1 East, Cylinder/Cooler Vestibule. Slab on grade, 9′-1″ × 11′-1½″ [2769 × 3391].", "5″ [127] below the finished floor outside: the 1″ spacers plus the 4″ floor panel. A154 as revised by SI-020 shows 130 mm.", "Norbec's site visit (Nov 26): the floor in the depression is ½″–¾″ out of level and rough. They recommend self-leveler before installation.", "A floor drain sits in the middle of the cooler. Norbec's panels are factory camlock with no field adjustment, and a drain trap that dries out under the box could let sewer gas into the air space under the floor. RFI 336 caps it."],
     ["Kolostat chips out only what it takes to reach the drain below the slab.", "This is time and material under RFI 336. T&M sheets are signed by Marwan or Dhruv, and the cost is tracked separately.", "Leave the rest of the depression alone and take the debris out."],
     ["Take the drain out and cap the line below the slab, at the point Introba directs.", "Cap any trap primer line that feeds the drain.", "Leave the area clean for Matheson to patch and level (MCL email, Dec 8)."],
     ["Backfill and concrete the pocket back to the slab around it.", "Treat cracks and fill voids so the underlayment can't run into them.", "Patching products per spec: Mapei Plani/Patch or Ardex Feather Finish. Mapei Topcem or Ardex AM100 for thick screeds."],
     ["Abrade the depression mechanically to remove laitance, dust and anything else that stops bond.", "Moisture test to ASTM F2170 (in-situ RH probes) and an adhesion test before priming.", "Pre-installation meeting one week before, with 72 h notice to the Consultant and Owner."],
     ["Prime the whole depression, patch included, with the primer from the underlayment's own manufacturer.", "Coverage and dry time per the manufacturer.", "Keep the area clean and closed until the pour."],
-    ["Polymer-modified, portland-cement self-levelling underlayment to ASTM C1708, at least 27.6 MPa (4000 psi) at 28 days. Gypsum-based products aren't acceptable.", "Basis of design ARDEX V1200. Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL are equivalents.", "6 mm (¼″) minimum, feathered at the edges. The base price assumes 10 mm (⅜″). On thicker pours, add 3–9.5 mm aggregate where the manufacturer says to, and do the last lift without it.", "Mix with potable water at 21 °C or less, at the manufacturer's water ratio. Finish 5″ [127] below the finished floor outside."],
+    ["Polymer-modified, portland-cement self-levelling underlayment to ASTM C1708, at least 27.6 MPa (4000 psi) at 28 days. Gypsum-based products aren't acceptable.", "Basis of design ARDEX V1200. Maxxon Level-Right FS 10, MAPEI Novaplan 2 or CPD Topcrete SL are equivalents.", "6 mm (¼″) minimum, feathered at the edges. The depression leaves ¼″ over the high points, confirmed on site. The base price assumes 10 mm (⅜″). On thicker pours, add 3–9.5 mm aggregate where the manufacturer says to, and do the last lift without it.", "Mix with potable water at 21 °C or less, at the manufacturer's water ratio. Finish 5″ [127] below the finished floor outside."],
     ["Air and substrate stay between 10 and 29 °C while it's placed and for 48 h after.", "Cure per the manufacturer and keep all traffic off.", "It has to be fully cured before the cooler is delivered."],
     ["Level within ¼″ across the whole footprint (Norbec's site requirement).", "Tap test: cut out and replace any area that sounds hollow.", "5″ [127] below the finished floor all round. The area has to be clean, dry and clear of debris."],
-    ["Protect the underlayment with plywood or Masonite until the cooler arrives.", "Norbec's earliest ship date is Dec 21, and J&J Refrigeration installs Dec 22 (to be confirmed). The walls around it are finished first, and the box keeps a 2″ minimum air gap to the block walls.", "The 1″ galvanized spacers and 4″ floor panels go straight onto the underlayment. No concrete gets poured around the box once it's in.", "Norbec quoted one site visit. If the floor isn't ready, a return trip costs extra."]
+    ["Protect the underlayment with plywood or Masonite until the cooler arrives.", "Delivery is confirmed (the installer's email to Bruno, Dec 8), and J&J Refrigeration installs Dec 22. The walls around it are finished first, and the box keeps a 2″ minimum air gap to the block walls.", "The 1″ galvanized spacers and 4″ floor panels go straight onto the underlayment. No concrete gets poured around the box once it's in.", "Norbec quoted one site visit. If the floor isn't ready, a return trip costs extra."]
   ];
   const starts = []; let acc = 0;
   for (const s of STEPS) { starts.push(acc); acc += s.dur; }
@@ -531,11 +528,11 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
 
   // ---------- the slab in the depression: a grid of cells, out of level (drawn EX times so it shows)
   const EX = 3;
-  const PX0 = 1050, PX1 = 1650, PZ0 = 1600, PZ1 = 2200, DRX = 1350, DRZ = 1900;
+  const PX0 = 1050, PX1 = 1650, PZ0 = 1350, PZ1 = 1950, DRX = 1350, DRZ = 1650;   // drain in the middle of the cooler
   const vOut = (x, z) => Math.max(0, Math.min(19, 9.5 + 5.5 * Math.sin(x / 820 + 0.4) + 4 * Math.cos(z / 640 - 0.3) + 5 * Math.exp(-((x - DRX) ** 2 + (z - DRZ) ** 2) / 600000)));
   const topAt = (x, z) => -DEP - 6 - vOut(x, z) * EX;
   const XS = [DX0, 275, 575, 875, PX0, DRX, PX1, 1950, 2250, 2500, DX1];
-  const ZS = [DZ0, 250, 550, 850, 1150, 1400, PZ0, DRZ, PZ1, 2500, 2800, 3050, DZ1];
+  const ZS = [DZ0, 250, 550, 850, 1100, PZ0, DRZ, PZ1, 2200, 2500, 2800, 3050, DZ1];
   const sub = grp("sub"), cells = [];
   let chipN = 0;
   for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < ZS.length - 1; j++) {
@@ -698,7 +695,7 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
   dim(0, 3.4, [DX0 - 60, 6, DZ0], [DX0 - 60, 6, DZ1], "11′-1½″ [3391]");
   dim(0, 3.8, [DX0 - 60, -DEP, DZ1 + 60], [DX0 - 60, 0, DZ1 + 60], "5″ [127]");
   lab(0, 4.6, [425, topAt(425, 2925), 2925], "½″–¾″ out of level, rough", "drawn 3× here so it shows", { off: [-6, 3] });
-  lab(0, 5.8, [DRX, drTop, DRZ], "Floor drain in the footprint", "location drawn to suit · M201", { off: [4, -4], hold: true });
+  lab(0, 5.8, [DRX, drTop, DRZ], "Floor drain in the middle", "capped under RFI 336", { off: [4, -4] });
   // step 2
   lab(1, 2.6, [PX1, -300, PZ0], "Chip out only to reach the drain", "Kolostat · T&M · RFI 336", { off: [5, -4] });
   lab(1, 5.0, [PX1, -530, DRZ], "Drain line below the slab", null, { off: [5, 3] });
@@ -730,7 +727,7 @@ body.video .stage { border: 0; border-radius: 0; width: 100vw; height: 100vh; as
   dim(8, 5.0, [DX0 - 60, -DEP, DZ1 + 60], [DX0 - 60, 0, DZ1 + 60], "5″ [127]");
   // step 10
   lab(9, 1.6, [700, -DEP + 6, 900], "Plywood or Masonite", "until the cooler arrives", { off: [-6, -4], until: 3.6 });
-  lab(9, 5.2, [1350, -DEP + 25, 1100], "1″ galv. spacers", "Norbec / J&J · Dec 22 (TBC)", { off: [-7, -5] });
+  lab(9, 5.2, [1350, -DEP + 25, 1100], "1″ galv. spacers", "Norbec / J&J · Dec 22, confirmed", { off: [-7, -5] });
   lab(9, 7.6, [1200, 0, 2700], "4″ floor lands flush", "with the finished floor outside", { off: [4, -4], keep: true });
   lab(9, 8.4, [DX0, 0, DZ1], "Level to ¼″ · 5″ [127] deep", null, { off: [-5, 3], keep: true });
 
