@@ -1,6 +1,6 @@
 // Labour hours by activity code: a "Daily Summary" sheet per labourer per day (hours by category, then the
 // detailed breakdown), with a summary page first when the report covers more than one sheet. A labourer's entry
-// counts as soon as it is entered (older entries once approved); it is only billed when every line has an
+// counts as soon as it is entered, with no approval; it is only billed when every line has an
 // activity code and the lines add up to its hours. The rest are listed as left out, with the reason.
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 const { LABOUR_CATEGORIES, getLabourActivity, getLabourCategory, labourEntryIsFinal } = require("./labourActivityCodes");
@@ -32,7 +32,7 @@ function buildCodedLabourReport(entries) {
     const uncoded = lines.some((line) => !getLabourActivity(line.code));
     const linesMinutes = lines.reduce((sum, line) => sum + (Math.round(Number(line.minutes)) || 0), 0);
     const reason = !labourEntryIsFinal(entry)
-      ? "waiting for supervisor approval"
+      ? "entered before activity codes"
       : uncoded
         ? "needs an activity code"
         : linesMinutes !== minutes

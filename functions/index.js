@@ -42,7 +42,7 @@ const { torontoWallTimeToIso, torontoDateKey } = require("./todoAgenda");
 const { createSiteLogisticsTaskNotifyHandler } = require("./siteLogisticsTaskNotify");
 const { awaitInboundReply } = require("./inboundReplyTiming");
 const { generateLabourReportPdf } = require("./labourReportPdf");
-const { LABOUR_ENTRY_FINAL_REVIEW, correctLabourHours, labourEntryIsFinal, normalizeLabourLines } = require("./labourActivityCodes");
+const { correctLabourHours, normalizeLabourLines, reviewAfterSupervisorSave } = require("./labourActivityCodes");
 const { buildCodedLabourReport, renderCodedLabourReportPdf } = require("./labourCodedReportPdf");
 const { COL_LABOUR_BILLING_REPORTS, syncLabourEntryBilling } = require("./labourBilling");
 const {
@@ -8988,8 +8988,8 @@ exports.generateLabourReportCallable = onCall(
 
 // The supervisor's review of one labour entry: the activity code and hours of each line. Lines must add up to
 // the entry's hours exactly, so a billing report always matches the hours paid. A labourer's entry is final as
-// entered, so for it this only fixes codes and hours ("Save" keeps it final). `approve` (needs every line coded)
-// is for entries saved before approval was dropped, which still wait as "pending"; saving one keeps it pending.
+// entered, so this only fixes codes and hours. There is no approval: saving keeps an entry final, makes an older
+// "pending" one final, and leaves an older "approved" one approved, with who approved it.
 // When the labourer entered the wrong hours, `correctedMinutes` (the lines' total) changes the entry's hours;
 // what they first entered is kept in hoursCorrection. syncLabourBillingOnEntryWrite then updates the Daily
 // Summary and the Winter Heat workbook.
@@ -9004,27 +9004,22 @@ exports.reviewLabourEntryCallable = onCall(
     const operator = await getOperatorAccess(db, request, { minimumRole: "management" });
     const entryId = String(request.data?.entryId || "").trim();
     if (!entryId || entryId.includes("/")) throw new HttpsError("invalid-argument", "entryId is required.");
-    const approve = request.data?.approve === true;
     const ref = db.collection(COL_LABOUR_ENTRIES).doc(entryId);
     const result = await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
       if (!snap.exists) throw new HttpsError("not-found", "That labour entry no longer exists.");
       const entry = snap.data() || {};
-      const approverName = String(operator.memberData?.displayName || request.auth?.token?.name || "").trim();
+      const supervisorName = String(operator.memberData?.displayName || request.auth?.token?.name || "").trim();
       const correctedMinutes = request.data?.correctedMinutes == null ? null : Number(request.data.correctedMinutes);
       let hours;
       let lines;
       try {
-        hours = correctLabourHours(entry, correctedMinutes, { byEmail: operator.email || null, byName: approverName || null });
-        lines = normalizeLabourLines(request.data?.lines, { minutesWorked: hours.minutesWorked, requireCodes: approve, codedBy: "supervisor" });
+        hours = correctLabourHours(entry, correctedMinutes, { byEmail: operator.email || null, byName: supervisorName || null });
+        lines = normalizeLabourLines(request.data?.lines, { minutesWorked: hours.minutesWorked, requireCodes: false, codedBy: "supervisor" });
       } catch (error) {
         throw new HttpsError("invalid-argument", error.message);
       }
-      const review = approve
-        ? { status: "approved", byEmail: operator.email || null, byName: approverName || null, at: FieldValue.serverTimestamp() }
-        : labourEntryIsFinal(entry)
-          ? { ...LABOUR_ENTRY_FINAL_REVIEW }
-          : { status: "pending" };
+      const review = reviewAfterSupervisorSave(entry);
       const update = { lines, review, minutesWorked: hours.minutesWorked, updatedAt: FieldValue.serverTimestamp() };
       if (hours.changed) {
         update.hours = FieldValue.delete();
@@ -9047,7 +9042,7 @@ exports.reviewLabourEntryCallable = onCall(
 
 // Each labour entry's Daily Summary and its project's Winter Heat workbook follow the entry: a labourer's day
 // counts as soon as it is saved, so they are built here on every write (new day, correction, a line coded by
-// the supervisor, an approval of an older entry) and the Daily Summary is removed when the entry stops billing.
+// the supervisor) and the Daily Summary is removed when the entry stops billing.
 exports.syncLabourBillingOnEntryWrite = onDocumentWritten(
   {
     document: `${COL_LABOUR_ENTRIES}/{entryId}`,
@@ -9068,7 +9063,7 @@ exports.syncLabourBillingOnEntryWrite = onDocumentWritten(
   }
 );
 
-// Labour hours by activity code, from final entries only (approved, for older ones): a Daily Summary sheet per labourer per day.
+// Labour hours by activity code, from every entry with all its lines coded: a Daily Summary sheet per labourer per day.
 exports.generateCodedLabourReportCallable = onCall(
   {
     region: "northamerica-northeast1",

@@ -5,9 +5,9 @@
 // with this endpoint as its audience. The labourer is matched by the sign-in Site Logistics knows them by
 // (email, or phone for text sign-in), which a supervisor links in Labour -> Labourer manager.
 //
-// One entry per labourer per day, as everywhere else. The day is final as sent: no supervisor approval. A day
-// first entered by text or the web form is not overwritten from Site Logistics, and once the supervisor has
-// approved it (entries from before approval was dropped) or corrected its hours, only the supervisor changes it.
+// One entry per labourer per day, as everywhere else. The day is final as sent: there is no supervisor approval.
+// A day first entered by text or the web form is not overwritten from Site Logistics, and once the supervisor has
+// corrected its hours (or approved it, back when there was an approval step), only the supervisor changes it.
 const { OAuth2Client } = require("google-auth-library");
 const { LABOUR_ENTRY_FINAL_REVIEW, getLabourActivity, normalizeLabourLines, formatMinutesAsHours } = require("./labourActivityCodes");
 const {

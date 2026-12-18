@@ -19,8 +19,9 @@ const ENTRIES = [
     id: "kevin-1002", labourerName: "Kevin Ashdown", reportDateKey: "2026-10-02", projectSlug: "docksteader", minutesWorked: 600, review: approved(), workOn: "",
     lines: [{ code: "WH-SNOW", minutes: 120, text: "" }, { code: "WH-FUEL", minutes: 90, text: "" }, { code: "GC-HOUSE", minutes: 390, text: "" }],
   },
-  // Saved before approval was dropped and still pending: listed separately, counted nowhere.
-  { id: "shawn-1003", labourerName: "Shawn Jones", reportDateKey: "2026-10-03", projectSlug: "docksteader", minutesWorked: 540, review: { status: "pending" }, workOn: "9h snow", lines: [{ code: "WH-SNOW", minutes: 540, text: "" }] },
+  // A line still needs a code: listed separately, counted nowhere. (Its "pending" is left from when entries
+  // waited for approval; that alone no longer keeps an entry out.)
+  { id: "shawn-1003", labourerName: "Shawn Jones", reportDateKey: "2026-10-03", projectSlug: "docksteader", minutesWorked: 540, review: { status: "pending" }, workOn: "9h rough carpentry", lines: [{ code: null, minutes: 540, text: "rough carpentry" }] },
   // Before the season, and an entry from before activity codes: neither is in the workbook.
   { id: "old", labourerName: "Shawn Jones", reportDateKey: "2026-09-30", minutesWorked: 540, review: approved(), lines: [{ code: "WH-SNOW", minutes: 540 }] },
   { id: "precode", labourerName: "Kevin Ashdown", reportDateKey: "2026-10-01", minutesWorked: 540, workOn: "9h general labour" },
@@ -70,7 +71,7 @@ test("the Winter Heat workbook totals approved Winter Heat hours by day and labo
   assert.deepEqual(byLabourer.getRow(2).values.slice(1).map((v) => (v && typeof v === "object" ? v.result : v)), ["Kevin Ashdown", 3.5, 11.5, 4, 19]);
 
   const waiting = wb.getWorksheet("Not Included");
-  assert.deepEqual(waiting.getRow(2).values.slice(1), ["2026-10-03", "Shawn Jones", 9, "waiting for supervisor approval", "9h snow", "shawn-1003"]);
+  assert.deepEqual(waiting.getRow(2).values.slice(1), ["2026-10-03", "Shawn Jones", 9, "needs an activity code", "9h rough carpentry", "shawn-1003"]);
   assert.equal(waiting.rowCount, 2);
 });
 
@@ -159,7 +160,7 @@ test("a labourer's final entry counts without approval; a line with no code keep
   assert.equal(detail.getCell("L2").value, "Final as entered");
   const waiting = wb.getWorksheet("Not Included");
   assert.deepEqual(waiting.getRows(2, 2).map((r) => [r.getCell(2).value, r.getCell(4).value]), [
-    ["Shawn Jones", "waiting for supervisor approval"],
+    ["Shawn Jones", "needs an activity code"],
     ["Wael Ibrahim", "needs an activity code"],
   ]);
 });
@@ -227,15 +228,32 @@ test("a labourer's day saved as final gets its Daily Summary and updates the wor
   assert.equal(store.data.labourBillingReports.get("winter-heat-docksteader").pendingEntries, 1);
 });
 
-test("an older pending entry still bills only once the supervisor approves it", async () => {
-  const { id, ...pending } = ENTRIES[3];
+// Sent when entries still waited for approval, and never approved.
+const OLD_PENDING = { id: "shawn-1004", labourerName: "Shawn Jones", reportDateKey: "2026-10-04", projectSlug: "docksteader", minutesWorked: 540, review: { status: "pending" }, workOn: "9h snow", lines: [{ code: "WH-SNOW", minutes: 540, text: "" }] };
+
+test("an older entry that was never approved counts like any other", async () => {
+  const built = await buildWinterHeatWorkbook([OLD_PENDING], { projectSlug: "docksteader", now: new Date("2026-10-05T18:00:00Z") });
+  assert.equal(built.winterHeatHours, 9);
+  assert.equal(built.approvedEntries, 1);
+  assert.equal(built.pendingEntries, 0);
+  const detail = (await load(built.buffer)).getWorksheet("Detail");
+  assert.equal(detail.getCell("L2").value, "Final as entered");
+
+  const { id, ...pending } = OLD_PENDING;
   const store = fakeFirestore({ [id]: pending });
   const saved = await syncLabourEntryBilling({ ...store, entryId: id, before: null, after: pending });
-  assert.equal(saved.dailySummary, null);
-  assert.equal(store.data.labourBillingReports.has("daily-shawn-1003"), false);
-  const approvedEntry = { ...pending, review: approved("boss@example.com", "Marwan Diab") };
-  store.data.labourEntries.set(id, approvedEntry);
-  const done = await syncLabourEntryBilling({ ...store, entryId: id, before: pending, after: approvedEntry });
-  assert.equal(done.dailySummary.supervisor, "Marwan Diab");
-  assert.equal(done.dailySummary.approvedByEmail, "boss@example.com");
+  assert.equal(saved.dailySummary.winterHeatHours, 9);
+  assert.equal(saved.dailySummary.supervisor, null, "nobody approved it");
+  assert.equal(store.data.labourBillingReports.get("daily-shawn-1004").type, "labourDailySummary");
+});
+
+test("marking an older pending entry final builds the Daily Summary it never had", async () => {
+  const { id, ...pending } = OLD_PENDING;
+  const final = { ...pending, review: { status: "final" } };
+  const store = fakeFirestore({ [id]: final });
+  const done = await syncLabourEntryBilling({ ...store, entryId: id, before: pending, after: final });
+  assert.equal(done.skipped, false);
+  assert.equal(done.dailySummary.winterHeatHours, 9);
+  assert.deepEqual(done.workbooks, ["docksteader"]);
+  assert.equal(store.data.labourBillingReports.get("winter-heat-docksteader").winterHeatHours, 9);
 });

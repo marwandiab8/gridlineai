@@ -1,5 +1,5 @@
 // What happens when a labour entry is saved or changed (see syncLabourEntryBilling, run for every write):
-//  - once the entry counts (final as entered, or approved for older entries) and every line has a code, that
+//  - once every line of the entry has a code (an entry counts as entered; there is no approval), that
 //    labourer's Daily Summary PDF for the day is (re)built and stored as a management-only report;
 //  - the project's running Winter Heat workbook is rebuilt from every such entry of the season.
 // Both live in `labourBillingReports`, which only management can read: they carry pay hours and owner billing.
@@ -29,10 +29,13 @@ function workbookId(projectSlug) {
   return `winter-heat-${projectSlug || "all"}`;
 }
 
-/** Who approved: their name when known, else their email. An entry final as entered says so. */
+/**
+ * Who approved an entry from when there was an approval step: their name when known, else their email. Every
+ * other entry counted as it was entered, and says so.
+ */
 function approverName(review, approverNames = {}) {
   if (!review) return "";
-  if (review.status === "final") return "Final as entered";
+  if (review.status !== "approved") return "Final as entered";
   const email = String(review.byEmail || "");
   return String(review.byName || approverNames[email.toLowerCase()] || email).trim();
 }
@@ -111,7 +114,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
   const details = [];
   const pending = [];
   for (const entry of inSeason) {
-    // Same test as the PDF: final (or approved), every line coded, lines adding up to the entry's hours.
+    // Same test as the PDF: every line coded, lines adding up to the entry's hours.
     const single = buildCodedLabourReport([entry]);
     const sheetMatch = single.sheets[0];
     if (!sheetMatch) {
@@ -230,7 +233,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
   detail.getColumn(11).numFmt = "0.00";
   if (n) detail.autoFilter = { from: "A1", to: `N${n + 1}` };
 
-  // Not included: not counted anywhere above, with the reason (an uncoded line, or waiting for approval).
+  // Not included: not counted anywhere above, with the reason (an uncoded line, or lines that don't add up).
   const waiting = wb.addWorksheet("Not Included", { views: [{ state: "frozen", ySplit: 1 }] });
   headerRow(waiting, ["Date", "Labourer", "Hours", "Why not included", "What they wrote", "Entry id"]);
   for (const { entry: e, reason } of pending) {
@@ -288,14 +291,14 @@ function billingSignature(entry) {
   return JSON.stringify([
     entry.reportDateKey || "", entry.labourerName || "", entry.labourerPhone || "", entry.projectSlug || "",
     entry.minutesWorked ?? null, entry.hours ?? null, entry.workOn || "", entry.lines || null,
-    // The approval time too, so approving an older entry again redoes its Daily Summary if that had failed.
+    // The status too: an older "pending" entry made final gets its Daily Summary built.
     review ? [review.status || "", review.byName || "", review.byEmail || "", timestampText(review.at)] : null,
   ]);
 }
 
 /**
  * Keeps one entry's Daily Summary and its project's Winter Heat workbook in step with the entry, after any
- * write: a labourer's new or corrected day, the supervisor coding a line, an approval, or a delete. `before`
+ * write: a labourer's new or corrected day, the supervisor coding a line, or a delete. `before`
  * and `after` are the entry's data (null when it didn't exist). Returns what was done.
  */
 async function syncLabourEntryBilling({ db, bucket, FieldValue, entryId, before, after, now = new Date() }) {

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
-const { correctLabourHours,
+const { correctLabourHours, labourEntryIsFinal, reviewAfterSupervisorSave,
   LABOUR_ACTIVITIES,
   LABOUR_CATEGORIES,
   describeLabourLinesShort,
@@ -180,14 +180,14 @@ test("the browser's code list matches the server's", async () => {
   assert.equal(new Set(LABOUR_ACTIVITIES.map((a) => a.code)).size, LABOUR_ACTIVITIES.length);
 });
 
-test("the activity report bills approved, fully coded entries only", async () => {
+test("the activity report bills fully coded entries only", async () => {
   const approved = { status: "approved" };
   const entries = [
     {
       labourerName: "Kevin Ashdown", labourerPhone: "+1", reportDateKey: "2026-11-02", minutesWorked: 540, review: approved,
       lines: [{ code: "WH-HOARD-LIFT", minutes: 330, text: "east windows 😀" }, { code: "GC-HOUSE", minutes: 60, text: "" }, { code: "OT-GEN", minutes: 150, text: "" }],
     },
-    { labourerName: "Shawn Jones", reportDateKey: "2026-11-02", minutesWorked: 600, review: { status: "pending" }, lines: [{ code: "WH-SNOW", minutes: 600 }] },
+    { labourerName: "Shawn Jones", reportDateKey: "2026-11-02", minutesWorked: 600, lines: [{ code: "WH-SNOW", minutes: 600 }] },
     { labourerName: "Joseph Diab", reportDateKey: "2026-11-01", minutesWorked: 480, review: approved, lines: [{ code: null, minutes: 480 }] },
     { labourerName: "Wael Ibrahim", reportDateKey: "2026-11-01", minutesWorked: 480, review: approved, lines: [{ code: "WH-FUEL", minutes: 420 }] },
   ];
@@ -196,7 +196,7 @@ test("the activity report bills approved, fully coded entries only", async () =>
   assert.equal(report.totals.get("winter-heat"), 330);
   assert.equal(report.totals.get("general-conditions"), 60);
   assert.equal(report.totalMinutes, 540);
-  // Not approved, approved but uncoded, and lines that don't add up are all left out and listed.
+  // From before activity codes (no review), uncoded, and lines that don't add up are all left out and listed.
   assert.deepEqual(report.pending.map((p) => p.labourer), ["Joseph Diab", "Wael Ibrahim", "Shawn Jones"]);
   assert.deepEqual(report.sheets[0].rows[0], {
     category: "Winter Heat", activity: "Hoarding - install from scissor lift", code: "WH-HOARD-LIFT",
@@ -220,30 +220,45 @@ test("a labourer's entry is final as entered and bills without approval once eve
     { labourerName: "Kevin Ashdown", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: "WH-SNOW", minutes: 480 }] },
     { labourerName: "Joseph Diab", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: null, minutes: 480 }] },
     { labourerName: "Wael Ibrahim", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: "WH-FUEL", minutes: 420 }] },
+    // Sent when entries still waited for approval, and never approved: counts like the rest.
     { labourerName: "Shawn Jones", reportDateKey: "2026-11-02", minutesWorked: 600, review: { status: "pending" }, lines: [{ code: "WH-SNOW", minutes: 600 }] },
+    // From before activity codes: no review, so not part of the coded report.
+    { labourerName: "Ali Haidar", reportDateKey: "2026-11-02", minutesWorked: 480, lines: [{ code: "WH-SNOW", minutes: 480 }] },
   ]);
-  assert.deepEqual(report.sheets.map((s) => s.labourer), ["Kevin Ashdown"]);
-  assert.equal(report.totals.get("winter-heat"), 480);
+  assert.deepEqual(report.sheets.map((s) => s.labourer), ["Kevin Ashdown", "Shawn Jones"]);
+  assert.equal(report.totals.get("winter-heat"), 1080);
   assert.deepEqual(report.pending.map((p) => [p.labourer, p.reason]), [
+    ["Ali Haidar", "entered before activity codes"],
     ["Joseph Diab", "needs an activity code"],
-    ["Shawn Jones", "waiting for supervisor approval"],
     ["Wael Ibrahim", "lines don't add up to the hours"],
   ]);
 });
 
-test("the coding list shows final entries that need a code and older pending ones, not finished entries", async () => {
+test("the supervisor saving an entry never approves it: it stays final, or stays approved if it already was", () => {
+  assert.deepEqual(reviewAfterSupervisorSave({ review: { status: "final" } }), { status: "final" });
+  assert.deepEqual(reviewAfterSupervisorSave({ review: { status: "pending" } }), { status: "final" });
+  assert.deepEqual(reviewAfterSupervisorSave({}), { status: "final" });
+  const approved = { status: "approved", byEmail: "boss@example.com", byName: "Marwan Diab", at: new Date("2026-10-03T13:00:00Z") };
+  assert.deepEqual(reviewAfterSupervisorSave({ review: approved }), approved);
+  for (const status of ["final", "approved", "pending"]) assert.equal(labourEntryIsFinal({ review: { status } }), true, status);
+  assert.equal(labourEntryIsFinal({}), false);
+});
+
+test("the coding list shows entries that still need a code, whatever their status, not finished entries", async () => {
   const review = await import(pathToFileURL(path.join(__dirname, "..", "public", "labour-review.js")).href);
   const entries = [
     { id: "coded", reportDateKey: "2026-12-15", minutesWorked: 480, review: { status: "final" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
     { id: "uncoded", reportDateKey: "2026-12-15", minutesWorked: 480, review: { status: "final" }, lines: [{ code: null, minutes: 480 }] },
     { id: "old-pending", reportDateKey: "2026-12-14", minutesWorked: 480, review: { status: "pending" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
+    { id: "old-pending-uncoded", reportDateKey: "2026-12-12", minutesWorked: 480, review: { status: "pending" }, lines: [{ code: null, minutes: 480 }] },
     { id: "approved", reportDateKey: "2026-12-13", minutesWorked: 480, review: { status: "approved" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
     { id: "precode", reportDateKey: "2026-09-01", minutesWorked: 480 },
   ];
-  assert.deepEqual(review.labourEntriesToReview(entries).map((e) => e.id), ["old-pending", "uncoded"]);
+  assert.deepEqual(review.labourEntriesToReview(entries).map((e) => e.id), ["old-pending-uncoded", "uncoded"]);
   assert.match(review.labourLinesSummary(entries[0]), /· final$/);
-  assert.match(review.labourLinesSummary(entries[2]), /· waiting for approval$/);
-  assert.match(review.labourLinesSummary(entries[3]), /· approved$/);
+  assert.match(review.labourLinesSummary(entries[2]), /· final$/, "pending is no longer a wait");
+  assert.match(review.labourLinesSummary(entries[4]), /· approved$/);
+  assert.doesNotMatch(await require("node:fs/promises").readFile(path.join(__dirname, "..", "public", "labour-review.js"), "utf8"), /labour-review-approve|approve:/, "no Approve button or approve request");
 });
 
 test("entries saved before activity codes are coded from their text when reported", () => {

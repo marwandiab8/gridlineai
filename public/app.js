@@ -28,7 +28,7 @@ import {
   getDownloadURL,
   uploadBytes,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { bindLabourReview, labourHoursCorrectionText, labourLinesSummary, renderLabourReview } from "./labour-review.js?v=2026-12-15-final-as-entered";
+import { bindLabourReview, labourHoursCorrectionText, labourLinesSummary, renderLabourReview } from "./labour-review.js?v=2026-12-17-no-approval";
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBfUA9JCo01N53TTDzMxnqEqzYqy-RJ6qE",

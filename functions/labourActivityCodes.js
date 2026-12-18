@@ -419,21 +419,35 @@ function describeLabourLinesShort(lines) {
   return parts.join(", ");
 }
 
-// A labourer's entry counts as final as soon as it is saved: review.status "final". No approval is needed.
-// Entries saved before that keep their status: "pending" ones still wait for the supervisor to approve them,
-// and "approved" ones stay approved. Either way an hour is only billed to a category once its line has a code.
+// A labourer's entry counts as final as soon as it is saved: review.status "final". No approval is needed, and
+// there is no approval step any more. Entries from when there was one keep their status and count the same:
+// "approved" ones (with who approved them), and "pending" ones that were never approved. Either way an hour is
+// only billed to a category once its line has a code.
 const LABOUR_ENTRY_FINAL_REVIEW = Object.freeze({ status: "final" });
 
-/** True when the entry's hours count: entered as final, or approved by the supervisor. */
+/**
+ * True when the entry's hours count: every entry saved since activity codes began (it has a review), whatever
+ * its status. Entries from before activity codes have no review and are not part of the coded reports.
+ */
 function labourEntryIsFinal(entry) {
   const status = entry && entry.review && entry.review.status;
-  return status === "final" || status === "approved";
+  return status === "final" || status === "approved" || status === "pending";
+}
+
+/**
+ * The entry's review after the supervisor saves its codes or hours. An entry approved back when there was an
+ * approval step stays approved, with who approved it and when; every other entry is final.
+ */
+function reviewAfterSupervisorSave(entry) {
+  const review = entry && entry.review;
+  return review && review.status === "approved" ? review : { ...LABOUR_ENTRY_FINAL_REVIEW };
 }
 
 module.exports = {
   describeLabourLinesShort,
   LABOUR_ENTRY_FINAL_REVIEW,
   labourEntryIsFinal,
+  reviewAfterSupervisorSave,
   LABOUR_ACTIVITIES,
   LABOUR_CATEGORIES,
   buildLabourLinesFromParts,
