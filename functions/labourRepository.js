@@ -1,6 +1,6 @@
 const { dateKeyEastern, extractExplicitReportDate } = require("./logClassifier");
 const { normalizeProjectSlug } = require("./projectAccess");
-const { buildLabourLinesFromParts, normalizeLabourLines } = require("./labourActivityCodes");
+const { LABOUR_ENTRY_FINAL_REVIEW, buildLabourLinesFromParts, normalizeLabourLines } = require("./labourActivityCodes");
 
 const COL_LABOURERS = "labourers";
 const COL_LABOUR_ENTRIES = "labourEntries";
@@ -865,8 +865,8 @@ function buildLabourEntryDoc(input) {
     minutesWorked,
     workOn,
     lines,
-    // Every entry waits for the supervisor before its hours go on a billing report.
-    review: { status: "pending" },
+    // Final as entered: no supervisor approval. Uncoded lines still need a code before they are billed.
+    review: { ...LABOUR_ENTRY_FINAL_REVIEW },
     notes: normalizeLabourEntryText(input && input.notes) || "",
     source: String(input && input.source || "dashboard").trim() || "dashboard",
     enteredByEmail: String(input && input.enteredByEmail || "").trim() || null,

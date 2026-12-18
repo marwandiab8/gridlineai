@@ -28,7 +28,7 @@ import {
   getDownloadURL,
   uploadBytes,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { bindLabourReview, labourHoursCorrectionText, labourLinesSummary, renderLabourReview } from "./labour-review.js?v=2026-10-09-correct-hours";
+import { bindLabourReview, labourHoursCorrectionText, labourLinesSummary, renderLabourReview } from "./labour-review.js?v=2026-12-15-final-as-entered";
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBfUA9JCo01N53TTDzMxnqEqzYqy-RJ6qE",
@@ -2219,17 +2219,17 @@ function renderLabourBillingReports(docs) {
     ...workbooks.map((d) => `
       <div class="row-item">
         <div><strong>Winter Heat workbook</strong> · ${esc(d.projectSlug || "all projects")}</div>
-        <div class="muted small">From ${esc(d.seasonStartKey || "")} · ${esc(formatHoursClient(d.winterHeatHours))}h Winter Heat over ${esc(String(d.days || 0))} days · ${esc(String(d.pendingEntries || 0))} entries waiting for review · updated ${fmtTime(d.updatedAt)}</div>
+        <div class="muted small">From ${esc(d.seasonStartKey || "")} · ${esc(formatHoursClient(d.winterHeatHours))}h Winter Heat over ${esc(String(d.days || 0))} days · ${esc(String(d.pendingEntries || 0))} entries not included yet · updated ${fmtTime(d.updatedAt)}</div>
         <div>${open(d, "Open Excel")}</div>
       </div>`),
     ...daily.map((d) => `
       <div class="row-item">
         <div><span class="pill pill-ai">${esc(d.dateKey || "-")}</span> <strong>${esc(d.labourerName || "-")}</strong> · ${esc(d.projectSlug || "-")}</div>
-        <div class="muted small">${esc(formatHoursClient(d.totalHours))}h total · Winter Heat ${esc(formatHoursClient(d.winterHeatHours))}h${d.supervisor || d.approvedByEmail ? ` · approved by ${esc(d.supervisor && !String(d.supervisor).includes("@") ? d.supervisor : d.approvedByEmail || d.supervisor)}` : ""}</div>
+        <div class="muted small">${esc(formatHoursClient(d.totalHours))}h total · Winter Heat ${esc(formatHoursClient(d.winterHeatHours))}h${d.supervisor || d.approvedByEmail ? ` · approved by ${esc(d.supervisor && !String(d.supervisor).includes("@") ? d.supervisor : d.approvedByEmail || d.supervisor)}` : " · final as entered"}</div>
         <div>${open(d, "Open PDF")}</div>
       </div>`),
   ];
-  return rows.length ? rows.join("") : '<div class="row-item muted">None yet. Approve a labourer\'s day in Labour → Review hours by activity.</div>';
+  return rows.length ? rows.join("") : '<div class="row-item muted">None yet. A labourer\'s day appears here once every line has an activity code.</div>';
 }
 
 function renderLabourReportsList() {
@@ -5071,7 +5071,7 @@ function initLabourPage() {
         const lines = [`Activity report for ${startKey === endKey ? startKey : `${startKey} to ${endKey}`}.`];
         lines.push(`Daily sheets: ${Number(data.sheets) || 0} · Hours: ${formatHoursClient(Number(data.totalHours) || 0)}h · Winter Heat (extra): ${formatHoursClient(Number(data.winterHeatHours) || 0)}h`);
         if (Array.isArray(data.pending) && data.pending.length) {
-          lines.push(`Not included, still waiting for review: ${data.pending.map((p) => `${p.labourer} ${p.dateKey} (${formatHoursClient(p.hours)}h)`).join(", ")}`);
+          lines.push(`Not included: ${data.pending.map((p) => `${p.labourer} ${p.dateKey} (${formatHoursClient(p.hours)}h${p.reason ? `, ${p.reason}` : ""})`).join(", ")}`);
         }
         if (data.accessURL) lines.push(`Download: ${data.accessURL}`);
         labourReportResult.textContent = lines.join("\n");

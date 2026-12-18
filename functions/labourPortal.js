@@ -10,6 +10,14 @@ const { LABOUR_ACTIVITIES, LABOUR_CATEGORIES, getLabourActivity, normalizeLabour
 
 const LINE_COUNT = 6;
 
+// Where each job was: "Site" (the site as a whole: yard, gates, deliveries, snow), the same choice Site Logistics'
+// My hours offers, or a room or area typed in. Kept on the line as `location`.
+const SITE_LOCATION = "Site";
+function normalizeWhere(value) {
+  const where = String(value || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  return /^(the |whole |all )?site$/i.test(where) ? SITE_LOCATION : where;
+}
+
 const attempts = new Map();
 
 const INSTALL_TAGS = `<link rel="manifest" href="/labour-manifest.json"><link rel="apple-touch-icon" href="/labour-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Labour Hours">`;
@@ -66,14 +74,14 @@ function lineFields(values) {
   for (let i = 0; i < LINE_COUNT; i += 1) {
     const line = lines[i] || {};
     const n = i + 1;
-    html += `<div class="line"><div class="row"><select name="line${n}Code" aria-label="Activity ${n}">${activityOptions(line.code)}</select><input name="line${n}Hours" value="${escapeHtml(line.hours)}" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" placeholder="Hours" aria-label="Hours for activity ${n}"></div><input class="note" name="line${n}Note" value="${escapeHtml(line.note)}" maxlength="300" placeholder="Note (where / what) - optional" aria-label="Note for activity ${n}"></div>`;
+    html += `<div class="line"><div class="row"><select name="line${n}Code" aria-label="Activity ${n}">${activityOptions(line.code)}</select><input name="line${n}Hours" value="${escapeHtml(line.hours)}" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" placeholder="Hours" aria-label="Hours for activity ${n}"></div><input class="note" name="line${n}Where" value="${escapeHtml(line.where)}" list="whereOptions" maxlength="120" placeholder="Where - Site, or a room / area (optional)" aria-label="Where for activity ${n}"><input class="note" name="line${n}Note" value="${escapeHtml(line.note)}" maxlength="300" placeholder="Note (what) - optional" aria-label="Note for activity ${n}"></div>`;
   }
-  return html;
+  return `${html}<datalist id="whereOptions"><option value="${SITE_LOCATION}">The site as a whole: yard, gates, deliveries, snow</option></datalist>`;
 }
 
 function page({ message = "", error = false, values = {} } = {}) {
   const today = easternDateKey();
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12233f"><title>Submit Labour Hours</title>${INSTALL_TAGS}<style>${noticeStyle(error)}</style></head><body><main class="wrap"><div class="brand">GridlineAI</div><section class="card"><h1>Submit your hours</h1><p>Enter your 4-digit code (the last 4 digits of your registered phone number) then one row per activity with its hours. Your total is added up for you.</p>${message ? `<div class="notice" role="status">${escapeHtml(message)}</div>` : ""}<form method="post" action="/labour" autocomplete="on"><label for="code">Your code</label><input id="code" name="code" value="${escapeHtml(values.code)}" type="tel" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234" autocomplete="off" required autofocus><label for="date">Work date</label><input id="date" name="date" type="date" value="${escapeHtml(values.date || today)}" max="${today}" required><label>What you worked on</label><p class="legend">Winter Heat work (hoarding, tarps, heaters, snow) is billed separately - pick it whenever it applies. Not sure which one? <a href="/labour-guide.html">Open the keyword guide</a>.</p>${lineFields(values)}<label class="trap">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">Submit hours</button></form><div class="help">One entry is allowed per person per day. Contact your supervisor if a correction is needed.</div></section></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12233f"><title>Submit Labour Hours</title>${INSTALL_TAGS}<style>${noticeStyle(error)}</style></head><body><main class="wrap"><div class="brand">GridlineAI</div><section class="card"><h1>Submit your hours</h1><p>Enter your 4-digit code (the last 4 digits of your registered phone number) then one row per activity with its hours. Your total is added up for you.</p>${message ? `<div class="notice" role="status">${escapeHtml(message)}</div>` : ""}<form method="post" action="/labour" autocomplete="on"><label for="code">Your code</label><input id="code" name="code" value="${escapeHtml(values.code)}" type="tel" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234" autocomplete="off" required autofocus><label for="date">Work date</label><input id="date" name="date" type="date" value="${escapeHtml(values.date || today)}" max="${today}" required><label>What you worked on</label><p class="legend">Winter Heat work (hoarding, tarps, heaters, snow) is billed separately - pick it whenever it applies. Not sure which one? <a href="/labour-guide.html">Open the keyword guide</a>.</p><p class="legend">Where: pick <strong>Site</strong> for work around the site as a whole (yard, gates, deliveries, snow), or type the room or area.</p>${lineFields(values)}<label class="trap">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label><button type="submit">Submit hours</button></form><div class="help">One entry is allowed per person per day. Contact your supervisor if a correction is needed.</div></section></main></body></html>`;
 }
 
 function pickerPage({ candidates, values }) {
@@ -84,7 +92,7 @@ function pickerPage({ candidates, values }) {
 }
 
 function hiddenLineFields(values) {
-  return (values.lines || []).map((line, i) => ["Code", "Hours", "Note"]
+  return (values.lines || []).map((line, i) => ["Code", "Hours", "Where", "Note"]
     .map((k) => `<input type="hidden" name="line${i + 1}${k}" value="${escapeHtml(line[k.toLowerCase()])}">`).join("")).join("");
 }
 
@@ -95,6 +103,7 @@ function readFormLines(body) {
     const line = {
       code: String(body[`line${n}Code`] || "").trim(),
       hours: String(body[`line${n}Hours`] || "").trim(),
+      where: normalizeWhere(body[`line${n}Where`]),
       note: String(body[`line${n}Note`] || "").trim(),
     };
     lines.push(line);
@@ -102,12 +111,12 @@ function readFormLines(body) {
   return lines;
 }
 
-/** Work text for the entry, e.g. "5h Hoarding / winter protection (east windows) - 3h Site housekeeping". */
+/** Work text for the entry, e.g. "5h Hoarding / winter protection @ L3 (east windows) - 3h Site housekeeping @ Site". */
 function workOnFromLines(lines) {
   return lines.map((line) => {
     const activity = getLabourActivity(line.code);
     const hours = Math.round(line.minutes / 60 * 100) / 100;
-    return `${hours}h ${activity ? activity.label : "Uncoded"}${line.text ? ` (${line.text})` : ""}`;
+    return `${hours}h ${activity ? activity.label : "Uncoded"}${line.location ? ` @ ${line.location}` : ""}${line.text ? ` (${line.text})` : ""}`;
   }).join(" - ");
 }
 
@@ -151,10 +160,10 @@ function createLabourPortalHandler({ db, FieldValue, logger = console }) {
     const code = normalizeCode(body.code);
     const date = String(body.date || "").trim();
     if (!code) return fail("Enter your 4-digit code.");
-    const filled = values.lines.filter((line) => line.code || line.hours || line.note);
+    const filled = values.lines.filter((line) => line.code || line.hours || line.note || line.where);
     let lines;
     try {
-      lines = normalizeLabourLines(filled.map((line) => ({ code: line.code, hours: line.hours, text: line.note })), { requireCodes: true, codedBy: "labourer" });
+      lines = normalizeLabourLines(filled.map((line) => ({ code: line.code, hours: line.hours, text: line.note, location: line.where })), { requireCodes: true, codedBy: "labourer" });
     } catch (error) {
       return fail(filled.length ? error.message : "Add at least one activity with its hours.");
     }
@@ -194,4 +203,4 @@ function createLabourPortalHandler({ db, FieldValue, logger = console }) {
   };
 }
 
-module.exports = { createLabourPortalHandler, normalizeCode, projectForLabourer, easternDateKey, readFormLines, workOnFromLines };
+module.exports = { SITE_LOCATION, createLabourPortalHandler, normalizeCode, normalizeWhere, projectForLabourer, easternDateKey, readFormLines, workOnFromLines };

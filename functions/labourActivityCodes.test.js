@@ -11,9 +11,9 @@ const { correctLabourHours,
   normalizeLabourLines,
   suggestLabourActivityCode,
 } = require("./labourActivityCodes");
-const { buildLabourLinesFromWorkOn, labourLinesForEntry, parseLabourHoursCommand } = require("./labourRepository");
+const { buildLabourEntryDoc, buildLabourLinesFromWorkOn, labourLinesForEntry, parseLabourHoursCommand } = require("./labourRepository");
 const { buildCodedLabourReport, pdfSafe, renderCodedLabourReportPdf } = require("./labourCodedReportPdf");
-const { readFormLines, workOnFromLines } = require("./labourPortal");
+const { createLabourPortalHandler, normalizeWhere, readFormLines, workOnFromLines } = require("./labourPortal");
 
 const sum = (lines) => lines.reduce((total, line) => total + line.minutes, 0);
 
@@ -134,6 +134,45 @@ test("the web form turns its rows into coded lines and a readable work text", ()
   assert.equal(workOnFromLines(lines), "5h Hoarding - install from scissor lift (east windows) - 3h Site housekeeping");
 });
 
+test("the web form asks where each job was: Site for the site as a whole, or a room or area", async () => {
+  for (const typed of ["site", " Site ", "the site", "WHOLE SITE", "all site"]) assert.equal(normalizeWhere(typed), "Site", typed);
+  assert.equal(normalizeWhere("Z1 East Wing - L2"), "Z1 East Wing - L2");
+  assert.equal(normalizeWhere("site trailer"), "site trailer", "a place on site is kept as typed");
+  assert.equal(normalizeWhere(""), "");
+
+  const rows = readFormLines({ line1Code: "WH-SNOW", line1Hours: "2", line1Where: "site", line2Code: "GC-HOUSE", line2Hours: "6", line2Where: "Training 210", line2Note: "sweep" });
+  const filled = rows.filter((r) => r.code || r.hours || r.note || r.where);
+  const lines = normalizeLabourLines(filled.map((r) => ({ code: r.code, hours: r.hours, text: r.note, location: r.where })), { requireCodes: true, codedBy: "labourer" });
+  assert.deepEqual(lines.map((l) => l.location), ["Site", "Training 210"]);
+  assert.equal(workOnFromLines(lines), "2h Snow removal @ Site - 6h Site housekeeping @ Training 210 (sweep)");
+
+  // The page offers Site on every row, and a submitted day keeps each job's location.
+  const added = [];
+  const db = {
+    collection: (name) => {
+      const query = { where: () => query, orderBy: () => query, limit: () => query, get: async () => ({ docs: [] }) };
+      if (name === "labourers") return { get: async () => ({ docs: [{ id: "+19057164743", data: () => ({ phoneE164: "+19057164743", name: "Kevin Ashdown", active: true, activeProjectSlug: "docksteader" }) }] }) };
+      return { ...query, add: async (doc) => { added.push(doc); return { id: "e1" }; } };
+    },
+  };
+  const handler = createLabourPortalHandler({ db, FieldValue: { serverTimestamp: () => "now" }, logger: { info() {}, error() {} } });
+  const respond = () => {
+    const res = { headers: {}, set(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, type() { return this; }, send(b) { this.body = b; return this; } };
+    return res;
+  };
+  const page = respond();
+  await handler({ method: "GET", headers: {} }, page);
+  assert.equal((page.body.match(/list="whereOptions"/g) || []).length, 6);
+  assert.match(page.body, /<datalist id="whereOptions"><option value="Site">/);
+
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
+  const sent = respond();
+  await handler({ method: "POST", ip: "10.0.0.9", headers: {}, body: { code: "4743", date: today, line1Code: "WH-SNOW", line1Hours: "2", line1Where: "site", line2Code: "GC-HOUSE", line2Hours: "6", line2Where: "Training 210" } }, sent);
+  assert.equal(sent.code, 201, sent.body);
+  assert.deepEqual(added[0].lines.map((l) => [l.code, l.location]), [["WH-SNOW", "Site"], ["GC-HOUSE", "Training 210"]]);
+  assert.equal(added[0].workOn, "2h Snow removal @ Site - 6h Site housekeeping @ Training 210");
+});
+
 test("the browser's code list matches the server's", async () => {
   const browser = await import(pathToFileURL(path.resolve(__dirname, "../public/labour-activity-codes.js")).href);
   assert.deepEqual(browser.LABOUR_CATEGORIES, LABOUR_CATEGORIES.map(({ id, label, chargeable, note }) => ({ id, label, chargeable, note })));
@@ -167,6 +206,44 @@ test("the activity report bills approved, fully coded entries only", async () =>
   const bytes = await renderCodedLabourReportPdf(report, { rangeLabel: "2026-11-02", supervisor: "Marwan Diab" });
   assert.ok(Buffer.from(bytes).subarray(0, 5).toString() === "%PDF-");
   assert.equal(pdfSafe("east “windows” – 😀"), 'east "windows" - ');
+});
+
+test("a labourer's entry is final as entered and bills without approval once every line has a code", () => {
+  // Texted and web-form entries are saved final, coded or not.
+  const texted = buildLabourEntryDoc({ labourerName: "Kevin Ashdown", labourerPhone: "+19057164743", reportDateKey: "2026-11-02", hours: 8, workOn: "8h snow", source: "sms" });
+  assert.deepEqual(texted.review, { status: "final" });
+  const web = buildLabourEntryDoc({ labourerName: "Kevin Ashdown", reportDateKey: "2026-11-02", hours: 8, workOn: "8h", lines: [{ code: "WH-SNOW", hours: 8 }], source: "labour-web" });
+  assert.deepEqual(web.review, { status: "final" });
+
+  const final = { status: "final" };
+  const report = buildCodedLabourReport([
+    { labourerName: "Kevin Ashdown", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: "WH-SNOW", minutes: 480 }] },
+    { labourerName: "Joseph Diab", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: null, minutes: 480 }] },
+    { labourerName: "Wael Ibrahim", reportDateKey: "2026-11-02", minutesWorked: 480, review: final, lines: [{ code: "WH-FUEL", minutes: 420 }] },
+    { labourerName: "Shawn Jones", reportDateKey: "2026-11-02", minutesWorked: 600, review: { status: "pending" }, lines: [{ code: "WH-SNOW", minutes: 600 }] },
+  ]);
+  assert.deepEqual(report.sheets.map((s) => s.labourer), ["Kevin Ashdown"]);
+  assert.equal(report.totals.get("winter-heat"), 480);
+  assert.deepEqual(report.pending.map((p) => [p.labourer, p.reason]), [
+    ["Joseph Diab", "needs an activity code"],
+    ["Shawn Jones", "waiting for supervisor approval"],
+    ["Wael Ibrahim", "lines don't add up to the hours"],
+  ]);
+});
+
+test("the coding list shows final entries that need a code and older pending ones, not finished entries", async () => {
+  const review = await import(pathToFileURL(path.join(__dirname, "..", "public", "labour-review.js")).href);
+  const entries = [
+    { id: "coded", reportDateKey: "2026-12-15", minutesWorked: 480, review: { status: "final" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
+    { id: "uncoded", reportDateKey: "2026-12-15", minutesWorked: 480, review: { status: "final" }, lines: [{ code: null, minutes: 480 }] },
+    { id: "old-pending", reportDateKey: "2026-12-14", minutesWorked: 480, review: { status: "pending" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
+    { id: "approved", reportDateKey: "2026-12-13", minutesWorked: 480, review: { status: "approved" }, lines: [{ code: "WH-SNOW", minutes: 480 }] },
+    { id: "precode", reportDateKey: "2026-09-01", minutesWorked: 480 },
+  ];
+  assert.deepEqual(review.labourEntriesToReview(entries).map((e) => e.id), ["old-pending", "uncoded"]);
+  assert.match(review.labourLinesSummary(entries[0]), /· final$/);
+  assert.match(review.labourLinesSummary(entries[2]), /· waiting for approval$/);
+  assert.match(review.labourLinesSummary(entries[3]), /· approved$/);
 });
 
 test("entries saved before activity codes are coded from their text when reported", () => {

@@ -5,11 +5,11 @@
 // with this endpoint as its audience. The labourer is matched by the sign-in Site Logistics knows them by
 // (email, or phone for text sign-in), which a supervisor links in Labour -> Labourer manager.
 //
-// One entry per labourer per day, as everywhere else. A day first entered by text or the web form is not
-// overwritten from Site Logistics, and once approved, or once the supervisor has corrected its hours, a day can
-// only be changed by the supervisor.
+// One entry per labourer per day, as everywhere else. The day is final as sent: no supervisor approval. A day
+// first entered by text or the web form is not overwritten from Site Logistics, and once the supervisor has
+// approved it (entries from before approval was dropped) or corrected its hours, only the supervisor changes it.
 const { OAuth2Client } = require("google-auth-library");
-const { getLabourActivity, normalizeLabourLines, formatMinutesAsHours } = require("./labourActivityCodes");
+const { LABOUR_ENTRY_FINAL_REVIEW, getLabourActivity, normalizeLabourLines, formatMinutesAsHours } = require("./labourActivityCodes");
 const {
   normalizeLabourEntryText,
   validateLabourReportDateKey,
@@ -148,7 +148,7 @@ async function saveSiteLogisticsLabourDay({ db, FieldValue, body, now = new Date
     workOn,
     notes: "",
     lines,
-    review: { status: "pending" },
+    review: { ...LABOUR_ENTRY_FINAL_REVIEW },
     source: SOURCE,
     enteredByEmail: by.includes("@") ? by : null,
     enteredByPhone: by.includes("@") ? null : by,
@@ -162,7 +162,7 @@ async function saveSiteLogisticsLabourDay({ db, FieldValue, body, now = new Date
   });
   return {
     status: 200,
-    body: { ok: true, entryId: id, labourerName, hours: formatMinutesAsHours(minutes), updated: Boolean(mine), message: `Sent ${formatMinutesAsHours(minutes)}h for ${dateKey}. Your supervisor will review it.` },
+    body: { ok: true, entryId: id, labourerName, hours: formatMinutesAsHours(minutes), updated: Boolean(mine), message: `Saved ${formatMinutesAsHours(minutes)}h for ${dateKey}.` },
   };
 }
 

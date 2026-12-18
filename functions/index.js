@@ -42,14 +42,9 @@ const { torontoWallTimeToIso, torontoDateKey } = require("./todoAgenda");
 const { createSiteLogisticsTaskNotifyHandler } = require("./siteLogisticsTaskNotify");
 const { awaitInboundReply } = require("./inboundReplyTiming");
 const { generateLabourReportPdf } = require("./labourReportPdf");
-const { correctLabourHours, normalizeLabourLines } = require("./labourActivityCodes");
+const { LABOUR_ENTRY_FINAL_REVIEW, correctLabourHours, labourEntryIsFinal, normalizeLabourLines } = require("./labourActivityCodes");
 const { buildCodedLabourReport, renderCodedLabourReportPdf } = require("./labourCodedReportPdf");
-const {
-  COL_LABOUR_BILLING_REPORTS,
-  publishLabourDailySummary,
-  rebuildWinterHeatWorkbook,
-  withdrawLabourDailySummary,
-} = require("./labourBilling");
+const { COL_LABOUR_BILLING_REPORTS, syncLabourEntryBilling } = require("./labourBilling");
 const {
   ADMIN_LABOUR_REPORT_COLLECTION,
   canAccessAdminLabourReportMetadata,
@@ -8992,9 +8987,12 @@ exports.generateLabourReportCallable = onCall(
 );
 
 // The supervisor's review of one labour entry: the activity code and hours of each line. Lines must add up to
-// the entry's hours exactly, so a billing report always matches the hours paid. `approve` needs every line coded.
+// the entry's hours exactly, so a billing report always matches the hours paid. A labourer's entry is final as
+// entered, so for it this only fixes codes and hours ("Save" keeps it final). `approve` (needs every line coded)
+// is for entries saved before approval was dropped, which still wait as "pending"; saving one keeps it pending.
 // When the labourer entered the wrong hours, `correctedMinutes` (the lines' total) changes the entry's hours;
-// what they first entered is kept in hoursCorrection.
+// what they first entered is kept in hoursCorrection. syncLabourBillingOnEntryWrite then updates the Daily
+// Summary and the Winter Heat workbook.
 exports.reviewLabourEntryCallable = onCall(
   {
     region: "northamerica-northeast1",
@@ -9024,7 +9022,9 @@ exports.reviewLabourEntryCallable = onCall(
       }
       const review = approve
         ? { status: "approved", byEmail: operator.email || null, byName: approverName || null, at: FieldValue.serverTimestamp() }
-        : { status: "pending" };
+        : labourEntryIsFinal(entry)
+          ? { ...LABOUR_ENTRY_FINAL_REVIEW }
+          : { status: "pending" };
       const update = { lines, review, minutesWorked: hours.minutesWorked, updatedAt: FieldValue.serverTimestamp() };
       if (hours.changed) {
         update.hours = FieldValue.delete();
@@ -9039,43 +9039,36 @@ exports.reviewLabourEntryCallable = onCall(
         lines,
         minutesWorked: hours.minutesWorked,
         hoursCorrection,
-        wasApproved: Boolean(entry.review && entry.review.status === "approved"),
-        entry: { ...entry, lines, minutesWorked: hours.minutesWorked, hoursCorrection, review: { ...review, at: new Date() } },
       };
     });
-
-    // After approval: the day's Daily Summary is stored under Reports and the Winter Heat workbook rebuilt.
-    // A failure here leaves the approval in place and is reported back so it can be retried by approving again.
-    const bucket = admin.storage().bucket();
-    const followUp = { dailySummary: null, workbook: null, warnings: [] };
-    try {
-      if (result.status === "approved") {
-        const supervisor = String(result.entry.review.byName || operator.email || "").trim();
-        followUp.dailySummary = await publishLabourDailySummary({
-          db, bucket, FieldValue, entryId, entry: result.entry, supervisor, approvedByEmail: operator.email || null,
-        });
-      } else if (result.wasApproved) {
-        await withdrawLabourDailySummary({ db, bucket, entryId });
-      }
-    } catch (error) {
-      logger.error("reviewLabourEntry: daily summary failed", { entryId, message: error.message });
-      followUp.warnings.push("The Daily Summary PDF could not be created. Approve again to retry.");
-    }
-    if (result.status === "approved" || result.wasApproved) {
-      try {
-        const built = await rebuildWinterHeatWorkbook({ db, bucket, FieldValue, projectSlug: result.entry.projectSlug || "" });
-        followUp.workbook = { winterHeatHours: built.winterHeatHours, pendingEntries: built.pendingEntries };
-      } catch (error) {
-        logger.error("reviewLabourEntry: winter heat workbook failed", { entryId, message: error.message });
-        followUp.warnings.push("The Winter Heat workbook could not be updated. Approve again to retry.");
-      }
-    }
-    const { entry: _entry, wasApproved: _was, ...reply } = result;
-    return { ...reply, dailySummary: followUp.dailySummary ? { dateKey: followUp.dailySummary.dateKey, winterHeatHours: followUp.dailySummary.winterHeatHours } : null, workbook: followUp.workbook, warnings: followUp.warnings };
+    return result;
   }
 );
 
-// Labour hours by activity code, from approved entries only: a Daily Summary sheet per labourer per day.
+// Each labour entry's Daily Summary and its project's Winter Heat workbook follow the entry: a labourer's day
+// counts as soon as it is saved, so they are built here on every write (new day, correction, a line coded by
+// the supervisor, an approval of an older entry) and the Daily Summary is removed when the entry stops billing.
+exports.syncLabourBillingOnEntryWrite = onDocumentWritten(
+  {
+    document: `${COL_LABOUR_ENTRIES}/{entryId}`,
+    region: "northamerica-northeast1",
+    timeoutSeconds: 120,
+    memory: "512MiB",
+  },
+  async (event) => {
+    const entryId = event.params.entryId;
+    const before = event.data?.before?.exists ? event.data.before.data() : null;
+    const after = event.data?.after?.exists ? event.data.after.data() : null;
+    try {
+      const done = await syncLabourEntryBilling({ db, bucket: admin.storage().bucket(), FieldValue, entryId, before, after });
+      if (!done.skipped) logger.info("syncLabourBilling: updated", { entryId, dailySummary: Boolean(done.dailySummary), withdrawn: done.withdrawn, workbooks: done.workbooks });
+    } catch (error) {
+      logger.error("syncLabourBilling: failed", { entryId, message: error.message });
+    }
+  }
+);
+
+// Labour hours by activity code, from final entries only (approved, for older ones): a Daily Summary sheet per labourer per day.
 exports.generateCodedLabourReportCallable = onCall(
   {
     region: "northamerica-northeast1",
@@ -9145,7 +9138,7 @@ exports.generateCodedLabourReportCallable = onCall(
       ok: true,
       reportId: reportRef.id,
       sheets: report.sheets.length,
-      pending: report.pending.map((p) => ({ labourer: p.labourer, dateKey: p.dateKey, hours: Math.round(p.minutes / 60 * 100) / 100 })),
+      pending: report.pending.map((p) => ({ labourer: p.labourer, dateKey: p.dateKey, hours: Math.round(p.minutes / 60 * 100) / 100, reason: p.reason })),
       totalHours: Math.round(report.totalMinutes / 60 * 100) / 100,
       winterHeatHours: Math.round(winterHeatMinutes / 60 * 100) / 100,
       accessURL: accessURL || null,

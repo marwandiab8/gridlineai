@@ -1,6 +1,7 @@
-// What happens when the supervisor approves (or un-approves) a labour entry:
-//  - that labourer's Daily Summary PDF for the day is (re)built and stored as a management-only report;
-//  - the project's running Winter Heat workbook is rebuilt from every approved entry of the season.
+// What happens when a labour entry is saved or changed (see syncLabourEntryBilling, run for every write):
+//  - once the entry counts (final as entered, or approved for older entries) and every line has a code, that
+//    labourer's Daily Summary PDF for the day is (re)built and stored as a management-only report;
+//  - the project's running Winter Heat workbook is rebuilt from every such entry of the season.
 // Both live in `labourBillingReports`, which only management can read: they carry pay hours and owner billing.
 const ExcelJS = require("exceljs");
 const { LABOUR_CATEGORIES, getLabourActivity, getLabourCategory } = require("./labourActivityCodes");
@@ -28,17 +29,18 @@ function workbookId(projectSlug) {
   return `winter-heat-${projectSlug || "all"}`;
 }
 
-/** Who approved: their name when known, else their email. */
+/** Who approved: their name when known, else their email. An entry final as entered says so. */
 function approverName(review, approverNames = {}) {
   if (!review) return "";
+  if (review.status === "final") return "Final as entered";
   const email = String(review.byEmail || "");
   return String(review.byName || approverNames[email.toLowerCase()] || email).trim();
 }
 
-/** Builds and stores the Daily Summary PDF for one approved entry. Returns the report record. */
+/** Builds and stores the Daily Summary PDF for one final, fully coded entry. Returns the report record. */
 async function publishLabourDailySummary({ db, bucket, FieldValue, entryId, entry, supervisor = "", approvedByEmail = null }) {
   const report = buildCodedLabourReport([{ ...entry, id: entryId }]);
-  if (report.sheets.length !== 1) throw new Error("The entry is not approved and fully coded.");
+  if (report.sheets.length !== 1) throw new Error("The entry is not final and fully coded.");
   const sheet = report.sheets[0];
   const bytes = await renderCodedLabourReportPdf(report, { supervisor });
   const fileName = `Log_${safeName(sheet.labourer)}_${sheet.dateKey}.pdf`;
@@ -69,7 +71,7 @@ async function publishLabourDailySummary({ db, bucket, FieldValue, entryId, entr
   return record;
 }
 
-/** Removes the Daily Summary of an entry that is no longer approved, so no stale sheet stays listed. */
+/** Removes the Daily Summary of an entry that no longer bills (deleted, or a line lost its code). */
 async function withdrawLabourDailySummary({ db, bucket, entryId }) {
   const ref = db.collection(COL_LABOUR_BILLING_REPORTS).doc(dailySummaryId(entryId));
   const snap = await ref.get();
@@ -102,14 +104,20 @@ function timestampText(value) {
  * formula over the "Detail" sheet (with its value cached), so a reviewer can trace each hour to a line.
  */
 // `approverNames` (email -> name) names the approver on entries approved before the name was kept on the review.
+// Each entry not counted is listed on "Not Included" with the reason.
 async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartKey = WINTER_HEAT_SEASON_START, now = new Date(), approverNames = {} } = {}) {
   const inSeason = (entries || []).filter((e) => e && e.review && String(e.reportDateKey || "") >= seasonStartKey);
   const approvedIds = new Set();
   const details = [];
+  const pending = [];
   for (const entry of inSeason) {
-    // Same test as the PDF: approved, every line coded, lines adding up to the entry's hours.
-    const sheetMatch = buildCodedLabourReport([entry]).sheets[0];
-    if (!sheetMatch) continue;
+    // Same test as the PDF: final (or approved), every line coded, lines adding up to the entry's hours.
+    const single = buildCodedLabourReport([entry]);
+    const sheetMatch = single.sheets[0];
+    if (!sheetMatch) {
+      pending.push({ entry, reason: single.pending[0] ? single.pending[0].reason : "" });
+      continue;
+    }
     approvedIds.add(entry.id);
     for (const line of labourLinesForEntry(entry)) {
       const activity = getLabourActivity(line.code);
@@ -133,8 +141,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
     }
   }
   details.sort((a, b) => a.date.localeCompare(b.date) || a.labourer.localeCompare(b.labourer));
-  const pending = inSeason.filter((e) => !approvedIds.has(e.id))
-    .sort((a, b) => String(a.reportDateKey).localeCompare(String(b.reportDateKey)));
+  pending.sort((a, b) => String(a.entry.reportDateKey).localeCompare(String(b.entry.reportDateKey)));
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "GridlineAI";
@@ -154,7 +161,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
   // Daily Winter Heat (first sheet: what the owner's reviewer opens).
   const daily = wb.addWorksheet("Daily Winter Heat", { views: [{ state: "frozen", ySplit: 4 }] });
   daily.addRow([`Winter Heat (extra) - ${projectSlug || "all projects"}`]).font = { bold: true, size: 14 };
-  daily.addRow([`Approved hours from ${seasonStartKey}. Updated ${timestampText(now)}. Each hour traces to a line on the Detail sheet.`]);
+  daily.addRow([`Final hours from ${seasonStartKey}. Updated ${timestampText(now)}. Each hour traces to a line on the Detail sheet.`]);
   daily.addRow([]);
   headerRow(daily, ["Date", "Day", ...labourers, "Day total", "Running total"]);
   const firstLabourerCol = 3;
@@ -185,7 +192,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
     const totals = daily.addRow(["Total", "", ...labourers.map((_, k) => sumOf(firstLabourerCol + k)), sumOf(dayTotalCol), ""]);
     totals.font = { bold: true };
   } else {
-    daily.addRow(["No approved hours yet."]);
+    daily.addRow(["No final hours yet."]);
   }
   daily.getColumn(1).width = 12;
   daily.getColumn(2).width = 6;
@@ -212,7 +219,7 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
     byLabourer.getColumn(c).numFmt = "0.00";
   }
 
-  // Detail: one row per approved line.
+  // Detail: one row per counted line.
   const detail = wb.addWorksheet("Detail", { views: [{ state: "frozen", ySplit: 1 }] });
   headerRow(detail, ["Date", "Labourer", "Category", "Extra", "Keyword", "Code", "Activity", "Description", "Location", "Note", "Hours", "Approved by", "Approved at", "Entry id"]);
   for (const d of details) {
@@ -223,13 +230,13 @@ async function buildWinterHeatWorkbook(entries, { projectSlug = "", seasonStartK
   detail.getColumn(11).numFmt = "0.00";
   if (n) detail.autoFilter = { from: "A1", to: `N${n + 1}` };
 
-  // Waiting for review: not counted anywhere above.
-  const waiting = wb.addWorksheet("Waiting for Review", { views: [{ state: "frozen", ySplit: 1 }] });
-  headerRow(waiting, ["Date", "Labourer", "Hours", "What they wrote", "Entry id"]);
-  for (const e of pending) {
-    waiting.addRow([e.reportDateKey, String(e.labourerName || e.labourerPhone || ""), hours(e.minutesWorked), String(e.workOn || ""), e.id]);
+  // Not included: not counted anywhere above, with the reason (an uncoded line, or waiting for approval).
+  const waiting = wb.addWorksheet("Not Included", { views: [{ state: "frozen", ySplit: 1 }] });
+  headerRow(waiting, ["Date", "Labourer", "Hours", "Why not included", "What they wrote", "Entry id"]);
+  for (const { entry: e, reason } of pending) {
+    waiting.addRow([e.reportDateKey, String(e.labourerName || e.labourerPhone || ""), hours(e.minutesWorked), reason, String(e.workOn || ""), e.id]);
   }
-  [11, 18, 8, 80, 22].forEach((w, i) => { waiting.getColumn(i + 1).width = w; });
+  [11, 18, 8, 30, 80, 22].forEach((w, i) => { waiting.getColumn(i + 1).width = w; });
 
   const buffer = await wb.xlsx.writeBuffer();
   return {
@@ -274,6 +281,50 @@ async function rebuildWinterHeatWorkbook({ db, bucket, FieldValue, projectSlug, 
   return built;
 }
 
+// What a write must change for the Daily Summary or the workbook to change. Timestamps alone don't count.
+function billingSignature(entry) {
+  if (!entry) return null;
+  const review = entry.review || null;
+  return JSON.stringify([
+    entry.reportDateKey || "", entry.labourerName || "", entry.labourerPhone || "", entry.projectSlug || "",
+    entry.minutesWorked ?? null, entry.hours ?? null, entry.workOn || "", entry.lines || null,
+    // The approval time too, so approving an older entry again redoes its Daily Summary if that had failed.
+    review ? [review.status || "", review.byName || "", review.byEmail || "", timestampText(review.at)] : null,
+  ]);
+}
+
+/**
+ * Keeps one entry's Daily Summary and its project's Winter Heat workbook in step with the entry, after any
+ * write: a labourer's new or corrected day, the supervisor coding a line, an approval, or a delete. `before`
+ * and `after` are the entry's data (null when it didn't exist). Returns what was done.
+ */
+async function syncLabourEntryBilling({ db, bucket, FieldValue, entryId, before, after, now = new Date() }) {
+  if (billingSignature(before) === billingSignature(after)) return { skipped: true, dailySummary: null, withdrawn: false, workbooks: [] };
+  const result = { skipped: false, dailySummary: null, withdrawn: false, workbooks: [] };
+  const billed = after ? buildCodedLabourReport([{ ...after, id: entryId }]).sheets.length === 1 : false;
+  if (billed) {
+    const review = after.review || {};
+    const approved = review.status === "approved";
+    result.dailySummary = await publishLabourDailySummary({
+      db, bucket, FieldValue, entryId, entry: after,
+      supervisor: approved ? String(review.byName || review.byEmail || "").trim() : "",
+      approvedByEmail: approved ? review.byEmail || null : null,
+    });
+  } else if (before) {
+    result.withdrawn = await withdrawLabourDailySummary({ db, bucket, entryId });
+  }
+  // The workbook lists every entry of the season with a review, counted or not, so any such change rebuilds it.
+  const projects = new Set();
+  for (const e of [before, after]) {
+    if (e && e.review && String(e.reportDateKey || "") >= WINTER_HEAT_SEASON_START) projects.add(e.projectSlug || "");
+  }
+  for (const projectSlug of projects) {
+    await rebuildWinterHeatWorkbook({ db, bucket, FieldValue, projectSlug, now });
+    result.workbooks.push(projectSlug);
+  }
+  return result;
+}
+
 module.exports = {
   COL_LABOUR_BILLING_REPORTS,
   WINTER_HEAT_SEASON_START,
@@ -281,6 +332,7 @@ module.exports = {
   dailySummaryId,
   publishLabourDailySummary,
   rebuildWinterHeatWorkbook,
+  syncLabourEntryBilling,
   withdrawLabourDailySummary,
   workbookId,
 };
