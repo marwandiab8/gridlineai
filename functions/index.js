@@ -40,6 +40,7 @@ const { createSiteLogisticsLabourHandler, normalizeSiteLogisticsIds } = require(
 const { createDebriefSyncHandler, statusToSendBack, sendStatusToDebrief } = require("./debriefTodos");
 const { torontoWallTimeToIso, torontoDateKey } = require("./todoAgenda");
 const { createSiteLogisticsTaskNotifyHandler } = require("./siteLogisticsTaskNotify");
+const { createLookaheadFeedHandler } = require("./lookaheadFeed");
 const { awaitInboundReply } = require("./inboundReplyTiming");
 const { generateLabourReportPdf } = require("./labourReportPdf");
 const { correctLabourHours, normalizeLabourLines, reviewAfterSupervisorSave } = require("./labourActivityCodes");
@@ -5036,6 +5037,19 @@ exports.siteLogisticsLabourHours = onRequest(
     memory: "256MiB",
   },
   createSiteLogisticsLabourHandler({ db, FieldValue, logger, audience: () => getPublicFunctionBaseUrl("siteLogisticsLabourHours") })
+);
+
+// The week's look-ahead from Site Logistics' look-ahead folder (lookaheadFeed.js): the Excel the GC saved in one
+// Google Drive folder. It is saved as the look-ahead the assistant answers from; no report is made and nobody is
+// texted. Only Site Logistics' server can call it.
+exports.lookaheadFeedIngest = onRequest(
+  {
+    region: "northamerica-northeast1",
+    invoker: "public",
+    timeoutSeconds: 60,
+    memory: "512MiB",
+  },
+  createLookaheadFeedHandler({ db, logger, audience: () => getPublicFunctionBaseUrl("lookaheadFeedIngest") })
 );
 
 // Debrief's action items, sent by Debrief's server when they change and every few hours (debriefTodos.js).
